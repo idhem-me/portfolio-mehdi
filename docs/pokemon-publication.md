@@ -21,6 +21,21 @@ L’album conserve les clés existantes et utilise les identifiants de forme sig
 
 La collection, les boosters, les cadeaux et les échanges sont limités à Kanto et Johto (251 espèces). Les cartes hors rotation restent dans les albums invités et privés. Les limites sont définies dans `rotation.ts`. Le Pokédex public reste complet.
 
-## God Pack
+## Boosters et boutique
 
-Chaque booster normal a un seul tirage spécial possible (5 % légendaire, 1 % ultra-rare, 0,1 % God Pack), y compris dans les lots de dix. Le God Pack garantit quatre légendaires et une ultra-rare distincts, dont au moins une carte shiny. La boutique donne aussi accès au God Pack gratuitement et sans limite, y compris pour les albums privés. Les cartes obtenues sont échangeables selon les règles habituelles.
+Un booster contient six cartes, révélées dans l’ordre du tirage. Les cinq premières ont chacune un seuil de 1 % pour les légendaires et de 0,2 % pour les ultra-rares. La sixième passe à 5 % et 1 %. Si une catégorie ne contient plus d’espèce disponible, la carte est tirée dans le groupe ordinaire. Chaque booster a préalablement 0,1 % de chances de devenir un God Pack, y compris dans un lot de dix.
+
+Un God Pack contient cinq légendaires et une ultra-rare, dont au moins une shiny. À Kanto, une espèce légendaire apparaît dans ses deux versions. À Johto, les six espèces sont différentes.
+
+Les albums sans solde démarrent avec 500 PokéCoins. La boutique ajoute gratuitement 500 PokéCoins par recharge sans paiement réel. Les prix de test sont de 500 pour 20 boosters, 250 pour un shiny garanti et 1 000 pour un God Pack. Les offres spéciales s’ouvrent directement. La recharge automatique du stock continue indépendamment du solde.
+
+Le champ optionnel `coins` est enregistré dans le JSON de l’album. Les comptes gérés utilisent la commande serveur avec contrôle de révision. Le prix et le contenu du lot proviennent du serveur. Aucun changement de schéma SQL pour cette version.
+
+## Enchères entre joueurs — plan non déployé
+
+1. **Préparer la monnaie.** Avant ouverture du marché, limiter les recharges gratuites ou séparer les crédits de test des fonds utilisables aux enchères. Définir le sort des soldes et des cartes obtenus pendant la phase de test. Prévoir des récompenses quotidiennes et par ouverture classique.
+2. **Créer le registre serveur.** Migration Supabase pour les portefeuilles, mouvements, ventes, mises et notifications. Réserver les opérations aux comptes connectés, avec politiques de visibilité par propriétaire, identifiant unique de requête et historique des mouvements. Ne jamais importer un solde invité dans un portefeuille marchand.
+3. **Vendre.** Depuis la collection, choisir le prix initial, la durée (1, 6, 12 ou 24 heures) et un achat immédiat facultatif. Limiter à dix ventes actives. Avertir pour le dernier exemplaire et immobiliser la carte pour éviter un échange simultané.
+4. **Enchérir.** Proposer Marché, Mes enchères et Amis dans Échanges. Filtrer par espèce, génération, rareté, shiny, cartes manquantes et prix. Interdire les mises sur ses propres ventes. Bloquer les fonds de la meilleure offre, libérer ceux du joueur dépassé et notifier. Prolonger de 30 secondes si une offre arrive dans les 30 dernières secondes.
+5. **Clôturer.** Utiliser l’heure du serveur et une transaction unique pour attribuer la carte, verser le montant et actualiser les révisions. Restituer les invendus. Permettre une reprise après interruption sans double règlement.
+6. **Valider.** Tester les mises concurrentes, les soldes insuffisants, les expirations, les tentatives de double dépense et la protection des comptes privés avec plusieurs profils simulés avant tout déploiement.
