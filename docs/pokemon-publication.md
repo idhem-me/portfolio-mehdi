@@ -31,11 +31,13 @@ Les albums sans solde démarrent avec 500 PokéCoins. La boutique ajoute gratuit
 
 Le champ optionnel `coins` est enregistré dans le JSON de l’album. Les comptes gérés utilisent la commande serveur avec contrôle de révision. Le prix et le contenu du lot proviennent du serveur. Aucun changement de schéma SQL pour cette version.
 
-## Enchères entre joueurs — plan non déployé
+## Enchères entre joueurs — première version simplifiée, non déployée
+
+Le [marché de HoloPocket](https://holopocket.fr/marche) affiche le montant et le temps restant, puis le minimum et le solde dans le détail. Ces informations suffisent pour la première version. Garder la navigation actuelle. Dans Échanges, proposer Amis et Marché. Un filtre « Mes enchères » rassemble les ventes et les mises du joueur.
 
 1. **Préparer la monnaie.** Avant ouverture du marché, limiter les recharges gratuites ou séparer les crédits de test des fonds utilisables aux enchères. Définir le sort des soldes et des cartes obtenus pendant la phase de test. Prévoir des récompenses quotidiennes et par ouverture classique.
 2. **Créer le registre serveur.** Migration Supabase pour les portefeuilles, mouvements, ventes, mises et notifications. Réserver les opérations aux comptes connectés, avec politiques de visibilité par propriétaire, identifiant unique de requête et historique des mouvements. Ne jamais importer un solde invité dans un portefeuille marchand.
-3. **Vendre.** Depuis la collection, choisir le prix initial, la durée (1, 6, 12 ou 24 heures) et un achat immédiat facultatif. Limiter à dix ventes actives. Avertir pour le dernier exemplaire et immobiliser la carte pour éviter un échange simultané.
-4. **Enchérir.** Proposer Marché, Mes enchères et Amis dans Échanges. Filtrer par espèce, génération, rareté, shiny, cartes manquantes et prix. Interdire les mises sur ses propres ventes. Bloquer les fonds de la meilleure offre, libérer ceux du joueur dépassé et notifier. Prolonger de 30 secondes si une offre arrive dans les 30 dernières secondes.
+3. **Vendre.** Depuis la collection, choisir uniquement le prix initial et confirmer une durée fixe de 24 h. Limiter à dix ventes actives. Avertir pour le dernier exemplaire et immobiliser la carte pour éviter un échange simultané.
+4. **Enchérir.** Afficher la carte, le montant actuel et le temps restant. Rechercher par nom et filtrer sur les cartes manquantes. Préremplir le prix de départ ou la meilleure mise plus un PokéCoin et afficher le solde après confirmation. Interdire les mises sur ses propres ventes. Bloquer les fonds de la meilleure offre, libérer immédiatement ceux du joueur dépassé et indiquer son statut dans Mes enchères. Prolonger de 30 secondes si une offre arrive dans les 30 dernières secondes.
 5. **Clôturer.** Utiliser l’heure du serveur et une transaction unique pour attribuer la carte, verser le montant et actualiser les révisions. Restituer les invendus. Permettre une reprise après interruption sans double règlement.
 6. **Valider.** Tester les mises concurrentes, les soldes insuffisants, les expirations, les tentatives de double dépense et la protection des comptes privés avec plusieurs profils simulés avant tout déploiement.
