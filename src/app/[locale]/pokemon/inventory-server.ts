@@ -23,7 +23,7 @@ const command = z
   .object({
     owner: z.uuid(),
     revision: z.number().int().positive(),
-    kind: z.enum(["pack", "gift", "bonus"]),
+    kind: z.enum(["pack", "gift", "god", "bonus"]),
     generation: z.number().int().min(1).max(generationLimit),
     quantity: z.union([z.literal(1), z.literal(10)]),
   })
@@ -46,6 +46,7 @@ const entries = collectionEntries(
 export async function play(owner: string, body: unknown) {
   const parsed = command.safeParse(body);
   if (!parsed.success || parsed.data.owner !== owner) return null;
+  if (parsed.data.kind === "god" && parsed.data.quantity !== 1) return null;
   const { revision, kind, generation, quantity } = parsed.data;
   const table = securityDb().from("pokemon_albums");
   const { data } = await table
@@ -60,8 +61,8 @@ export async function play(owner: string, body: unknown) {
   const result =
     kind === "bonus"
       ? { album: { ...album, bonus: (album.bonus ?? 0) + 20 }, cards: [] }
-      : kind === "gift"
-        ? draw(entries, generation, album, true)
+      : kind === "gift" || kind === "god"
+        ? draw(entries, generation, album, kind === "god" ? "god" : true)
         : drawPacks(entries, generation, album, quantity);
   const next = albumSchema.parse(result.album);
   const { data: saved } = await table

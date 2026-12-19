@@ -145,7 +145,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect(page.locator("#trade img")).toHaveCount(0);
   await nav.nth(3).click();
   await expect(page.locator("#store")).toBeVisible();
-  await expect(page.locator("#store button")).toHaveCount(2);
+  await expect(page.locator("#store button")).toHaveCount(3);
   await page.reload();
   await expect(stock).toHaveText("19");
   await nav.nth(1).click();
@@ -526,6 +526,24 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await expect(toggle).toHaveAttribute("aria-checked", String(wasDark));
   await page.locator("main header span[title]").click();
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await shop.click();
+  await expect(page.locator("[data-god-gift]")).toContainText("Kanto");
+  await page.locator("[data-god-gift]").click();
+  await expect(page.locator("[data-god-reveal]")).toHaveText("God Pack");
+  await expect(page.locator("[data-pile]")).toBeVisible();
+  await expect(stock).toHaveText("40");
+  const after = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("pokemon-collection-v1")!).counts,
+  );
+  const added = Object.keys(after)
+    .filter((k) => after[k] > (counts[k] ?? 0))
+    .map(Number);
+  expect(added).toHaveLength(5);
+  expect(added.some((id) => id < 0)).toBeTruthy();
+  expect(added.map(Math.abs)).toContain(151);
+  expect(
+    added.every((id) => [144, 145, 146, 150, 151].includes(Math.abs(id))),
+  ).toBeTruthy();
   expect(errors).toEqual([]);
 });
 

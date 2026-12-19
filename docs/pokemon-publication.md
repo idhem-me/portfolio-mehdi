@@ -20,3 +20,7 @@ L’album conserve les clés existantes et utilise les identifiants de forme sig
 ## Générations actives
 
 La collection, les boosters, les cadeaux et les échanges sont limités à Kanto et Johto (251 espèces). Les cartes hors rotation restent dans les albums invités et privés. Les limites sont définies dans `rotation.ts`. Le Pokédex public reste complet.
+
+## God Pack
+
+Chaque booster normal a un seul tirage spécial possible (5 % légendaire, 1 % ultra-rare, 0,1 % God Pack), y compris dans les lots de dix. Le God Pack garantit quatre légendaires et une ultra-rare distincts, dont au moins une carte shiny. La boutique donne aussi accès au God Pack gratuitement et sans limite, y compris pour les albums privés. Les cartes obtenues sont échangeables selon les règles habituelles.

@@ -2,7 +2,7 @@
 import { generationLimit } from "./rotation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Package, Timer, PackagePlus, Sparkles } from "lucide-react";
+import { Package, Timer, PackagePlus, Sparkles, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PokemonEntry } from "@/features/pokemon/data";
@@ -29,7 +29,7 @@ import { AccountMenu } from "./account-menu";
 import { Choice } from "./choice";
 import { Trades, useInbox } from "./trades";
 import { Settings } from "./settings";
-import { Batch } from "./batch";
+import { Batch, GodReveal } from "./batch";
 import {
   describe,
   draw,
@@ -414,7 +414,7 @@ export default function PokemonApp({
     return cloud.current || volatile ? album! : (readAlbum() ?? album!);
   }
   async function serverPlay(
-    kind: "gift" | "pack" | "bonus",
+    kind: "god" | "gift" | "pack" | "bonus",
     generation: number,
     count: 1 | 10,
   ) {
@@ -455,16 +455,21 @@ export default function PokemonApp({
     commit({ ...latest, bonus: (latest.bonus ?? 0) + 20 });
     setAdded(true);
   }
-  async function openGift() {
+  async function openGift(kind: "gift" | "god") {
     if (opened.current) return;
     opened.current = true;
     if (cloud.current?.managed) {
-      if (!(await serverPlay("gift", region + 1, 1))) {
+      if (!(await serverPlay(kind, region + 1, 1))) {
         opened.current = false;
         return;
       }
     } else {
-      const result = draw(entries, region + 1, latestAlbum(), true);
+      const result = draw(
+        entries,
+        region + 1,
+        latestAlbum(),
+        kind === "god" ? "god" : true,
+      );
       commit(result.album);
       setPull(result.cards);
     }
@@ -546,6 +551,7 @@ export default function PokemonApp({
         {cloudError && <p role="alert">{t("cloudError")}</p>}
         {volatile && <p role="alert">{t("volatile")}</p>}
         <section hidden={tab !== 0} className={s.opening} id="opening">
+          {quantity === 1 && <GodReveal key={run} cards={pull} />}
           <Booster
             key={run}
             cards={pull}
@@ -682,10 +688,23 @@ export default function PokemonApp({
               <PackagePlus aria-hidden />
               {t("addPacks")}
             </Button>
-            <Button data-shiny-gift onClick={openGift}>
+            <Button data-shiny-gift onClick={() => openGift("gift")}>
               <Sparkles aria-hidden />
               <span>
                 {t("shinyGift")}
+                <small className="mt-1 block font-normal">
+                  {t("regions." + series[region].name)} · {t("packSize")}
+                </small>
+              </span>
+            </Button>
+            <Button
+              data-god-gift
+              variant="secondary"
+              onClick={() => openGift("god")}
+            >
+              <Crown aria-hidden />
+              <span>
+                {t("godGift")}
                 <small className="mt-1 block font-normal">
                   {t("regions." + series[region].name)} · {t("packSize")}
                 </small>

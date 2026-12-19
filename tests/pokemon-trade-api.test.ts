@@ -10,6 +10,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   process.env.SUPABASE_SECRET_KEY = "test-key";
   process.env.POKEMON_TRADES_ENABLED = "true";
   const album = { since: Date.now(), spent: 0, counts: {} };
+  let expectedSpent = 1;
   const calls: string[] = [];
   t.mock.method(
     globalThis,
@@ -33,7 +34,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
       if (init.method === "PATCH") {
         const body = JSON.parse(String(init.body));
         assert.equal(body.revision, 2);
-        assert.equal(body.album.spent, 1);
+        assert.equal(body.album.spent, expectedSpent);
         assert.equal(Object.keys(body.album.counts).length, 5);
         return Response.json([{ revision: 2 }]);
       }
@@ -42,7 +43,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   );
   const pack = { owner, revision: 1, kind: "pack", generation: 2, quantity: 1 };
   assert.equal(await play(other, pack), null);
-  for (const kind of ["pack", "gift"])
+  for (const kind of ["pack", "gift", "god"])
     assert.equal(await play(owner, { ...pack, kind, generation: 3 }), null);
   for (const card of [252, -1025, 10001])
     assert.equal(
@@ -63,14 +64,23 @@ test("account commands are owner-bound, server-generated and revision-checked", 
     await trade(owner, { ...join, op: "offer", ref: other, card: 1 }),
     null,
   );
+  assert.equal(await play(owner, { ...pack, kind: "god", quantity: 10 }), null);
   assert.equal(calls.length, 0);
   const result = await play(owner, pack);
   assert.equal(result?.cards.length, 5);
   assert.equal((await trade(owner, join))?.ok, true);
   assert.equal(calls.length, 4);
+  expectedSpent = 0;
+  const god = await play(owner, { ...pack, kind: "god" });
+  assert.ok(god);
+  assert.ok(god.cards.some((c) => c.id === 251));
+  assert.ok(god.cards.some((c) => c.shiny));
+  assert.ok(
+    god.cards.every((c) => [243, 244, 245, 249, 250, 251].includes(c.id)),
+  );
   process.env.POKEMON_TRADES_ENABLED = "false";
   assert.equal(await trade(owner, join), null);
-  assert.equal(calls.length, 4);
+  assert.equal(calls.length, 6);
 });
 
 import { setup } from "./helpers/pokemon-db.mjs";
