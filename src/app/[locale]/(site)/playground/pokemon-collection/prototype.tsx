@@ -288,11 +288,13 @@ export function ViewSwitch({
 }
 
 export function Grid({
+  reserveOne = false,
   cards,
   list = false,
 }: {
   cards: Card[];
   list?: boolean;
+  reserveOne?: boolean;
 }) {
   const t = useTranslations("pokemonDemo");
   const types = useTranslations("pokemon").raw("types") as string[];
@@ -333,7 +335,7 @@ export function Grid({
                   </span>
                 </span>
                 <bdi className="text-sm font-medium tabular-nums">
-                  ×{card.copies ?? 1}
+                  ×{(card.copies ?? 1) - (reserveOne ? 1 : 0)}
                 </bdi>
               </>
             ) : (

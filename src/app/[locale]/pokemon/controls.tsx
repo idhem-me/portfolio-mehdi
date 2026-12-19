@@ -9,7 +9,7 @@ import {
   useTransform,
 } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { Layers, PackageOpen, Store } from "lucide-react";
+import { Layers, PackageOpen, ArrowLeftRight, Store } from "lucide-react";
 import {
   Pack,
   series,
@@ -22,7 +22,7 @@ const spring = (stiffness: number, damping: number) => ({
   stiffness,
   damping,
 });
-const icons = [PackageOpen, Layers, Store];
+const icons = [PackageOpen, Layers, ArrowLeftRight, Store];
 
 export function Navigation({
   active,
@@ -32,7 +32,7 @@ export function Navigation({
   change: (i: number) => void;
 }) {
   const t = useTranslations("pokemonDemo");
-  const labels = [t("opening"), t("collection"), t("store")];
+  const labels = [t("opening"), t("collection"), t("trade"), t("store")];
   const reduce = useReducedMotion();
   return (
     <nav className={s.nav} aria-label={t("collection")}>

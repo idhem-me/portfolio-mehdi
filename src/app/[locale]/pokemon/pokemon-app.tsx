@@ -291,7 +291,7 @@ export default function PokemonApp({
     }
     function syncPage() {
       change((current) =>
-        location.hash === "#settings" ? 3 : current === 3 ? 0 : current,
+        location.hash === "#settings" ? 4 : current === 4 ? 0 : current,
       );
     }
     syncPage();
@@ -371,6 +371,7 @@ export default function PokemonApp({
     .sort(
       (a, b) => a.entry.id - b.entry.id || Number(a.shiny) - Number(b.shiny),
     );
+  const duplicates = cards.filter((card) => (card.copies ?? 1) > 1);
   const owned = new Set(cards.map((card) => card.entry.id));
   const progress = series.map(() => ({ owned: 0, total: 0 }));
   for (const entry of entries) {
@@ -455,7 +456,7 @@ export default function PokemonApp({
             }}
             onSettings={() => {
               history.pushState(null, "", "#settings");
-              change(3);
+              change(4);
               window.scrollTo(0, 0);
             }}
           />
@@ -466,7 +467,7 @@ export default function PokemonApp({
             dismiss={() => setLoginOpen(false)}
           />
         )}
-        {tab === 3 && (
+        {tab === 4 && (
           <Settings
             style={style}
             chooseStyle={chooseStyle}
@@ -548,7 +549,37 @@ export default function PokemonApp({
             <Library total={entries.length} cards={cards} active={tab === 1} />
           </Collection.Provider>
         </section>
-        <section hidden={tab !== 2} id="store" aria-label={t("store")}>
+        {tab === 2 && (
+          <section id="trade" className="space-y-5">
+            <h1 className="text-2xl font-semibold">{t("trade")}</h1>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-medium">{t("spares")}</h2>
+              <span className="rounded-full bg-muted px-3 py-1 font-semibold tabular-nums">
+                {duplicates.reduce((n, card) => n + (card.copies ?? 1) - 1, 0)}
+              </span>
+            </div>
+            {duplicates.length ? (
+              <>
+                <p className="text-sm text-muted-foreground">{t("reserve")}</p>
+                <Collection.Provider value={cards}>
+                  <Grid cards={duplicates} list reserveOne />
+                </Collection.Provider>
+              </>
+            ) : (
+              <div className="space-y-4 rounded-xl border bg-card px-4 py-12 text-center">
+                <p className="text-muted-foreground">{t("noSpares")}</p>
+                <Button
+                  className="min-h-11"
+                  variant="secondary"
+                  onClick={() => change(1)}
+                >
+                  {t("seeCollection")}
+                </Button>
+              </div>
+            )}
+          </section>
+        )}
+        <section hidden={tab !== 3} id="store" aria-label={t("store")}>
           <h1 className="mb-5 text-2xl font-semibold">{t("store")}</h1>
           <div className={s.offers}>
             <Button data-add-packs variant="secondary" onClick={addPacks}>
@@ -573,7 +604,7 @@ export default function PokemonApp({
           active={tab}
           change={(i) => {
             setAdded(false);
-            if (tab === 3)
+            if (tab === 4)
               history.replaceState(
                 null,
                 "",

@@ -10,7 +10,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   const stock = page.locator("[data-stock]");
   await expect(stock).toHaveText("20", { timeout: 30000 });
   const nav = page.locator("main nav button");
-  await expect(nav).toHaveCount(3);
+  await expect(nav).toHaveCount(4);
   await page.screenshot({ path: testInfo.outputPath("home.png") });
   const covers = page.locator("[data-collection]");
   await expect(covers).toHaveCount(9);
@@ -131,6 +131,10 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await page.getByText("Réinitialiser les filtres").click();
   await expect(images).toHaveCount(5);
   await nav.nth(2).click();
+  await expect(page.locator("#trade h1")).toHaveText("Échange");
+  await expect(page.locator("#trade img")).toHaveCount(0);
+  await nav.nth(3).click();
+  await expect(page.locator("#store")).toBeVisible();
   await expect(page.locator("#store button")).toHaveCount(2);
   await page.reload();
   await expect(stock).toHaveText("19");
@@ -160,6 +164,9 @@ test("album refill, filters and seal", async ({ page }) => {
   });
   await expect(page.locator("[data-ten]")).toBeDisabled();
   const tabs = page.locator("main nav button");
+  await tabs.nth(2).click();
+  await expect(page.locator("#trade img")).toHaveCount(1);
+  await expect(page.locator("#trade button")).toContainText("×1");
   await tabs.nth(1).click();
   const filters = page.locator("#collection [data-choice]");
   const images = page.locator("#collection img");
