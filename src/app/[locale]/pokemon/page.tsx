@@ -8,6 +8,7 @@ import { collectionEntries } from "@/features/pokemon/forms";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { isLocalGamePreview } from "@/lib/game-publication";
 import { getPokemon } from "@/features/pokemon/data";
+import { tradesEnabled } from "./inventory-server";
 import PokemonApp from "./pokemon-app";
 
 export const instant = false;
@@ -69,6 +70,7 @@ async function CollectionPage({
   );
   return (
     <PokemonApp
+      trading={tradesEnabled()}
       animations={[...localAnimations(false), ...localAnimations(true)]}
       entries={entries}
     />

@@ -25,10 +25,12 @@ const spring = (stiffness: number, damping: number) => ({
 const icons = [PackageOpen, Layers, ArrowLeftRight, Store];
 
 export function Navigation({
+  alerts = 0,
   active,
   change,
 }: {
   active: number;
+  alerts?: number;
   change: (i: number) => void;
 }) {
   const t = useTranslations("pokemonDemo");
@@ -51,6 +53,11 @@ export function Navigation({
                 className={s.pill}
                 transition={reduce ? { duration: 0 } : spring(340, 28)}
               />
+            )}
+            {i === 2 && alerts > 0 && (
+              <span className="absolute -end-1 -top-1 z-10 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+                {alerts}
+              </span>
             )}
             <motion.span
               key={String(selected)}

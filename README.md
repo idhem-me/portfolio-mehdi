@@ -21,3 +21,7 @@ npm run build
 ```
 
 Pour les suites navigateur, démarrer le serveur local puis lancer `npm run test:e2e`. Voir [AGENTS.md](AGENTS.md) pour les suites ciblées et les consignes du dépôt.
+
+### Échanges Pokémon
+
+Le [guide des échanges](docs/pokemon-echanges.md) détaille les codes amis, les migrations, les tests locaux avec deux joueurs et le réglage serveur désactivé par défaut.

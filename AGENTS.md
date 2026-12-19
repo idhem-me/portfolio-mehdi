@@ -74,3 +74,5 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Collection Pokémon
 
 La collection est autorisée sur `pokemon.mtmd.fr` et en développement local. Conserver le Pokédex public du portfolio, le prototype Playground local et les autres restrictions de publication. Les sessions Google de la collection sont limitées à `/api/pokemon/account`. Conserver la séparation entre album invité local et album privé Supabase, avec contrôle de révision. Voir [le plan de publication](docs/pokemon-publication.md).
+
+Les [échanges Pokémon](docs/pokemon-echanges.md) restent désactivés par défaut. Conserver les vérifications de session, les révisions d’album et la confirmation explicite pour tout dernier exemplaire. Un transfert met à jour les deux albums dans une seule transaction. Les inventaires déjà gérés par le serveur ne doivent pas redevenir modifiables depuis le navigateur lors de la désactivation.

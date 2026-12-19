@@ -26,6 +26,7 @@ import {
 import { accountPath, cloudAlbum, loadCloud } from "./cloud";
 import { AccountMenu } from "./account-menu";
 import { Choice } from "./choice";
+import { Trades, useInbox } from "./trades";
 import { Settings } from "./settings";
 import { Batch } from "./batch";
 import {
@@ -222,11 +223,13 @@ function Library({
 
 const illustrationKey = "pokemon-illustration";
 export default function PokemonApp({
+  trading,
   entries,
   animations,
 }: {
   entries: PokemonEntry[];
   animations: number[];
+  trading: boolean;
 }) {
   const byId = useMemo(
     () => new Map(entries.map((entry) => [entry.id, entry])),
@@ -258,6 +261,10 @@ export default function PokemonApp({
   const [now, tick] = useState(0);
   const [pull, setPull] = useState<Card[]>([]);
   const cloud = useRef<ReturnType<typeof cloudAlbum> | null>(null);
+  const [session, setSession] = useState<ReturnType<typeof cloudAlbum> | null>(
+    null,
+  );
+  const inbox = useInbox(session, tab === 2, setAlbum);
   const [playerName, setPlayerName] = useState<string>();
   const singles = useRef(0);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -316,11 +323,14 @@ export default function PokemonApp({
     }
     let cancelled = false;
     async function init() {
-      if (location.host === collectionHost) {
+      if (
+        location.host === collectionHost ||
+        (trading && process.env.NODE_ENV === "development")
+      ) {
         try {
           const data = await loadCloud();
           if (cancelled) return;
-          enableAccounts(true);
+          enableAccounts(location.host === collectionHost || !!data.user);
           if (new URLSearchParams(location.search).get("auth") === "error")
             reportError(true);
           if (data.user) {
@@ -337,11 +347,12 @@ export default function PokemonApp({
             setAlbum(current);
             tick(Date.now());
             if (!data.album) cloud.current.save(current);
+            setSession(cloud.current);
             return;
           }
         } catch {
           if (cancelled) return;
-          reportError(true);
+          if (location.host === collectionHost) reportError(true);
         }
       }
       sync();
@@ -355,7 +366,7 @@ export default function PokemonApp({
       clearInterval(id);
       window.removeEventListener("storage", update);
     };
-  }, []);
+  }, [trading]);
   function finish(destination: number) {
     setRun((i) => i + 1);
     setGift(false);
@@ -611,30 +622,54 @@ export default function PokemonApp({
         {tab === 2 && (
           <section id="trade" className="space-y-5">
             <h1 className="text-2xl font-semibold">{t("trade")}</h1>
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="font-medium">{t("spares")}</h2>
-              <span className="rounded-full bg-muted px-3 py-1 font-semibold tabular-nums">
-                {duplicates.reduce((n, card) => n + (card.copies ?? 1) - 1, 0)}
-              </span>
-            </div>
-            {duplicates.length ? (
-              <>
-                <p className="text-sm text-muted-foreground">{t("reserve")}</p>
-                <Collection.Provider value={cards}>
-                  <Grid cards={duplicates} list reserveOne />
-                </Collection.Provider>
-              </>
+            {trading ? (
+              session?.trades ? (
+                <Trades controller={inbox} cards={cards} byId={byId} />
+              ) : (
+                <div className="space-y-4 rounded-2xl border bg-card p-5">
+                  <p>{t("trading.intro")}</p>
+                  <Button
+                    className="min-h-11"
+                    onClick={() => setLoginOpen(true)}
+                  >
+                    {t("signIn")}
+                  </Button>
+                </div>
+              )
             ) : (
-              <div className="space-y-4 rounded-xl border bg-card px-4 py-12 text-center">
-                <p className="text-muted-foreground">{t("noSpares")}</p>
-                <Button
-                  className="min-h-11"
-                  variant="secondary"
-                  onClick={() => change(1)}
-                >
-                  {t("seeCollection")}
-                </Button>
-              </div>
+              <>
+                {" "}
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-medium">{t("spares")}</h2>
+                  <span className="rounded-full bg-muted px-3 py-1 font-semibold tabular-nums">
+                    {duplicates.reduce(
+                      (n, card) => n + (card.copies ?? 1) - 1,
+                      0,
+                    )}
+                  </span>
+                </div>
+                {duplicates.length ? (
+                  <>
+                    <p className="text-sm text-muted-foreground">
+                      {t("reserve")}
+                    </p>
+                    <Collection.Provider value={cards}>
+                      <Grid cards={duplicates} list reserveOne />
+                    </Collection.Provider>
+                  </>
+                ) : (
+                  <div className="space-y-4 rounded-xl border bg-card px-4 py-12 text-center">
+                    <p className="text-muted-foreground">{t("noSpares")}</p>
+                    <Button
+                      className="min-h-11"
+                      variant="secondary"
+                      onClick={() => change(1)}
+                    >
+                      {t("seeCollection")}
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
           </section>
         )}
@@ -660,6 +695,7 @@ export default function PokemonApp({
           </p>
         </section>
         <Navigation
+          alerts={inbox.count}
           active={tab}
           change={(i) => {
             setAdded(false);

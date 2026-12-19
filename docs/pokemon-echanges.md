@@ -21,3 +21,22 @@ La page Échange connaît les doublons locaux, par variante. Le navigateur tire 
 - Avant production, vérifier les migrations, le fonctionnement avec deux comptes Google réels et la récupération après conflit. En cas de retour arrière, suspendre les nouveaux échanges, conserver les transactions validées et maintenir les protections des albums.
 
 Références — [Verrous PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) et [politiques Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+## Mise en œuvre locale
+
+- Le réglage serveur `POKEMON_TRADES_ENABLED` est désactivé par défaut. Les migrations locales `20261220000100` à `20261220000400` succèdent à la table des albums. Elles installent successivement la protection des inventaires, les codes et relations, les offres puis la confirmation atomique. Aucune clé supplémentaire côté navigateur. Le serveur réutilise le client privilégié existant uniquement après vérification de la session Google et de l’identité du propriétaire.
+- Un code ami comporte douze caractères hexadécimaux. Le joueur peut le renouveler. Seuls son pseudo et les cartes qu’il propose sont visibles par son partenaire. Les tentatives d’invitation sont limitées à dix par tranche de dix minutes, avec vingt invitations sortantes en attente au maximum. Chaque joueur peut avoir dix offres sortantes, avec une seule offre active par paire. La boîte affiche jusqu’à cent échanges récents, en priorité les propositions ouvertes.
+- Le serveur conserve la forme et la finition dans la clé signée de chaque carte. La réponse vaut accord sur les deux cartes. La confirmation finale vérifie à nouveau les deux inventaires. Si le risque pour le destinataire a changé depuis sa réponse, la proposition devient indisponible. Le prochain échange exige un nouvel accord. Une quantité nulle retire la clé de l’album.
+- Les mises à jour se font à l’ouverture de l’onglet, à la reprise de focus et toutes les vingt secondes dans Échange, toutes les quatre-vingt-dix secondes ailleurs si le document est visible. Un autre appareil qui envoie une ancienne révision ne peut pas écraser le résultat.
+
+### Reproduire les tests
+
+1. Exécuter `node --import tsx --import ./tests/helpers/server-only.ts --test tests/pokemon-trades.test.mjs tests/pokemon-trade-api.test.ts tests/pokemon-album.test.mjs tests/pokemon-album.test.ts`. PGlite exécute les migrations sur une base temporaire. Le test du serveur simule les réponses de PostgREST.
+2. Démarrer `POKEMON_TRADES_ENABLED=true npm run dev`, puis lancer `POKEMON_TRADE_TEST=1 npx playwright test tests/pokemon-trades-responsive.spec.mjs`. Deux pages utilisent des identités simulées et la même base temporaire. Les requêtes d’album et d’échange sont interceptées uniquement dans le test. Le serveur local n’accepte pas de session Google de production.
+3. Relancer le serveur sans le réglage pour retrouver la collection habituelle. Les tests de non-régression utilisent `POKEMON_DEMO=1 npx playwright test tests/pokemon-app-responsive.spec.ts`.
+
+### Activation ultérieure
+
+Après accord de publication, vérifier les sauvegardes, les privilèges du rôle de service et la présence de la clé serveur Supabase existante. Appliquer les quatre migrations dans l’ordre sur une base de validation. Tester deux connexions PostgreSQL concurrentes, la reprise d’une ancienne session et deux comptes Google isolés avant activation publique. Déployer d’abord le code compatible avec le réglage désactivé. À l’activation, chaque compte Google qui charge son album passe à la gestion serveur. Le premier import invité reste possible à la création du compte. Les cadeaux et bonus gratuits existants restent disponibles. Les cartes historiques et importées ne constituent donc pas une preuve d’origine.
+
+Pour suspendre les échanges, désactiver le réglage et conserver le code des tirages serveur ainsi que les migrations. Les albums déjà protégés doivent rester protégés. Ne pas restaurer une version antérieure qui réécrit leurs quantités depuis le navigateur. Les transferts terminés restent acquis.
