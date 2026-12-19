@@ -10,6 +10,10 @@ test("two players exchange a last copy and a shiny variant", async ({
   const db = await setup({ after: () => {} });
   try {
     await db.exec("set role service_role");
+    await db.query(
+      "update pokemon_albums set album=jsonb_set(album,'{counts,-150}','1') where owner_id=$1",
+      [ids[0]],
+    );
     const bob = await context.newPage();
     async function rpc(fn, args) {
       const params = args.map((_, i) => "$" + (i + 1)).join(",");
@@ -85,7 +89,7 @@ test("two players exchange a last copy and a shiny variant", async ({
     await expect(button(bob, "Proposer une carte")).toBeVisible();
     await refresh(page);
     await button(page, "Proposer une carte").click();
-    await page.getByRole("button", { name: /Bulbizarre/ }).click();
+    await page.getByRole("button", { name: /Mewtwo.*Shiny/ }).click();
     await expect(page.getByRole("alert")).toContainText(
       "disparaîtra de ta collection",
     );
@@ -96,6 +100,14 @@ test("two players exchange a last copy and a shiny variant", async ({
     await refresh(bob);
     await bob.getByRole("button", { name: /Offres/ }).click();
     await button(bob, "Choisir en retour").click();
+    await expect(
+      bob
+        .getByRole("dialog")
+        .getByRole("button", { name: /Bulbizarre|Salamèche/ }),
+    ).toHaveCount(0);
+    await expect(
+      bob.getByRole("dialog").getByRole("button", { name: /Pikachu/ }),
+    ).toHaveCount(1);
     await bob.getByRole("button", { name: /Pikachu.*Shiny/i }).click();
     await expect(bob.getByRole("alert")).toContainText("l’autre version");
     await bob.getByRole("checkbox").check();
@@ -120,12 +132,28 @@ test("two players exchange a last copy and a shiny variant", async ({
       4: 2,
       25: 1,
       "-25": 2,
+      1: 1,
     });
     expect((await rpc("pokemon_inbox", [ids[1]])).album.counts).toEqual({
-      1: 2,
+      1: 1,
+      "-150": 1,
       4: 2,
       25: 1,
     });
+    await button(page, "Amis").click();
+    await button(page, "Proposer une carte").click();
+    await page.getByRole("button", { name: /Salamèche/ }).click();
+    await button(page, "Envoyer la proposition").click();
+    await expect(page.getByText("En attente de ton ami")).toBeVisible();
+    await refresh(bob);
+    await button(bob, "Choisir en retour").click();
+    const eligible = bob.getByRole("dialog");
+    await expect(
+      eligible.getByRole("button", { name: /Bulbizarre/ }),
+    ).toBeVisible();
+    await expect(
+      eligible.getByRole("button", { name: /Salamèche|Pikachu|Mewtwo/ }),
+    ).toHaveCount(0);
   } finally {
     await db.close();
   }

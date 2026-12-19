@@ -62,6 +62,7 @@
     "localLogin": "Google sign-in is unavailable locally.",
     "signIn": "Sign in",
     "trading": {
+      "rule": "Standard cards must match in rarity. Shiny cards can only be traded for other shiny cards of any rarity.",
       "join": "Create my friend code",
       "intro": "Trade one card for another with a friend. Your album stays private.",
       "nickname": "Public nickname (2–24 characters)",

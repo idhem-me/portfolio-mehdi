@@ -62,6 +62,7 @@
     "localLogin": "Die Google-Anmeldung ist lokal nicht verfügbar.",
     "signIn": "Anmelden",
     "trading": {
+      "rule": "Normale Karten müssen gleich selten sein. Schillernde Karten können nur gegen andere schillernde Karten beliebiger Seltenheit getauscht werden.",
       "join": "Freundescode erstellen",
       "intro": "Tausche eine Karte gegen eine andere. Dein Album bleibt privat.",
       "nickname": "Öffentlicher Name (2–24 Zeichen)",

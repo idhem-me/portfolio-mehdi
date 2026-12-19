@@ -62,6 +62,7 @@
     "localLogin": "Connexion Google indisponible en local.",
     "signIn": "Se connecter",
     "trading": {
+      "rule": "Les cartes classiques s’échangent à rareté égale. Les shiny s’échangent entre elles, quelle que soit leur rareté.",
       "join": "Créer mon code ami",
       "intro": "Échange une carte contre une autre avec un ami. Ton album reste privé.",
       "nickname": "Pseudo public (2 à 24 caractères)",

@@ -58,3 +58,24 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   assert.equal(await trade(owner, join), null);
   assert.equal(calls.length, 4);
 });
+
+import { setup } from "./helpers/pokemon-db.mjs";
+import { describe as describeCard } from "../src/app/[locale]/pokemon/album";
+import catalogue from "../src/features/pokemon/catalogue.json";
+import { forms } from "../src/features/pokemon/forms";
+
+test("database ranks match the full card catalogue including forms", async (t) => {
+  const db = await setup(t);
+  const cards = [
+    ...catalogue.map((entry) => ({ ...entry, name: entry.slug })),
+    ...forms.map((entry) => ({ ...entry, name: entry.slug })),
+  ];
+  const { rows } = await db.query<{ id: number; rank: number }>(
+    "select id,pokemon_trade_rank(id) as rank from unnest($1::int[]) as id",
+    [cards.map((c) => c.id)],
+  );
+  assert.deepEqual(
+    rows,
+    cards.map((c) => ({ id: c.id, rank: describeCard(c).rank })),
+  );
+});

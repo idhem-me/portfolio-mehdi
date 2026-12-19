@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { PokemonEntry } from "@/features/pokemon/data";
 import {
   Face,
+  rarity,
   type Card,
 } from "../(site)/playground/pokemon-collection/prototype";
 import { describe, type Album } from "./album";
@@ -149,13 +150,18 @@ function Preview({
   byId: Props["byId"];
   title: string;
 }) {
+  const labels = useTranslations("pokemonDemo");
   const entry = byId.get(Math.abs(id));
+  const card = entry && describe(entry);
   return (
     <div className="min-w-0 space-y-1 text-center">
-      <p className="text-xs font-medium text-muted-foreground">{title}</p>
-      {entry ? (
+      <p className="text-xs font-medium text-muted-foreground">
+        {title}
+        {card && " · " + labels(id < 0 ? "shiny" : rarity[card.rank])}
+      </p>
+      {card ? (
         <div className="relative mx-auto aspect-square max-w-36 [container-type:inline-size]">
-          <Face {...describe(entry)} shiny={id < 0} still />
+          <Face {...card} shiny={id < 0} still />
         </div>
       ) : (
         <span>—</span>
@@ -189,9 +195,16 @@ function ReviewPanel({
         : "last";
   const token = String(picked) + risk;
   const warned = risk !== "copy";
+  const target = incoming && byId.get(Math.abs(incoming));
+  const required = target ? describe(target).rank : null;
+  const compatible = (card: Card) =>
+    !incoming ||
+    (required !== null &&
+      keyOf(card) !== incoming &&
+      (incoming < 0 ? card.shiny : !card.shiny && card.rank === required));
   const options = cards.filter(
     (c) =>
-      keyOf(c) !== incoming &&
+      compatible(c) &&
       (c.entry.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ||
         String(c.entry.dexId ?? c.entry.id).includes(query.replace(/^#/, ""))),
   );
@@ -204,7 +217,7 @@ function ReviewPanel({
     >
       <DialogContent
         aria-describedby={undefined}
-        className="max-h-[88dvh] space-y-4 overflow-y-auto"
+        className="max-h-[92dvh] space-y-3 overflow-y-auto p-4 sm:p-6"
       >
         <DialogTitle className="text-lg font-semibold">
           {t(op)} · <bdi>{name}</bdi>
@@ -224,6 +237,7 @@ function ReviewPanel({
         </div>
         {!picked ? (
           <>
+            <p className="text-sm text-muted-foreground">{t("rule")}</p>
             <Input
               type="search"
               className="min-h-11"
@@ -247,7 +261,8 @@ function ReviewPanel({
                   }}
                 >
                   <span>
-                    {c.entry.name} {c.shiny && "✦ " + labels("shiny")}
+                    {c.entry.name} ·{" "}
+                    {c.shiny ? "✦ " + labels("shiny") : labels(rarity[c.rank])}
                   </span>
                   <bdi className="text-sm text-muted-foreground">
                     ×{c.copies}
@@ -297,7 +312,7 @@ function ReviewPanel({
               disabled={
                 controller.busy ||
                 (warned && consent !== token) ||
-                !!(incoming && !byId.has(Math.abs(incoming)))
+                !compatible(owned)
               }
               onClick={async () => {
                 const done = await controller.run({

@@ -22,7 +22,7 @@ begin
   select * into deal from public.pokemon_offers where id=ref and proposer=actor for update;
   if not found then return false; end if;
   if deal.state='completed' then return true; end if;
-  if deal.state<>'answered' or deal.requested is null then return false; end if;
+  if deal.state<>'answered' or not public.pokemon_compatible(deal.offered,deal.requested) then return false; end if;
   perform 1 from public.pokemon_albums where owner_id in (deal.proposer,deal.partner) order by owner_id for update;
   select * into strict mine from public.pokemon_albums where owner_id=actor and managed;
   select * into strict theirs from public.pokemon_albums where owner_id=deal.partner and managed;

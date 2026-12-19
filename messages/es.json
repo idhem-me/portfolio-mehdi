@@ -62,6 +62,7 @@
     "localLogin": "El acceso con Google no está disponible en local.",
     "signIn": "Iniciar sesión",
     "trading": {
+      "rule": "Las cartas normales deben tener la misma rareza. Las variocolor solo se intercambian por otras variocolor de cualquier rareza.",
       "join": "Crear mi código de amigo",
       "intro": "Intercambia una carta por otra con un amigo. Tu álbum sigue siendo privado.",
       "nickname": "Apodo público (2–24 caracteres)",

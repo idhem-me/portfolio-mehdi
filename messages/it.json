@@ -62,6 +62,7 @@
     "localLogin": "L’accesso con Google non è disponibile in locale.",
     "signIn": "Accedi",
     "trading": {
+      "rule": "Le carte normali devono avere la stessa rarità. Le carte cromatiche si scambiano solo tra loro, indipendentemente dalla rarità.",
       "join": "Crea il mio codice amico",
       "intro": "Scambia una carta con un amico. Il tuo album resta privato.",
       "nickname": "Nome pubblico (2–24 caratteri)",

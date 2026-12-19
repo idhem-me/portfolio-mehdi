@@ -87,7 +87,9 @@ test("consent is required for last copies and private offers expire or close on 
   const id = offers[0].id;
   assert.equal(await propose(db, c, "answer", id, 4, "copy"), false);
   assert.equal(await propose(db, b, "answer", id, -25, "copy"), false);
-  assert.ok(await propose(db, b, "answer", id, -25, "variant"));
+  assert.equal(await propose(db, b, "answer", id, -25, "variant"), false);
+  assert.equal(await propose(db, b, "answer", id, 25, "variant"), false);
+  assert.ok(await propose(db, b, "answer", id, 4, "copy"));
   assert.ok(await friend(db, b, "block", link));
   assert.equal((await inbox(db, a)).offers[0].status, "cancelled");
   assert.equal((await inbox(db, a)).links.length, 0);
@@ -149,4 +151,33 @@ test("a failed credit rolls back the first write, expiry prevents retry", async 
   await db.exec("update pokemon_offers set expires=now()-interval '1 second'");
   assert.equal(await confirm(db, a, id), false);
   assert.equal((await inbox(db, b)).offers[0].status, "expired");
+});
+test("trade compatibility is checked on both answer and final confirmation", async (t) => {
+  const db = await setup(t);
+  const id = await deal(db);
+  for (const [first, second, expected] of [
+    [1, 4, true],
+    [1, 25, false],
+    [1, -4, false],
+    [-4, 1, false],
+    [-4, -150, true],
+    [-25, -25, false],
+    [150, 793, true],
+    [150, 151, false],
+    [-99999, -4, false],
+  ]) {
+    assert.equal(
+      (await db.query("select pokemon_compatible($1,$2) ok", [first, second]))
+        .rows[0].ok,
+      expected,
+    );
+  }
+  // Simulate an incompatible offer answered before the new rule.
+  await db.query(
+    "update pokemon_offers set requested=25,consent='variant' where id=$1",
+    [id],
+  );
+  assert.equal(await confirm(db, a, id), false);
+  assert.equal((await inbox(db, a)).revision, 1);
+  assert.equal((await inbox(db, b)).revision, 1);
 });
