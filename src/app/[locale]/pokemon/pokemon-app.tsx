@@ -252,6 +252,7 @@ export default function PokemonApp({
   const [quantity, setQuantity] = useState<0 | 1 | 10>(0);
   const [region, setRegion] = useState(0);
   const opened = useRef(false);
+  const playing = useRef(false);
   const [tab, change] = useState(0);
   const [album, setAlbum] = useState<Album | null>(null);
   const [now, tick] = useState(0);
@@ -326,8 +327,12 @@ export default function PokemonApp({
             const current = data.album ??
               readAlbum() ?? { since: Date.now(), spent: 0, counts: {} };
             setPlayerName(data.user.name);
-            cloud.current = cloudAlbum(data.user, data.revision, () =>
-              reportError(true),
+            cloud.current = cloudAlbum(
+              data.user,
+              data.revision,
+              () => reportError(true),
+              data.managed,
+              data.trades,
             );
             setAlbum(current);
             tick(Date.now());
@@ -395,17 +400,61 @@ export default function PokemonApp({
   function latestAlbum() {
     return cloud.current || volatile ? album! : (readAlbum() ?? album!);
   }
-  function addPacks() {
+  async function serverPlay(
+    kind: "gift" | "pack" | "bonus",
+    generation: number,
+    count: 1 | 10,
+  ) {
+    const session = cloud.current;
+    if (!session || playing.current) return false;
+    playing.current = true;
+    try {
+      const data = await session.request<{
+        revision: number;
+        album: Album;
+        cards: { id: number; shiny: boolean; fresh: boolean }[];
+      }>("play", { kind, generation, quantity: count });
+      if (!session.adopt(data.revision)) throw Error("revision");
+      setAlbum(data.album);
+      tick(Date.now());
+      if (kind !== "bonus")
+        setPull(
+          data.cards.map(({ id, ...card }) => ({
+            ...describe(byId.get(id)!),
+            ...card,
+          })),
+        );
+      return true;
+    } catch {
+      reportError(true);
+      finish(0);
+      return false;
+    } finally {
+      playing.current = false;
+    }
+  }
+  async function addPacks() {
+    if (cloud.current?.managed) {
+      if (await serverPlay("bonus", region + 1, 1)) setAdded(true);
+      return;
+    }
     const latest = latestAlbum();
     commit({ ...latest, bonus: (latest.bonus ?? 0) + 20 });
     setAdded(true);
   }
-  function openGift() {
+  async function openGift() {
     if (opened.current) return;
     opened.current = true;
-    const result = draw(entries, region + 1, latestAlbum(), true);
-    commit(result.album);
-    setPull(result.cards);
+    if (cloud.current?.managed) {
+      if (!(await serverPlay("gift", region + 1, 1))) {
+        opened.current = false;
+        return;
+      }
+    } else {
+      const result = draw(entries, region + 1, latestAlbum(), true);
+      commit(result.album);
+      setPull(result.cards);
+    }
     setGift(true);
     setQuantity(1);
     setRun((i) => i + 1);
@@ -519,7 +568,10 @@ export default function PokemonApp({
                   tick(time);
                   return false;
                 }
+                if (playing.current) return false;
                 opened.current = true;
+                if (cloud.current?.managed)
+                  return serverPlay("pack", Number(item.id), quantity);
                 const result = drawPacks(
                   entries,
                   Number(item.id),

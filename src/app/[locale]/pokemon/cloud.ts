@@ -12,6 +12,8 @@ export async function loadCloud() {
   return response.json() as Promise<{
     user: Profile | null;
     album?: Album;
+    managed?: boolean;
+    trades?: boolean;
     revision: number;
   }>;
 }
@@ -21,11 +23,35 @@ export function cloudAlbum(
   profile: Profile,
   revision: number,
   onFailure: () => void,
+  managed = false,
+  trades = false,
 ) {
   let pending = Promise.resolve();
   let failed = false;
   return {
     profile,
+    managed,
+    trades,
+    get revision() {
+      return revision;
+    },
+    adopt(next: number) {
+      if (next < revision) return false;
+      revision = next;
+      return true;
+    },
+    async request<T>(action: "play" | "trade", payload: object): Promise<T> {
+      await pending;
+      if (failed || !managed) throw Error("album");
+      const response = await fetch(accountPath + "/" + action, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...payload, owner: profile.id, revision }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw Error("request");
+      return response.json();
+    },
     save(album: Album) {
       pending = pending
         .then(async () => {

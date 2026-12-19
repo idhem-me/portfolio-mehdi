@@ -410,10 +410,10 @@ export function Booster({
   cards: Card[];
   game?: {
     choose: (select: (item: Series) => void) => ReactNode;
-    open: (item: Series) => boolean;
+    open: (item: Series) => boolean | Promise<boolean>;
     hold: (tear: () => void) => ReactNode;
     actions: ReactNode;
-    batch: (item: Series, open: () => boolean) => ReactNode;
+    batch: (item: Series, open: () => boolean | Promise<boolean>) => ReactNode;
     quantity: 1 | 10;
     gift?: Series;
   };
@@ -464,8 +464,8 @@ export function Booster({
     return () => document.removeEventListener("click", onPageClick);
   }, [inGame, ready, showing]);
 
-  function tear() {
-    if (sealed && collection && (!game || game.open(collection)))
+  async function tear() {
+    if (sealed && collection && (!game || (await game.open(collection))))
       setPhase(reduced ? "ready" : "opening");
   }
   function replay() {

@@ -113,7 +113,7 @@ export function Batch({
   actions,
 }: {
   cards: Card[];
-  open: () => boolean;
+  open: () => boolean | Promise<boolean>;
   series: Series;
   actions: ReactNode;
 }) {
@@ -127,8 +127,8 @@ export function Batch({
   const [motion, setMotion] = useState<ReturnType<typeof paperMotion>[]>([]);
   const group = cards.slice(index * 5, index * 5 + 5);
   const best = group[4];
-  function advance() {
-    if (phase === "stack" && open()) {
+  async function advance() {
+    if (phase === "stack" && (await open())) {
       setMotion(Array.from({ length: total }, (_, i) => paperMotion(i)));
       setPhase("tear");
     }
@@ -247,8 +247,8 @@ export function Batch({
           variant="secondary"
           className="size-11"
           aria-label={t("seeSummary")}
-          onClick={() => {
-            if (cards.length || open()) setIndex(total);
+          onClick={async () => {
+            if (cards.length || (await open())) setIndex(total);
           }}
         >
           <FastForward />

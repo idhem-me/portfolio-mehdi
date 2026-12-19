@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { validAlbumKey } from "@/features/pokemon/forms";
+import { securityDb } from "@/lib/security/database";
+import {
+  albumSchema as album,
+  play,
+  tradesEnabled,
+} from "@/app/[locale]/pokemon/inventory-server";
 import { z } from "zod";
 import { collectionHost, collectionOrigin } from "@/features/pokemon/domain";
 import { authClient, supabaseConfigured } from "@/features/tetris/server/auth";
@@ -9,15 +14,6 @@ import {
 } from "@/features/tetris/auth/identity";
 
 const endpoint = "/api/pokemon/account";
-const positive = z.number().int().positive();
-const album = z
-  .object({
-    since: positive,
-    spent: z.number().int().nonnegative(),
-    bonus: z.number().int().nonnegative().optional(),
-    counts: z.record(z.string().refine(validAlbumKey), positive),
-  })
-  .strict();
 const payload = z.object({
   album,
   revision: z.number().int().nonnegative(),
@@ -68,31 +64,69 @@ async function handle(request: NextRequest, { params }: Context) {
     const { error } = await client.auth.signOut({ scope: "local" });
     return json({ ok: !error }, error ? 503 : 200);
   }
-  if (action !== "album") return json({}, 404);
+  if (!["album", "play"].includes(action)) return json({}, 404);
   const {
     data: { user },
   } = await client.auth.getUser();
   if (!user || !googleIdentity(user))
     return json({ user: null }, request.method === "GET" ? 200 : 401);
+  if (Number(request.headers.get("content-length")) > 65536)
+    return json({}, 413);
+  if (action === "play") {
+    if (request.method !== "POST") return json({}, 405);
+    const result = await play(user.id, await request.json().catch(() => null));
+    return result ? json(result) : json({}, 409);
+  }
+  const enabled = tradesEnabled();
   const table = client.from("pokemon_albums");
   if (request.method === "GET") {
     const { data, error } = await table
-      .select("album,revision")
+      .select("*")
       .eq("owner_id", user.id)
       .maybeSingle();
     if (error || (data && !album.safeParse(data.album).success))
       return json({ error: true }, 503);
+    // Enrollment takes the same row lock as legacy saves. A stale revision must reload.
+    if (enabled && data && !data.managed) {
+      const { data: joined } = await securityDb()
+        .from("pokemon_albums")
+        .update({ managed: true })
+        .eq("owner_id", user.id)
+        .eq("revision", data.revision)
+        .select("revision")
+        .maybeSingle();
+      if (!joined) return json({}, 409);
+    }
     return json({
+      trades: enabled,
+      managed: enabled || !!data?.managed,
       user: { id: user.id, name: googleDisplayName(user.user_metadata) },
       album: data?.album,
       revision: data?.revision ?? 0,
     });
   }
-  if (Number(request.headers.get("content-length")) > 65536)
-    return json({}, 413);
+
   const parsed = payload.safeParse(await request.json().catch(() => null));
   if (!parsed.success || parsed.data.owner !== user.id) return json({}, 400);
   const { revision, album: next } = parsed.data;
+  if (enabled) {
+    if (revision !== 0) return json({}, 409);
+    const count = Object.values(next.counts).reduce((sum, n) => sum + n, 0);
+    if (
+      next.since > Date.now() + 300000 ||
+      next.since < 1_600_000_000_000 ||
+      next.spent > 1_000_000 ||
+      (next.bonus ?? 0) > 1_000_000 ||
+      count > 5_000_000
+    )
+      return json({}, 400);
+    const { data, error } = await securityDb()
+      .from("pokemon_albums")
+      .insert({ owner_id: user.id, managed: true, album: next })
+      .select("revision")
+      .maybeSingle();
+    return data ? json(data) : json({}, error?.code === "23505" ? 409 : 503);
+  }
   const write =
     revision === 0
       ? table.insert({ album: next })
