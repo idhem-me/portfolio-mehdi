@@ -65,7 +65,12 @@ export const series = [
 export type Series = (typeof series)[number];
 
 const seamDurationMs = 360;
+const flat = Array<number>(81).fill(16);
 type Stroke = {
+  baseline: number;
+  heights: number[];
+  lastX: number;
+  lastY: number;
   id: number;
   x: number;
   y: number;
@@ -76,16 +81,25 @@ type Stroke = {
   progress: number;
 };
 
-function curl(amount: number, side: number) {
-  const points = Array.from({ length: 17 }, (_, i) => {
-    const x = i / 16;
-    const bend = Math.max(
-      0,
-      1 - (side === 1 ? x : 1 - x) / (0.12 + 0.65 * amount),
-    );
-    return x * 100 + "% " + amount * 85 * bend * bend + "%";
-  });
-  return "polygon(" + points.join(",") + ",100% 100%,0 100%)";
+// Interpolate sparse pointer events on a shared grid in packet coordinates.
+function sample(current: Stroke, x: number, y: number) {
+  const u = Math.min(
+    1,
+    Math.max(0, ((x - current.edge) * current.side) / current.width),
+  );
+  const v = Math.max(
+    10,
+    Math.min(22, 16 + (100 * (y - current.baseline)) / current.width),
+  );
+  const heights = current.heights.slice();
+  const end = Math.round(u * (flat.length - 1));
+  const start = current.lastX;
+  for (let j = Math.min(start, end); j <= Math.max(start, end); j++) {
+    const t = end === start ? 1 : (j - start) / (end - start);
+    heights[current.side === 1 ? j : flat.length - 1 - j] =
+      current.lastY + (v - current.lastY) * t;
+  }
+  return { ...current, heights, lastX: end, lastY: v };
 }
 
 export function Pack({
@@ -93,23 +107,33 @@ export function Pack({
   bounds,
   opening = false,
   tapSeal = false,
+  batch = false,
   tear,
 }: {
   collection: Series;
   bounds?: DOMRect;
   opening?: boolean;
   tapSeal?: boolean;
+  batch?: boolean;
   tear?: () => void;
 }) {
   const t = useTranslations("pokemonDemo");
   const drag = useRef<Stroke | null>(null);
   const [stroke, draw] = useState<Stroke | null>(null);
+  const [cut, finishCut] = useState<Stroke | null>(null);
   function reset() {
     drag.current = null;
     draw(null);
   }
+  const paper = !!tear || batch;
+  const profile = stroke ?? cut;
+  const edge = paper
+    ? (profile?.heights ?? flat)
+        .map((y, i) => i * 1.25 + "% " + y.toFixed(3) + "%")
+        .join(",")
+    : "";
   const progress = stroke?.progress ?? 0;
-  const side = stroke?.side ?? 1;
+  const side = profile?.side ?? 1;
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   useLayoutEffect(() => {
@@ -135,9 +159,15 @@ export function Pack({
       className={s.wrapperStage}
       aria-hidden
       data-open={opening || (tear ? false : undefined)}
+      data-paper={paper || undefined}
       data-series={collection.id}
     >
       <motion.div
+        style={
+          paper
+            ? { clipPath: "polygon(" + edge + ",100% 100%,0 100%)" }
+            : undefined
+        }
         data-wrapper
         className={s.wrapper}
         initial={opening ? { y: "0dvh", rotate: 0 } : false}
@@ -163,11 +193,13 @@ export function Pack({
       <motion.div
         data-seam
         style={
-          tear
+          paper
             ? {
-                clipPath: curl(opening ? 1 : progress, side),
-                transformOrigin: side === 1 ? "right bottom" : "left bottom",
-                transition: stroke ? "none" : "clip-path 180ms ease-out",
+                clipPath:
+                  "polygon(0 0,100% 0," +
+                  edge.split(",").reverse().join(",") +
+                  ")",
+                transformOrigin: side === 1 ? "right 16%" : "left 16%",
               }
             : undefined
         }
@@ -198,24 +230,32 @@ export function Pack({
             const side = e.clientX < r.left + r.width / 2 ? 1 : -1;
             const edge = side === 1 ? r.left : r.right;
             e.currentTarget.setPointerCapture(e.pointerId);
-            drag.current = {
-              id: e.pointerId,
-              x: e.clientX,
-              y: e.clientY,
-              width: r.width,
-              edge,
-              side,
-              progress: 0,
-              path:
-                "M" +
-                edge +
-                " " +
-                (r.top + r.height / 2) +
-                " L" +
-                e.clientX +
-                " " +
-                e.clientY,
-            };
+            drag.current = sample(
+              {
+                baseline: r.top + r.height / 2,
+                heights: flat,
+                lastX: 0,
+                lastY: 16,
+                id: e.pointerId,
+                x: e.clientX,
+                y: e.clientY,
+                width: r.width,
+                edge,
+                side,
+                progress: 0,
+                path:
+                  "M" +
+                  edge +
+                  " " +
+                  (r.top + r.height / 2) +
+                  " L" +
+                  e.clientX +
+                  " " +
+                  e.clientY,
+              },
+              e.clientX,
+              e.clientY,
+            );
             draw(drag.current);
           }}
           onPointerMove={(e) => {
@@ -226,12 +266,18 @@ export function Pack({
             const distance =
               ((e.clientX - current.x) * current.side) / current.width;
             if (fraction >= 0.96 && distance >= 0.42) {
+              const final = sample(
+                current,
+                current.edge + current.side * current.width,
+                e.clientY,
+              );
+              finishCut(final);
               reset();
               tear();
               return;
             }
             const next = {
-              ...current,
+              ...sample(current, e.clientX, e.clientY),
               progress: Math.max(0, Math.min(1, distance * 1.25)),
               path: current.path + " L" + e.clientX + " " + e.clientY,
             };

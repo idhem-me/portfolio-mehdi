@@ -234,6 +234,7 @@ export function Batch({
               }}
             >
               <Pack
+                batch
                 collection={series}
                 tear={i === 0 && phase === "stack" ? advance : undefined}
               />

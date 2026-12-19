@@ -285,12 +285,17 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
     observer.observe(document.body, { subtree: true, childList: true });
   });
   const cut = page.locator("[data-packet='1'] [data-seal]");
+  const wrapper = page.locator("[data-packet='1'] [data-wrapper]");
+  const contour = () => wrapper.evaluate((el) => getComputedStyle(el).clipPath);
+  const intact = await contour();
   const box = (await cut.boundingBox())!;
   await page.mouse.move(box.x + 6, box.y + 22);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.5, box.y + 14, { steps: 5 });
   await expect(page.locator("[data-cut-trace]")).toBeVisible();
+  expect(await contour()).not.toBe(intact);
   await page.mouse.up();
+  await expect.poll(contour).toBe(intact);
   await expect(page.locator("[data-stock]")).toHaveText("20");
   await page.mouse.move(box.x + 6, box.y + 22);
   await page.mouse.down();

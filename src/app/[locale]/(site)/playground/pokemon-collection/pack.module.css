@@ -611,3 +611,17 @@
   strong {
   text-shadow: 0 1px 3px #0009;
 }
+
+/* Both pieces share one coordinate system along the cut. */
+.wrapperStage[data-paper] :is(.wrapper, .seam) {
+  inset: 0;
+}
+.wrapperStage[data-paper] .print {
+  top: 16%;
+}
+.wrapperStage[data-paper] .seam span {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+}
