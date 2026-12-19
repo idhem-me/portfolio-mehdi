@@ -1,4 +1,5 @@
 "use client";
+import { speciesLimit } from "./rotation";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { locales, localeNames, type Locale } from "@/i18n/routing";
@@ -30,7 +31,13 @@ export function Settings({
       label: t("pokemonDemo.illustration"),
       value: style,
       options: [
-        { value: "auto", label: t("pokemonDemo.animatedArt", { count }) },
+        {
+          value: "auto",
+          label: t("pokemonDemo.animatedArt", {
+            count,
+            total: speciesLimit * 2,
+          }),
+        },
         { value: "static", label: t("pokemonDemo.staticArt") },
       ],
       onChange: chooseStyle,

@@ -1,3 +1,4 @@
+import { speciesLimit, inRotation } from "./rotation";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
@@ -32,7 +33,7 @@ function localAnimations(shiny: boolean) {
     return readdirSync(folder)
       .filter((name) => /^[1-9]\d{0,3}\.gif$/.test(name))
       .map((name) => Number.parseInt(name, 10))
-      .filter((id) => id <= 1025)
+      .filter((id) => inRotation(id))
       .map((id) => (shiny ? -id : id));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
@@ -58,7 +59,7 @@ async function CollectionPage({
     notFound();
   const { locale } = await params;
   setRequestLocale(locale);
-  const base = Array.from({ length: 1025 }, (_, i) =>
+  const base = Array.from({ length: speciesLimit }, (_, i) =>
     getPokemon(String(i + 1), locale)!,
   );
   const t = await getTranslations({ locale, namespace: "pokemonDemo" });
@@ -72,7 +73,7 @@ async function CollectionPage({
     <PokemonApp
       trading={tradesEnabled()}
       animations={[...localAnimations(false), ...localAnimations(true)]}
-      entries={entries}
+      entries={entries.filter((e) => inRotation(e.id))}
     />
   );
 }

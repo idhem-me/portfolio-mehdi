@@ -16,3 +16,7 @@ Le réglage serveur `POKEMON_FORMS_ENABLED` est désactivé par défaut. Seule l
 Le registre `src/features/pokemon/forms.json` reprend les [formes](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_forms.csv), [espèces](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon.csv) et [types](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types.csv) de PokéAPI. Chaque ligne contient l’identifiant stable de forme, le numéro national, la génération du booster, le slug et les types. Les formes de Hisui rejoignent les boosters de huitième génération. Les motifs et les autres formes non régionales restent dans la génération de leur espèce.
 
 L’album conserve les clés existantes et utilise les identifiants de forme signés pour les variantes, négatifs pour les chromatiques. Le serveur conserve les clés connues en cas de désactivation. Les 11 Ultra-Chimères partagent le tirage légendaire de 5 % indépendamment de ce réglage.
+
+## Générations actives
+
+La collection, les boosters, les cadeaux et les échanges sont limités à Kanto et Johto (251 espèces). Les cartes hors rotation restent dans les albums invités et privés. Les limites sont définies dans `rotation.ts`. Le Pokédex public reste complet.

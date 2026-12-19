@@ -119,7 +119,7 @@
     "cloudError": "Accesso o salvataggio non disponibile. Ricarica la pagina prima di continuare.",
     "viewCards": "Carte",
     "viewList": "Elenco",
-    "animatedArt": "Bianco e Nero animato ({count}/2050)",
+    "animatedArt": "Bianco e Nero animato ({count}/{total})",
     "staticArt": "Sprite statici",
     "darkMode": "Modalità scura",
     "signOut": "Esci",

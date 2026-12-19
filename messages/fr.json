@@ -119,7 +119,7 @@
     "cloudError": "Connexion ou sauvegarde indisponible. Recharge la page avant de continuer.",
     "viewCards": "Cartes",
     "viewList": "Liste",
-    "animatedArt": "Noir et Blanc animé ({count}/2050)",
+    "animatedArt": "Noir et Blanc animé ({count}/{total})",
     "staticArt": "Sprites fixes",
     "darkMode": "Mode sombre",
     "signOut": "Se déconnecter",

@@ -119,7 +119,7 @@
     "cloudError": "No se puede iniciar sesión o guardar. Recarga la página antes de continuar.",
     "viewCards": "Cartas",
     "viewList": "Lista",
-    "animatedArt": "Negro y Blanco animado ({count}/2050)",
+    "animatedArt": "Negro y Blanco animado ({count}/{total})",
     "staticArt": "Sprites estáticos",
     "darkMode": "Modo oscuro",
     "signOut": "Cerrar sesión",

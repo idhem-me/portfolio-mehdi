@@ -1,3 +1,4 @@
+import { inRotation } from "./rotation";
 import type { PokemonEntry } from "@/features/pokemon/data";
 import type { Card } from "../(site)/playground/pokemon-collection/prototype";
 
@@ -109,7 +110,7 @@ const mythical = new Set([
 export function describe(entry: PokemonEntry) {
   const id = entry.dexId ?? entry.id;
   const paths = lines.filter((line) => line.includes(id));
-  const family = [...new Set(paths.flat())];
+  const family = [...new Set(paths.flat())].filter(inRotation);
   const depth = paths[0]?.indexOf(id);
   const rank = mythical.has(id)
     ? 5

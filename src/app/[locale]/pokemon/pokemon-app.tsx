@@ -1,4 +1,5 @@
 "use client";
+import { generationLimit } from "./rotation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Package, Timer, PackagePlus, Sparkles } from "lucide-react";
@@ -14,7 +15,7 @@ import {
   rarity,
   type Card,
 } from "../(site)/playground/pokemon-collection/prototype";
-import { series } from "../(site)/playground/pokemon-collection/pack";
+import { series as allSeries } from "../(site)/playground/pokemon-collection/pack";
 import { Carousel, Hold, Navigation } from "./controls";
 import { collectionHost } from "@/features/pokemon/domain";
 import {
@@ -39,6 +40,7 @@ import {
 } from "./album";
 import s from "./game.module.css";
 
+const series = allSeries.slice(0, generationLimit);
 const singlesKey = "pokemon-guest-singles-v1";
 function LoginPrompt({
   accounts,

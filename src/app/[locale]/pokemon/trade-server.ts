@@ -1,14 +1,12 @@
+import { inRotation } from "./rotation";
 import "server-only";
 import { z } from "zod";
 import { securityDb } from "@/lib/security/database";
-import { validAlbumKey } from "@/features/pokemon/forms";
+
 import { tradesEnabled } from "./inventory-server";
 
 const id = z.uuid();
-const card = z
-  .number()
-  .int()
-  .refine((value) => validAlbumKey(String(value)));
+const card = z.number().int().refine(inRotation);
 const ack = z.enum(["copy", "variant", "last"]);
 const command = z.intersection(
   z.object({ owner: id, revision: z.number().int().positive() }),
@@ -42,6 +40,21 @@ export async function trade(actor: string, input: unknown) {
   const db = securityDb();
   const body = parsed.data;
   const { op, revision: expected } = body;
+  // An old offer may have been created before the rotation changed.
+  if (body.op === "answer" || body.op === "confirm") {
+    const { data: offer } = await db
+      .from("pokemon_offers")
+      .select("offered,requested")
+      .eq("id", body.ref)
+      .eq(body.op === "answer" ? "partner" : "proposer", actor)
+      .maybeSingle();
+    if (
+      !offer ||
+      !inRotation(offer.offered) ||
+      (body.op === "confirm" && !inRotation(offer.requested))
+    )
+      return null;
+  }
   async function execute() {
     switch (body.op) {
       case "inbox":
@@ -78,5 +91,10 @@ export async function trade(actor: string, input: unknown) {
   if (result.error) return null;
   const { data, error } = await db.rpc("pokemon_inbox", { actor });
   if (error || !data) return null;
-  return { ...data, ok: result.data === true };
+  const offers = data.offers?.filter(
+    (item: { offered: number; requested: number | null }) =>
+      inRotation(item.offered) &&
+      (item.requested === null || inRotation(item.requested)),
+  );
+  return { ...data, offers, ok: result.data === true };
 }

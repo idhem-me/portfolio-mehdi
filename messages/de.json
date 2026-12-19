@@ -119,7 +119,7 @@
     "cloudError": "Anmeldung oder Speichern nicht möglich. Lade die Seite neu, bevor du fortfährst.",
     "viewCards": "Karten",
     "viewList": "Liste",
-    "animatedArt": "Schwarz und Weiß animiert ({count}/2050)",
+    "animatedArt": "Schwarz und Weiß animiert ({count}/{total})",
     "staticArt": "Statische Sprites",
     "darkMode": "Dunkelmodus",
     "signOut": "Abmelden",

@@ -1,3 +1,4 @@
+import { generationLimit, inRotation } from "./rotation";
 import "server-only";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -23,7 +24,7 @@ const command = z
     owner: z.uuid(),
     revision: z.number().int().positive(),
     kind: z.enum(["pack", "gift", "bonus"]),
-    generation: z.number().int().min(1).max(9),
+    generation: z.number().int().min(1).max(generationLimit),
     quantity: z.union([z.literal(1), z.literal(10)]),
   })
   .strict();
@@ -40,7 +41,7 @@ const entries = collectionEntries(
   process.env.POKEMON_FORMS_ENABLED === "true",
   (file) => existsSync(join(process.cwd(), "public/pokemon", file)),
   (key) => key,
-);
+).filter((entry) => inRotation(entry.id));
 
 export async function play(owner: string, body: unknown) {
   const parsed = command.safeParse(body);

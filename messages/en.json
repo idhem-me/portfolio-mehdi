@@ -119,7 +119,7 @@
     "cloudError": "Sign-in or saving is unavailable. Reload the page before continuing.",
     "viewCards": "Cards",
     "viewList": "List",
-    "animatedArt": "Animated Black & White ({count}/2050)",
+    "animatedArt": "Animated Black & White ({count}/{total})",
     "staticArt": "Static sprites",
     "darkMode": "Dark mode",
     "signOut": "Sign out",

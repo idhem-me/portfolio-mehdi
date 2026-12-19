@@ -40,8 +40,22 @@ test("account commands are owner-bound, server-generated and revision-checked", 
       return Response.json([{ album }]);
     },
   );
-  const pack = { owner, revision: 1, kind: "pack", generation: 7, quantity: 1 };
+  const pack = { owner, revision: 1, kind: "pack", generation: 2, quantity: 1 };
   assert.equal(await play(other, pack), null);
+  for (const kind of ["pack", "gift"])
+    assert.equal(await play(owner, { ...pack, kind, generation: 3 }), null);
+  for (const card of [252, -1025, 10001])
+    assert.equal(
+      await trade(owner, {
+        owner,
+        revision: 1,
+        op: "offer",
+        ref: other,
+        card,
+        ack: "last",
+      }),
+      null,
+    );
   assert.equal(await play(owner, { ...pack, counts: { 25: 100 } }), null);
   const join = { owner, op: "join", revision: 2, value: "Alex" };
   assert.equal(await trade(other, join), null);

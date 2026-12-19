@@ -13,7 +13,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect(nav).toHaveCount(4);
   await page.screenshot({ path: testInfo.outputPath("home.png") });
   const covers = page.locator("[data-collection]");
-  await expect(covers).toHaveCount(9);
+  await expect(covers).toHaveCount(2);
   expect(
     await page
       .locator("#opening")
@@ -33,10 +33,10 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   for (const column of [0, 1]) {
     const styles = new Set(designs.map((row) => row[column]));
     expect(styles.has("none")).toBe(false);
-    expect(styles.size).toBe(9);
+    expect(styles.size).toBe(2);
   }
   await covers.first().press("ArrowLeft");
-  await expect(page.locator("[data-progress]")).toHaveText("0/120");
+  await expect(page.locator("[data-progress]")).toHaveText("0/100");
   await covers.last().press("ArrowRight");
   await expect(page.locator("[data-progress]")).toHaveText("0/151");
   const johto = page.locator('[data-collection="02"]');
@@ -179,7 +179,8 @@ test("album refill, filters and seal", async ({ page }) => {
   await tabs.nth(1).click();
   const filters = page.locator("#collection [data-choice]");
   const images = page.locator("#collection img");
-  await expect(images).toHaveCount(3);
+  await expect(images).toHaveCount(2);
+  await expect(page.locator("#collection")).toContainText("2 / 251");
   const list = page.getByRole("button", { name: "Liste", exact: true });
   await list.click();
   await expect(page.locator("#collection")).toContainText("×2");
@@ -204,8 +205,8 @@ test("album refill, filters and seal", async ({ page }) => {
     }
   }
   await tabs.first().click();
-  await page.getByRole("button", { name: "Hoenn", exact: true }).click();
-  await page.locator('[data-collection="03"]').click();
+  await page.getByRole("button", { name: "Johto", exact: true }).click();
+  await page.locator('[data-collection="02"]').click();
   await page.locator("[data-picker] button").first().click();
   const seal = page.locator("[data-seal]");
   await seal.click();
@@ -225,6 +226,14 @@ test("album refill, filters and seal", async ({ page }) => {
     );
     await page.mouse.click(8, 8);
   }
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("pokemon-collection-v1")!).counts[
+          "252"
+        ],
+    ),
+  ).toBe(1);
   const prompt = page.getByRole("dialog", { name: "Sauvegarde ta collection" });
   await expect(prompt).toBeVisible();
   await expect(prompt.getByText("Continuer avec Google")).toBeDisabled();
@@ -236,14 +245,7 @@ test("album refill, filters and seal", async ({ page }) => {
   ).toBe("5");
 });
 
-for (const [id, region, total, start] of [
-  ["04", "Sinnoh", 107, 387],
-  ["05", "Unys", 156, 494],
-  ["06", "Kalos", 72, 650],
-  ["07", "Alola", 88, 722],
-  ["08", "Galar", 96, 810],
-  ["09", "Paldea", 120, 906],
-] as const) {
+for (const [id, region, total, start] of [["02", "Johto", 100, 152]] as const) {
   test(
     "generation progress and packs " + region,
     async ({ page }, testInfo) => {
@@ -278,7 +280,7 @@ for (const [id, region, total, start] of [
       await dot.click();
       await expect(progress).toHaveText("5/" + total);
       await page.locator("main nav button").nth(1).click();
-      await expect(page.locator("#collection")).toContainText("7 / 1025");
+      await expect(page.locator("#collection")).toContainText("7 / 251");
       await page.locator("#collection [data-choice]").first().click();
       await page.getByRole("radio", { name: region, exact: true }).click();
       const images = page.locator("#collection img");
@@ -493,13 +495,13 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await page.screenshot({ path: testInfo.outputPath("menu.png") });
   await page.keyboard.press("Escape");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  await page.getByRole("button", { name: "Kalos", exact: true }).click();
+  await page.getByRole("button", { name: "Johto", exact: true }).click();
   const shop = page.getByRole("button", { name: "Boutique" });
   await shop.click();
   await page.locator("[data-add-packs]").click();
   await expect(stock).toHaveText("40");
   await page.screenshot({ path: testInfo.outputPath("store.png") });
-  await expect(page.locator("[data-shiny-gift]")).toContainText("Kalos");
+  await expect(page.locator("[data-shiny-gift]")).toContainText("Johto");
   await page.locator("[data-shiny-gift]").click();
   await expect(page.locator("[data-pile]")).toBeVisible({ timeout: 15000 });
   const counts = await page.evaluate(
@@ -512,7 +514,7 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   expect(ids).toHaveLength(5);
   expect(ids.some((id) => id < 0)).toBeTruthy();
   expect(
-    ids.every((id) => Math.abs(id) >= 650 && Math.abs(id) <= 721),
+    ids.every((id) => Math.abs(id) >= 152 && Math.abs(id) <= 251),
   ).toBeTruthy();
   await expect(stock).toHaveText("40");
   await page.reload();

@@ -1,4 +1,5 @@
 "use client";
+import { generationLimit } from "./rotation";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -12,11 +13,12 @@ import { Button } from "@/components/ui/button";
 import { Layers, PackageOpen, ArrowLeftRight, Store } from "lucide-react";
 import {
   Pack,
-  series,
+  series as allSeries,
   type Series,
 } from "../(site)/playground/pokemon-collection/pack";
 import s from "./game.module.css";
 
+const series = allSeries.slice(0, generationLimit);
 const spring = (stiffness: number, damping: number) => ({
   type: "spring" as const,
   stiffness,
@@ -162,9 +164,7 @@ export function Carousel({
         }}
       >
         {series.map((item, i) => {
-          const half = Math.floor(series.length / 2);
-          const offset =
-            ((i - index + series.length + half) % series.length) - half;
+          const offset = i - index;
           return (
             <motion.div
               key={item.id}
