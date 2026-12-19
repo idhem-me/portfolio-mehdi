@@ -13,7 +13,7 @@ async function setup(t){
  create function auth.jwt() returns jsonb language sql as $$select '{"is_anonymous":false}'::jsonb$$;
  grant usage on schema auth to authenticated;
  insert into auth.users values ${ids.map(id=>"('"+id+"')").join(",")};`);
- for(const name of ["20261219125712_pokemon_albums","20261220000100_pokemon_managed_albums"]){
+ for(const name of ["20261219125712_pokemon_albums","20261220000100_pokemon_managed_albums","20261220000200_pokemon_friends"]){
  await db.exec(await readFile(new URL("../supabase/migrations/"+name+".sql",import.meta.url),"utf8"));
  }
  await db.exec(`insert into public.pokemon_albums(owner_id,album,managed) select id,'{"since":1,"spent":0,"counts":{"25":1,"-25":1,"4":2,"1":1}}',true from auth.users;`);
@@ -25,4 +25,37 @@ test("a managed owner retains read access but cannot replace counts",async t=>{
  assert.equal((await db.query("select * from pokemon_albums")).rows.length,1);
  assert.equal((await db.query("update pokemon_albums set revision=7 returning revision")).rows.length,0);
  await assert.rejects(db.exec("update pokemon_albums set managed=false"));
+});
+async function friend(db,actor,op,link=null,value=null){
+ return (await db.query("select pokemon_friend($1,$2,$3,$4) as ok",[actor,op,link,value])).rows[0].ok;
+}
+async function pair(db){
+ await db.exec("set role service_role");
+ for(const [i,id] of ids.entries())assert.ok(await friend(db,id,"join",null,"Player"+i));
+ const code=(await db.query("select code from pokemon_players where player=$1",[b])).rows[0].code;
+ assert.ok(await friend(db,a,"invite",null,code));
+ const link=(await db.query("select id from pokemon_links")).rows[0].id;
+ return {code,link};
+}
+test("private invitations, code rotation, removal, blocking and rate limit",async t=>{
+ const db=await setup(t);
+ const {code,link}=await pair(db);
+ assert.equal(await friend(db,a,"accept",link),false);
+ assert.equal(await friend(db,c,"accept",link),false);
+ assert.ok(await friend(db,b,"accept",link));
+ assert.ok(await friend(db,b,"rotate"));
+ assert.equal(await friend(db,c,"invite",null,code),false);
+ assert.ok(await friend(db,a,"block",link));
+ assert.equal(await friend(db,b,"unblock",link),false);
+ assert.ok(await friend(db,a,"unblock",link));
+ const current=(await db.query("select code from pokemon_players where player=$1",[b])).rows[0].code;
+ for(let i=0;i<10;i++)await friend(db,c,"invite",null,"invalid");
+ assert.equal(await friend(db,c,"invite",null,current),false);
+ assert.ok(await friend(db,a,"invite",null,current));
+ assert.ok(await friend(db,b,"remove",link));
+ for(const role of ["anon","authenticated"]){
+  await db.exec("set role "+role);
+  await assert.rejects(db.query("select * from pokemon_players"));
+  await assert.rejects(friend(db,a,"rotate"));
+ }
 });
