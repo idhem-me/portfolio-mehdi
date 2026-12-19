@@ -148,6 +148,19 @@ export function Pack({
   const hidden = (1 - extent) * 100 + "%";
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  // The free end rolls inward, while the uncut portion stays attached.
+  const fold = points.map(([x, y]) => {
+    const distance = (side === 1 ? x : 100 - x) / 100;
+    const bend = reduced ? 0 : Math.max(0, extent - distance) ** 2;
+    return {
+      top: x + "% " + (bend * 7).toFixed(3) + "%",
+      bottom: x + "% " + (y - bend * 1.6).toFixed(3) + "%",
+    };
+  });
+  const seam = [
+    ...fold.map((p) => p.top),
+    ...fold.map((p) => p.bottom).reverse(),
+  ].join(",");
   useLayoutEffect(() => {
     if (!bounds || reduced) return;
     const node = ref.current!;
@@ -230,10 +243,7 @@ export function Pack({
         style={
           paper
             ? {
-                clipPath:
-                  "polygon(0 0,100% 0," +
-                  edge.split(",").reverse().join(",") +
-                  ")",
+                clipPath: "polygon(" + seam + ")",
                 transformOrigin: side === 1 ? "right 16%" : "left 16%",
               }
             : undefined
@@ -243,7 +253,12 @@ export function Pack({
         animate={
           opening
             ? { x: "110vw", y: "-12dvh", rotate: 14, scaleY: 0.54 }
-            : { x: "0vw", y: "0dvh", rotate: -side * progress * 3, scaleY: 1 }
+            : {
+                x: "0vw",
+                y: "0dvh",
+                rotate: reduced ? 0 : side * progress * 0.6,
+                scaleY: 1,
+              }
         }
         transition={{
           duration: opening ? seamDurationMs / 1000 : 0.13,
