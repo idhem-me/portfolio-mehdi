@@ -266,6 +266,24 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   await page.goto("/pokemon");
   await page.getByRole("button", { name: "10 boosters", exact: true }).click();
   await expect(page.locator("[data-picker], [data-hold]")).toHaveCount(0);
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const pulls = document.querySelectorAll<HTMLElement>(
+        "[data-phase=show] [data-pull]",
+      );
+      if (pulls.length !== 5) return;
+      const front = pulls[0].getBoundingClientRect();
+      document.body.dataset.firstDeal = JSON.stringify({
+        width: front.width,
+        center: front.left + front.width / 2,
+        visible: Array.from(pulls).filter(
+          (node) => getComputedStyle(node).opacity === "1",
+        ).length,
+      });
+      observer.disconnect();
+    });
+    observer.observe(document.body, { subtree: true, childList: true });
+  });
   const cut = page.locator("[data-packet='1'] [data-seal]");
   const box = (await cut.boundingBox())!;
   await page.mouse.move(box.x + 6, box.y + 22);
@@ -314,7 +332,17 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   }
   await expect(page.locator("[data-stock]")).toHaveText("10");
   await expect(page.locator("[data-pull]")).toHaveCount(5);
+  const firstDeal = JSON.parse(
+    (await page.locator("body").getAttribute("data-first-deal"))!,
+  );
+  expect(firstDeal.visible).toBe(1);
+  expect(
+    Math.abs(firstDeal.center - page.viewportSize()!.width / 2),
+  ).toBeLessThan(3);
   await page.waitForTimeout(2100);
+  expect(
+    (await page.locator("[data-pull]").first().boundingBox())!.width,
+  ).toBeLessThan(firstDeal.width);
   await expect(page.locator("[data-batch]")).toHaveAttribute("data-batch", "1");
   expect(
     await page.locator("meta[name=viewport]").getAttribute("content"),

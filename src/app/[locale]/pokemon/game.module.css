@@ -390,33 +390,11 @@
   padding: 0.18em 0.65em;
   bottom: calc(100% + 0.18rem);
 }
-.round .pull {
-  --from: 205%;
-  animation: deal 0.52s cubic-bezier(0.15, 0.83, 0.26, 1.08) both;
-}
-.round .pull:nth-child(2) {
-  --from: 102%;
-  animation-delay: 0.06s;
-}
-.round .pull:nth-child(3) {
-  --from: 0%;
-  animation-delay: 0.12s;
-}
-.round .pull:nth-child(4) {
-  --from: -102%;
-  animation-delay: 0.18s;
-}
-.round .pull:last-child {
-  --from: -205%;
-  animation-delay: 0.24s;
+.round .pull [data-effect] {
+  animation-delay: 0.95s;
 }
 .round[data-phase="exit"] .row {
   animation: leave 0.32s ease-in both;
-}
-@keyframes deal {
-  from {
-    transform: translate(var(--from), 12%) scale(0.72) rotate(-8deg);
-  }
 }
 @keyframes leave {
   to {
@@ -444,21 +422,6 @@
   }
   .row {
     column-gap: 2.5%;
-  }
-  .round .pull:nth-child(1) {
-    --from: 104%;
-  }
-  .round .pull:nth-child(2) {
-    --from: 0%;
-  }
-  .round .pull:nth-child(3) {
-    --from: -104%;
-  }
-  .round .pull:nth-child(4) {
-    --from: 52%;
-  }
-  .round .pull:nth-child(5) {
-    --from: -52%;
   }
   .round .pull:nth-child(n + 4) {
     width: 40%;

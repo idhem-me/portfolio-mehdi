@@ -1,5 +1,12 @@
 "use client";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { FastForward } from "lucide-react";
@@ -38,10 +45,51 @@ function paperMotion(i: number) {
 
 function Row({ cards, live = false }: { cards: Card[]; live?: boolean }) {
   const t = useTranslations("pokemonDemo");
+  const row = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  useLayoutEffect(() => {
+    const root = row.current;
+    if (!live || reduced || !root) return;
+    // Measure the actual grid so the same deal works with both one and two rows.
+    const bounds = root.getBoundingClientRect();
+    const centerX = bounds.left + bounds.width / 2;
+    const centerY = bounds.top + bounds.height / 2;
+    const size = Math.min(
+      root.clientWidth * 0.9,
+      window.innerHeight * 0.48,
+      416,
+    );
+    const animations = Array.from(root.children).map((el, i) => {
+      const rect = el.getBoundingClientRect();
+      const x = centerX - rect.left - rect.width / 2;
+      const y = centerY - rect.top - rect.height / 2;
+      const start =
+        "translate(" + x + "px," + y + "px) scale(" + size / rect.width + ")";
+      return el.animate(
+        [
+          { transform: start, opacity: i === 0 ? 1 : 0, offset: 0 },
+          { transform: start, opacity: 1, offset: 0.12 },
+          { transform: "none", opacity: 1, offset: 1 },
+        ],
+        {
+          delay: 360 + i * 55,
+          duration: 620,
+          fill: "backwards",
+          easing: "cubic-bezier(.22,.75,.22,1)",
+        },
+      );
+    });
+    return () => animations.forEach((animation) => animation.cancel());
+  }, [live, reduced]);
   return (
-    <div className={s.row}>
+    <div className={s.row} ref={row}>
       {cards.map((card, i) => (
-        <div className={s.pull} key={card.entry.id} data-pull>
+        <div
+          className={s.pull}
+          key={i}
+          style={{ zIndex: cards.length - i }}
+          data-pull
+        >
           <Face {...card} still />
           {live ? (
             <Reveal
