@@ -13,10 +13,10 @@ export async function setup(t) {
  insert into auth.users values ${ids.map((id) => "('" + id + "')").join(",")};`);
   for (const name of [
     "20261219125712_pokemon_albums",
-    "20261220000100_pokemon_managed_albums",
-    "20261220000200_pokemon_friends",
-    "20261220000300_pokemon_offers",
-    "20261220000400_pokemon_transfer",
+    "20261219202059_pokemon_managed_albums",
+    "20261219202104_pokemon_friends",
+    "20261219202109_pokemon_offers",
+    "20261219202115_pokemon_transfer",
   ]) {
     await db.exec(
       await readFile(
