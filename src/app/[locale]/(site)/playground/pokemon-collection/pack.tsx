@@ -108,6 +108,7 @@ export function Pack({
   opening = false,
   tapSeal = false,
   batch = false,
+  released = 0,
   tear,
 }: {
   collection: Series;
@@ -115,6 +116,7 @@ export function Pack({
   opening?: boolean;
   tapSeal?: boolean;
   batch?: boolean;
+  released?: number;
   tear?: () => void;
 }) {
   const t = useTranslations("pokemonDemo");
@@ -127,13 +129,21 @@ export function Pack({
   }
   const paper = !!tear || batch;
   const profile = stroke ?? cut;
-  const edge = paper
-    ? (profile?.heights ?? flat)
-        .map((y, i) => i * 1.25 + "% " + y.toFixed(3) + "%")
-        .join(",")
-    : "";
   const progress = stroke?.progress ?? 0;
   const side = profile?.side ?? 1;
+  const detached = opening || released > 0;
+  const extent = detached ? 1 : (stroke?.lastX ?? 0) / (flat.length - 1);
+  const points = paper
+    ? (profile?.heights ?? flat).map((y, i) => {
+        const x = i / (flat.length - 1);
+        const torn = detached || (stroke && (side === 1 ? x : 1 - x) <= extent);
+        const grain =
+          0.18 * Math.sin(i * 2.45 + released) + 0.1 * Math.sin(i * 1.37);
+        const wave = profile ? 0 : 0.55 * Math.sin(i * 0.12 + released);
+        return [100 * x, y + (torn ? grain + wave : 0)];
+      })
+    : [];
+  const edge = points.map(([x, y]) => x + "% " + y.toFixed(3) + "%").join(",");
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   useLayoutEffect(() => {
