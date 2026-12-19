@@ -276,6 +276,8 @@ export function Carousel({
   );
 }
 
+const holdMs = 600;
+
 export function Hold({ open, batch }: { open: () => void; batch: boolean }) {
   const t = useTranslations("pokemonDemo");
   const reduce = useReducedMotion();
@@ -300,12 +302,12 @@ export function Hold({ open, batch }: { open: () => void; batch: boolean }) {
     if (timer.current !== undefined) return;
     setHolding(true);
     progress.set(0);
-    animate(progress, 1, { duration: 1.2, ease: "linear" });
+    animate(progress, 1, { duration: holdMs / 1000, ease: "linear" });
     timer.current = window.setTimeout(() => {
       timer.current = undefined;
       setHolding(false);
       open();
-    }, 1200);
+    }, holdMs);
   }
   function stop() {
     if (timer.current === undefined) return;

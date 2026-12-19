@@ -73,15 +73,16 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect(page.locator("[data-pack-front]")).toContainText("Johto");
   await expect(page.locator("[data-picker]")).toHaveCount(0);
   const hold = page.locator("[data-hold]");
+  await expect(hold.locator("span").first()).toHaveCSS("user-select", "none");
   await hold.click();
   await expect(stock).toHaveText("20");
   if (isMobile) {
     const b = (await hold.boundingBox())!;
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
-    await page.waitForTimeout(1400);
+    await page.waitForTimeout(800);
     await page.mouse.up();
-  } else await hold.press("Space", { delay: 1400 });
+  } else await hold.press("Space", { delay: 800 });
   await expect(stock).toHaveText("19", { timeout: 10000 });
   await expect(page.locator("[data-pile]")).toBeVisible({ timeout: 90000 });
   let behind = await page.locator("[data-pile] img").nth(1).elementHandle();
