@@ -17,7 +17,13 @@ import {
 import { series } from "../(site)/playground/pokemon-collection/pack";
 import { Carousel, Hold, Navigation } from "./controls";
 import { collectionHost } from "@/features/pokemon/domain";
-import { cloudAlbum, loadCloud } from "./cloud";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { accountPath, cloudAlbum, loadCloud } from "./cloud";
 import { AccountMenu } from "./account-menu";
 import { Choice } from "./choice";
 import { Settings } from "./settings";
@@ -31,6 +37,53 @@ import {
   type Album,
 } from "./album";
 import s from "./game.module.css";
+
+const singlesKey = "pokemon-guest-singles-v1";
+function LoginPrompt({
+  accounts,
+  dismiss,
+}: {
+  accounts: boolean;
+  dismiss: () => void;
+}) {
+  const t = useTranslations("pokemonDemo");
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) dismiss();
+      }}
+    >
+      <DialogContent className="space-y-4">
+        <DialogTitle className="text-xl font-semibold">
+          {t("saveAlbum")}
+        </DialogTitle>
+        <DialogDescription className="text-sm text-muted-foreground">
+          {t("syncAlbum")}
+        </DialogDescription>
+        {!accounts && (
+          <p className="text-sm">
+            {t(location.host === collectionHost ? "cloudError" : "localLogin")}
+          </p>
+        )}
+        <Button
+          className="min-h-11 w-full"
+          disabled={!accounts}
+          onClick={() => location.assign(accountPath + "/login")}
+        >
+          {t("googleLogin")}
+        </Button>
+        <Button
+          className="min-h-11 w-full"
+          variant="secondary"
+          onClick={dismiss}
+        >
+          {t("guestContinue")}
+        </Button>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 const storage = "pokemon-collection-v1";
 function readAlbum(): Album | null {
@@ -201,6 +254,25 @@ export default function PokemonApp({
   const [pull, setPull] = useState<Card[]>([]);
   const cloud = useRef<ReturnType<typeof cloudAlbum> | null>(null);
   const [playerName, setPlayerName] = useState<string>();
+  const singles = useRef(0);
+  const [invite, setInvite] = useState(false);
+  function recordSingle() {
+    let count = singles.current;
+    try {
+      const saved = Number(localStorage.getItem(singlesKey));
+      if (Number.isSafeInteger(saved)) count = Math.max(count, saved);
+    } catch {
+      /* Session only */
+    }
+    if (count >= 5) return;
+    singles.current = count + 1;
+    try {
+      localStorage.setItem(singlesKey, String(singles.current));
+    } catch {
+      /* Session only */
+    }
+    if (singles.current === 5) setInvite(true);
+  }
   const [accounts, enableAccounts] = useState(false);
   const [cloudError, reportError] = useState(false);
   const [volatile, warn] = useState(false);
@@ -334,6 +406,9 @@ export default function PokemonApp({
   }
   const actions = (
     <div className={s.actions} data-recap-actions>
+      {invite && (
+        <LoginPrompt accounts={accounts} dismiss={() => setInvite(false)} />
+      )}
       <Button
         className="min-h-11"
         disabled={!remaining}
@@ -437,6 +512,7 @@ export default function PokemonApp({
                   quantity,
                 );
                 commit(result.album);
+                if (quantity === 1 && !cloud.current) recordSingle();
                 setPull(result.cards);
                 return true;
               },

@@ -144,6 +144,7 @@ test("album refill, filters and seal", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     localStorage.setItem("analytics_consent", "denied");
+    localStorage.setItem("pokemon-guest-singles-v1", "4");
     localStorage.setItem(
       "pokemon-collection-v1",
       JSON.stringify({
@@ -202,6 +203,21 @@ test("album refill, filters and seal", async ({ page }) => {
   await page.mouse.up();
   await expect(page.locator("[data-stock]")).toHaveText("0");
   await expect(page.locator("[data-pile]")).toBeVisible();
+  for (let i = 1; i <= 5; i++) {
+    await expect(page.locator("#opening [aria-live]")).toContainText(
+      i + " / 5",
+    );
+    await page.mouse.click(8, 8);
+  }
+  const prompt = page.getByRole("dialog", { name: "Sauvegarde ta collection" });
+  await expect(prompt).toBeVisible();
+  await expect(prompt.getByText("Continuer avec Google")).toBeDisabled();
+  await prompt.getByText("Continuer en invité").click();
+  await expect(prompt).toHaveCount(0);
+  await expect(page.locator("[data-hand-card]")).toHaveCount(5);
+  expect(
+    await page.evaluate(() => localStorage.getItem("pokemon-guest-singles-v1")),
+  ).toBe("5");
 });
 
 for (const [id, region, total, start] of [
@@ -314,6 +330,9 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
     .evaluateAll((nodes) =>
       nodes.map((node) => Number(getComputedStyle(node).zIndex)),
     );
+  expect(
+    await page.evaluate(() => localStorage.getItem("pokemon-guest-singles-v1")),
+  ).toBeNull();
   expect(layers).toHaveLength(10);
   expect(layers.every((layer, i) => i === 0 || layer < layers[i - 1])).toBe(
     true,
@@ -468,6 +487,9 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
     () => JSON.parse(localStorage.getItem("pokemon-collection-v1")!).counts,
   );
   const ids = Object.keys(counts).map(Number);
+  expect(
+    await page.evaluate(() => localStorage.getItem("pokemon-guest-singles-v1")),
+  ).toBeNull();
   expect(ids).toHaveLength(5);
   expect(ids.some((id) => id < 0)).toBeTruthy();
   expect(
