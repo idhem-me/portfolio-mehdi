@@ -191,7 +191,7 @@ export function Batch({
             </div>
           ))}
       </div>
-      <div className={s.transport}>
+      <div key="transport" className={s.transport}>
         <Button
           variant="secondary"
           className="size-11"
