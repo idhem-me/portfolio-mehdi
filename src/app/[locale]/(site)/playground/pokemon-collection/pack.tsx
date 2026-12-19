@@ -144,6 +144,8 @@ export function Pack({
       })
     : [];
   const edge = points.map(([x, y]) => x + "% " + y.toFixed(3) + "%").join(",");
+  const rim = points.map(([x, y]) => x + "," + y.toFixed(3)).join(" ");
+  const hidden = (1 - extent) * 100 + "%";
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   useLayoutEffect(() => {
@@ -199,6 +201,29 @@ export function Pack({
           <strong>{t("regions." + collection.name)}</strong>
           <span>{t("packSize")}</span>
         </div>
+        {paper && extent > 0 && (
+          <svg
+            className={s.rim}
+            viewBox="0 0 100 100"
+            fill="none"
+            strokeLinejoin="round"
+            style={{
+              clipPath:
+                side === 1
+                  ? "inset(0 " + hidden + " 0 0)"
+                  : "inset(0 0 0 " + hidden + ")",
+            }}
+          >
+            <polyline
+              points={rim}
+              stroke="#170d34"
+              strokeOpacity=".38"
+              strokeWidth="2.1"
+            />
+            <polyline points={rim} stroke="#cfdef7" strokeWidth="1.15" />
+            <polyline points={rim} stroke="white" strokeWidth=".48" />
+          </svg>
+        )}
       </motion.div>
       <motion.div
         data-seam
