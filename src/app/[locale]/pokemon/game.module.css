@@ -695,10 +695,11 @@
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 .app[data-full] .opening:has([data-hand]) {
+  padding-top: max(1.5rem, env(safe-area-inset-top));
   align-items: stretch;
 }
 .opening > div:has(> [data-hand]) {
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto 1fr auto;
   align-items: center;
 }

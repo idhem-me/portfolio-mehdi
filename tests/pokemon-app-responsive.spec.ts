@@ -101,6 +101,12 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
     timeout: 15000,
   });
   await expect(page.locator("[data-recap-actions] button")).toHaveCount(2);
+  const title = page.getByRole("heading", {
+    name: "Récapitulatif · 1 booster",
+    exact: true,
+  });
+  await expect(title).toBeVisible();
+  expect((await title.boundingBox())!.y).toBeLessThan(48);
   const bottomGap = await page
     .locator("[data-recap-actions]")
     .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);

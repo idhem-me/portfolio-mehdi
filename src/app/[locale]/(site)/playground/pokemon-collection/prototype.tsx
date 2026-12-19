@@ -507,6 +507,11 @@ export function Booster({
           data-rarity={kind}
         />
       )}
+      {game && ready && !current && (
+        <h1 className="text-xl font-semibold">
+          {t("summary")} · {t("onePack")}
+        </h1>
+      )}
       {showing ? (
         <>
           <div data-stage className={sPack.stage}>
@@ -596,7 +601,7 @@ export function Booster({
         {ready && current && <p className="text-sm">{t("hint")}</p>}
         <span
           aria-live="polite"
-          className={current ? "sr-only" : "font-mono text-sm"}
+          className={current || game ? "sr-only" : "font-mono text-sm"}
         >
           {ready &&
             (current ? (
