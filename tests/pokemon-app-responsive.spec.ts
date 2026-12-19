@@ -305,6 +305,20 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   await expect(page.locator("[data-pull]")).toHaveCount(5);
   await page.waitForTimeout(2100);
   await expect(page.locator("[data-batch]")).toHaveAttribute("data-batch", "1");
+  expect(
+    await page.locator("meta[name=viewport]").getAttribute("content"),
+  ).toContain("viewport-fit=cover");
+  expect(
+    await page.locator("[data-batch-halo]").evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return (
+        rect.left <= 0 &&
+        rect.top <= 0 &&
+        rect.right >= innerWidth &&
+        rect.bottom >= innerHeight
+      );
+    }),
+  ).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("five.png") });
   for (let n = 1; n <= (testInfo.project.name === "chromium" ? 10 : 1); n++) {
     const recap = page.locator(`[data-batch="${n}"] [data-phase="show"]`);

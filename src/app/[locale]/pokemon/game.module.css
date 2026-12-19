@@ -2,7 +2,8 @@
   max-width: 48rem;
   margin: auto;
   min-height: 100dvh;
-  padding: 0 1rem calc(7rem + env(safe-area-inset-bottom));
+  padding: env(safe-area-inset-top) 1rem
+    calc(7rem + env(safe-area-inset-bottom));
 }
 .header {
   display: flex;
@@ -39,6 +40,13 @@
   align-items: center;
   min-height: calc(100svh - 13rem);
 }
+.app[data-full] .opening [data-rarity] {
+  position: fixed;
+  inset: 0;
+  min-height: 100lvh;
+  pointer-events: none;
+  margin: 0;
+}
 .opening:has([data-rarity]) {
   padding: 1rem 0;
 }
@@ -56,7 +64,7 @@
   max-width: none;
   padding-inline: 0;
 }
-.app:has(.intro) .header {
+.app:has(.opening:not([hidden]) .intro) .header {
   max-width: 48rem;
   margin-inline: auto;
   padding-inline: 1rem;
@@ -478,7 +486,8 @@
   .batch,
   .summary {
     gap: 0.5rem;
-    padding-block: 1rem;
+    padding-block: max(1rem, env(safe-area-inset-top))
+      max(1rem, env(safe-area-inset-bottom));
   }
 }
 @media (prefers-reduced-motion: reduce) {

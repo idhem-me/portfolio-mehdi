@@ -10,6 +10,11 @@ import { getPokemon } from "@/features/pokemon/data";
 import PokemonApp from "./pokemon-app";
 
 export const instant = false;
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 export const metadata = {
   title: "Pokémon",
   robots: { index: false, follow: false },
