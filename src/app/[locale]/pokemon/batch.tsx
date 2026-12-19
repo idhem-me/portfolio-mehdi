@@ -26,7 +26,7 @@ function paperMotion(i: number) {
   return {
     "--tilt": sway * 3 + "deg",
     "--drift": sway * 2.6 + "%",
-    "--settle": 23 - i * 1.6 + Math.random() * 1.5 + "%",
+    "--settle": 8 + Math.random() * 1.5 + "%",
     "--twist": direction * (5 + Math.random() * 9) + "deg",
     "--lift": -(80 + Math.random() * 35) + "%",
     "--flutter": Math.random() * 6 - 3 + "deg",
@@ -173,6 +173,7 @@ export function Batch({
                 {
                   zIndex: total - i,
                   ...motion[i],
+                  "--stack-offset": Math.max(0, packet - i) * 1.65 + "%",
                 } as CSSProperties
               }
               onAnimationStart={(event) => {

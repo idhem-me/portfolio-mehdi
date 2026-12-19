@@ -289,10 +289,16 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   expect(layers.every((layer, i) => i === 0 || layer < layers[i - 1])).toBe(
     true,
   );
+  let firstPacketY = 0;
   for (let n = 1; n <= 10; n++) {
     await expect(
       page.locator(`[data-packet="${n}"][data-open="true"]`),
     ).toHaveCount(1);
+    if ([2, 5, 8].includes(n)) {
+      const first = await page.locator('[data-packet="1"]').boundingBox();
+      expect(first!.y).toBeGreaterThan(firstPacketY);
+      firstPacketY = first!.y;
+    }
     if (n === 5) {
       expect(
         await page
