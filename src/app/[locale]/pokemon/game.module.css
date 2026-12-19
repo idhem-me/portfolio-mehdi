@@ -726,3 +726,17 @@
     transform: translate(110vw, -12dvh) rotate(14deg) scaleY(0.54);
   }
 }
+
+/* Keep both recap footers within thumb reach, above the home indicator. */
+.summary,
+.app[data-full] .opening:has([data-hand]) {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.app[data-full] .opening:has([data-hand]) {
+  align-items: stretch;
+}
+.opening > div:has(> [data-hand]) {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+}

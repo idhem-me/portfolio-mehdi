@@ -101,6 +101,11 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
     timeout: 15000,
   });
   await expect(page.locator("[data-recap-actions] button")).toHaveCount(2);
+  const bottomGap = await page
+    .locator("[data-recap-actions]")
+    .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
+  expect(bottomGap).toBeGreaterThanOrEqual(0);
+  expect(bottomGap).toBeLessThanOrEqual(36);
   await page.getByText("Voir la collection", { exact: true }).click();
   const images = page.locator("#collection img");
   await expect(images).toHaveCount(5);
@@ -332,6 +337,11 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   }
   await expect(page.locator("[data-pull]")).toHaveCount(50);
   await expect(page.locator("[data-recap-actions] button")).toHaveCount(2);
+  const bottomGap = await page
+    .locator("[data-recap-actions]")
+    .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
+  expect(bottomGap).toBeGreaterThanOrEqual(0);
+  expect(bottomGap).toBeLessThanOrEqual(36);
   await page.screenshot({ path: testInfo.outputPath("summary.png") });
   await page.getByText("Ouvrir un autre booster", { exact: true }).click();
   await expect(page.locator("[data-ten]")).toBeEnabled();
