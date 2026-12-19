@@ -84,11 +84,20 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   } else await hold.press("Space", { delay: 1400 });
   await expect(stock).toHaveText("19", { timeout: 10000 });
   await expect(page.locator("[data-pile]")).toBeVisible({ timeout: 90000 });
+  let behind = await page.locator("[data-pile] img").nth(1).elementHandle();
   for (let i = 0; i < 5; i++) {
     await expect(page.locator("#opening [aria-live]")).toContainText(
       i + 1 + " / 5",
       { timeout: 15000 },
     );
+    const images = page.locator("[data-pile] img");
+    if (i > 0)
+      expect(
+        await images
+          .first()
+          .evaluate((el, previous) => el === previous, behind),
+      ).toBe(true);
+    if (i < 4) behind = await images.nth(1).elementHandle();
     await expect(page.locator("#opening button")).toHaveCount(0);
     await expect(page.locator("#opening [aria-live]")).toHaveClass(/sr-only/);
     if (i === 0) await page.locator('#opening [role="button"]').press("Enter");

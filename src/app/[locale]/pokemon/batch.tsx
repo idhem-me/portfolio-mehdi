@@ -13,6 +13,7 @@ import { FastForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Face,
+  useWarmHand,
   rarity,
   type Card,
 } from "../(site)/playground/pokemon-collection/prototype";
@@ -90,7 +91,7 @@ function Row({ cards, live = false }: { cards: Card[]; live?: boolean }) {
           style={{ zIndex: cards.length - i }}
           data-pull
         >
-          <Face {...card} still />
+          <Face {...card} still eager={live} />
           {live ? (
             <Reveal
               kind={rarity[card.rank]}
@@ -125,6 +126,7 @@ export function Batch({
     "stack",
   );
   const [motion, setMotion] = useState<ReturnType<typeof paperMotion>[]>([]);
+  useWarmHand(cards, phase === "tear" ? 0 : (index + 1) * 5);
   const group = cards.slice(index * 5, index * 5 + 5);
   const best = group[4];
   async function advance() {

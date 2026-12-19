@@ -52,11 +52,38 @@ export type Card = {
 };
 export const Animations = createContext<ReadonlySet<number>>(new Set());
 
+function artSource(entry: PokemonEntry, shiny: boolean, animated: boolean) {
+  return animated
+    ? `/pokemon/animated/${shiny ? "shiny" : "normal"}/${entry.id}.gif`
+    : "/pokemon/" + (shiny ? entry.shiny : entry.sprite);
+}
+
+export function useWarmHand(cards: Card[], start: number) {
+  const animations = useContext(Animations);
+  const reduced = useReducedMotion();
+  useLayoutEffect(() => {
+    const images = cards.slice(start, start + 5).map(({ entry, shiny }) => {
+      const image = new window.Image();
+      image.src = artSource(
+        entry,
+        shiny,
+        !reduced && animations.has(shiny ? -entry.id : entry.id),
+      );
+      void image.decode().catch(() => {});
+      return image;
+    });
+    return () => {
+      images.length = 0;
+    };
+  }, [cards, start, animations, reduced]);
+}
+
 function Illustration({
   entry,
   shiny,
   small = false,
-}: Pick<Card, "entry" | "shiny"> & { small?: boolean }) {
+  eager = false,
+}: Pick<Card, "entry" | "shiny"> & { small?: boolean; eager?: boolean }) {
   const animations = useContext(Animations);
   const id = shiny ? -entry.id : entry.id;
   const [failed, setFailed] = useState<number | null>(null);
@@ -66,11 +93,9 @@ function Illustration({
     <Image
       draggable={false}
       unoptimized
-      src={
-        animated
-          ? `/pokemon/animated/${shiny ? "shiny" : "normal"}/${entry.id}.gif`
-          : "/pokemon/" + (shiny ? entry.shiny : entry.sprite)
-      }
+      src={artSource(entry, shiny, animated)}
+      loading={eager ? "eager" : "lazy"}
+      decoding={eager ? "sync" : "async"}
       onError={animated ? () => setFailed(id) : undefined}
       width={size}
       height={size}
@@ -106,7 +131,8 @@ export function Face({
   rank,
   shiny,
   still,
-}: Card & { still?: boolean }) {
+  eager,
+}: Card & { still?: boolean; eager?: boolean }) {
   return (
     <span
       className={s.card}
@@ -125,7 +151,7 @@ export function Face({
           <Foil material={shiny ? "vortex" : "prism"} />
         ))}
       <span className={s.art}>
-        <Illustration entry={entry} shiny={shiny} />
+        <Illustration entry={entry} shiny={shiny} eager={eager} />
       </span>
       <Identity {...{ entry, rank, shiny }} />
     </span>
@@ -252,7 +278,7 @@ function Recap({ cards }: { cards: Card[] }) {
           {card.fresh !== false && (
             <span className={sPack.newBadge}>{t("new")}</span>
           )}
-          <Face {...card} />
+          <Face {...card} eager />
         </button>
       ))}
     </div>
@@ -562,7 +588,6 @@ export function Booster({
                 <div
                   className={s.pile}
                   ref={root}
-                  key={index}
                   aria-hidden
                   data-pile={ready || undefined}
                 >
@@ -570,13 +595,13 @@ export function Booster({
                     const depth = Math.min(3, i);
                     return (
                       <div
-                        key={i}
+                        key={index + i}
                         style={{
                           zIndex: 5 - i,
                           transform: `scale(${1 - depth * 0.055})`,
                         }}
                       >
-                        <Face {...card} still={i > 0} />
+                        <Face {...card} eager still={i > 0} />
                         {i === 0 && ready && (
                           <Reveal
                             kind={kind}
