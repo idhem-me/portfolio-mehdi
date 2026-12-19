@@ -224,7 +224,7 @@
     margin-bottom: 0;
   }
   .track {
-    padding-block: 1.5rem;
+    padding-block: clamp(0.5rem, calc(8svh - 2.5rem), 1.5rem);
   }
   .cover {
     max-width: 38svh;
@@ -233,6 +233,9 @@
 /* Leave the local Next.js indicator clear of the first navigation target. */
 @media (max-width: 32rem) {
   .nav {
+    bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  :global(body:has(nextjs-portal)) .nav {
     bottom: calc(4rem + env(safe-area-inset-bottom));
   }
   .app {
