@@ -150,7 +150,7 @@ export function draw(
   entries: PokemonEntry[],
   generation: number,
   album: Album,
-  shinyGift = false,
+  gift: boolean | "god" = false,
 ) {
   const region = entries.filter((entry) => entry.generation === generation);
   // Draw species first so a set of patterns cannot dominate a booster.
@@ -163,13 +163,24 @@ export function draw(
   }
   const ids = [...groups.keys()];
   const rare = ids.filter((id) => legends.has(id));
-  const regular = ids.filter((id) => !legends.has(id));
-  // One roll per pack. Randomize the slot so shiny gifts keep the same odds.
-  const slot =
-    rare.length && Math.random() < 0.05 ? Math.floor(Math.random() * 5) : -1;
+  const ultra = ids.filter((id) => mythical.has(id));
+  const regular = ids.filter((id) => !legends.has(id) && !mythical.has(id));
+  // Exclusive outcomes per pack: 5% legendary, 1% ultra, 0.1% God Pack.
+  const roll = Math.random();
+  const god =
+    gift === "god" ||
+    (roll >= 0.06 && roll < 0.061 && rare.length >= 4 && ultra.length > 0);
+  const special = roll < 0.05 ? rare : roll < 0.06 ? ultra : [];
+  const slot = god || special.length ? Math.floor(Math.random() * 5) : -1;
   const counts = { ...album.counts };
   const cards: Card[] = Array.from({ length: 5 }, (_, i) => {
-    const pool = i === slot ? rare : regular;
+    const pool = god
+      ? i === slot
+        ? ultra
+        : rare
+      : i === slot
+        ? special
+        : regular;
     const [id] = pool.splice(Math.floor(Math.random() * pool.length), 1);
     const choices = groups.get(id)!;
     const entry =
@@ -177,7 +188,7 @@ export function draw(
         ? choices[0]
         : choices[Math.floor(Math.random() * choices.length)];
     const shiny =
-      (shinyGift && i === 4) ||
+      ((god || gift) && i === 4) ||
       crypto.getRandomValues(new Uint16Array(1))[0] % 4096 === 0;
     const key = keyFor(entry.id, shiny);
     counts[key] = (counts[key] ?? 0) + 1;
@@ -187,7 +198,7 @@ export function draw(
   cards.sort((a, b) => score(a) - score(b));
   return {
     cards,
-    album: { ...album, spent: album.spent + (shinyGift ? 0 : 1), counts },
+    album: { ...album, spent: album.spent + (gift ? 0 : 1), counts },
   };
 }
 

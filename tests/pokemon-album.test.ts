@@ -11,13 +11,14 @@ import assert from "node:assert/strict";
 import {
   describe as describeCard,
   draw,
+  drawPacks,
 } from "../src/app/[locale]/pokemon/album";
 
-test("one legendary roll per pack with a strict 5% threshold", (t) => {
+test("exclusive legendary, ultra and God Pack thresholds", (t) => {
   const random = t.mock.method(Math, "random", () => 0.5);
   for (const [generation, first, last] of [
     [1, 1, 151],
-    [7, 722, 809],
+    [2, 152, 251],
   ]) {
     const entries = Array.from({ length: last - first + 1 }, (_, i) => ({
       id: first + i,
@@ -27,16 +28,24 @@ test("one legendary roll per pack with a strict 5% threshold", (t) => {
       sprite: null,
       shiny: null,
     }));
-    for (const roll of [0, 0.049999, 0.05, 0.99]) {
+    for (const roll of [
+      0, 0.049999, 0.05, 0.059999, 0.06, 0.060999, 0.061, 0.99,
+    ]) {
       random.mock.mockImplementationOnce(() => roll);
       const { cards } = draw(entries, generation, {
         since: 1,
         spent: 0,
         counts: {},
       });
+      const god = roll >= 0.06 && roll < 0.061;
+      assert.equal(
+        cards.filter((c) => c.rank === 5).length,
+        roll >= 0.05 && roll < 0.061 ? 1 : 0,
+      );
+      if (god) assert.ok(cards.some((c) => c.shiny));
       assert.equal(
         cards.filter((card) => card.rank === 4).length,
-        roll < 0.05 ? 1 : 0,
+        god ? 4 : roll < 0.05 ? 1 : 0,
       );
       assert.equal(new Set(cards.map((card) => card.entry.id)).size, 5);
     }
@@ -149,4 +158,29 @@ test("patterns share one species slot and keep separate shiny counts", (t) => {
   assert.equal(result.album.counts["666"], 2);
   assert.equal(result.album.counts["-10086"], 1);
   assert.equal(result.cards.length, 5);
+});
+
+test("God Pack gift is free and ten natural God Packs debit ten boosters", (t) => {
+  const album = { since: 1, spent: 0, counts: {} };
+  const random = t.mock.method(Math, "random", () => 0.8);
+  for (const generation of [1, 2]) {
+    random.mock.mockImplementation(() => 0.8);
+    const gift = draw(base, generation, album, "god");
+    assert.equal(gift.album.spent, 0);
+    random.mock.mockImplementation(() => 0.0605);
+    const batch = drawPacks(base, generation, album, 10);
+    assert.equal(batch.album.spent, 10);
+    assert.equal(batch.cards.length, 50);
+    for (const hand of [
+      gift.cards,
+      ...Array.from({ length: 10 }, (_, i) =>
+        batch.cards.slice(i * 5, i * 5 + 5),
+      ),
+    ]) {
+      assert.equal(new Set(hand.map((c) => c.entry.id)).size, 5);
+      assert.equal(hand.filter((c) => c.rank === 4).length, 4);
+      assert.equal(hand.filter((c) => c.rank === 5).length, 1);
+      assert.ok(hand.some((c) => c.shiny));
+    }
+  }
 });
