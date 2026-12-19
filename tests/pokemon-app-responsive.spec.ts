@@ -1,0 +1,412 @@
+import { test, expect } from "@playwright/test";
+test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  await page.goto("/pokemon");
+  const stock = page.locator("[data-stock]");
+  await expect(stock).toHaveText("20", { timeout: 30000 });
+  const nav = page.locator("main nav button");
+  await expect(nav).toHaveCount(3);
+  await page.screenshot({ path: testInfo.outputPath("home.png") });
+  const covers = page.locator("[data-collection]");
+  await expect(covers).toHaveCount(9);
+  const designs = await covers.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const print = node.querySelector("img")!.parentElement!;
+      return [
+        getComputedStyle(print).backgroundImage,
+        getComputedStyle(print.parentElement!).backgroundImage,
+      ];
+    }),
+  );
+  for (const column of [0, 1]) {
+    const styles = new Set(designs.map((row) => row[column]));
+    expect(styles.has("none")).toBe(false);
+    expect(styles.size).toBe(9);
+  }
+  await covers.first().press("ArrowLeft");
+  await expect(page.locator("[data-progress]")).toHaveText("0/120");
+  await covers.last().press("ArrowRight");
+  await expect(page.locator("[data-progress]")).toHaveText("0/151");
+  const johto = page.locator('[data-collection="02"]');
+  await page.getByRole("button", { name: "Johto", exact: true }).click();
+  await expect(johto).toHaveAttribute("aria-current", "true");
+  await johto.click();
+  const picker = page.locator("[data-picker]");
+  await expect(picker.locator('[data-series="02"]')).toHaveCount(48);
+  await expect(page.locator("main nav")).toBeHidden();
+  await expect(page.locator("main header")).toBeHidden();
+  expect(
+    await picker.evaluate((el) => el.clientHeight / innerHeight),
+  ).toBeGreaterThan(0.82);
+  await page.screenshot({ path: testInfo.outputPath("picker.png") });
+  await expect
+    .poll(() =>
+      picker.evaluate(
+        (grid) =>
+          grid.clientWidth <= grid.closest("section")!.clientWidth &&
+          grid.querySelector("button")!.clientWidth < grid.clientWidth / 2,
+      ),
+    )
+    .toBe(true);
+  await picker.evaluate((grid) => {
+    const step = grid.querySelector("button")!.clientWidth;
+    const distance = Math.ceil(2600 / step) * step;
+    grid.scrollBy(distance, distance);
+  });
+  await expect
+    .poll(() => picker.evaluate((grid) => grid.scrollTop))
+    .toBeLessThan(5000);
+  await picker.click();
+
+  await expect(page.locator("[data-pack-front]")).toContainText("Johto");
+  await expect(page.locator("[data-picker]")).toHaveCount(0);
+  const hold = page.locator("[data-hold]");
+  await hold.click();
+  await expect(stock).toHaveText("20");
+  if (isMobile) {
+    const b = (await hold.boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(1400);
+    await page.mouse.up();
+  } else await hold.press("Space", { delay: 1400 });
+  await expect(stock).toHaveText("19", { timeout: 10000 });
+  await expect(page.locator("[data-pile]")).toBeVisible({ timeout: 90000 });
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator("#opening [aria-live]")).toContainText(
+      i + 1 + " / 5",
+      { timeout: 15000 },
+    );
+    await expect(page.locator("#opening button")).toHaveCount(0);
+    await expect(page.locator("#opening [aria-live]")).toHaveClass(/sr-only/);
+    if (i === 0) await page.locator('#opening [role="button"]').press("Enter");
+    else if (i === 1 || i === 4) {
+      if (isMobile) await page.touchscreen.tap(8, 8);
+      else await page.mouse.click(8, 8);
+    } else await page.locator("[data-pile]").click();
+  }
+  await expect(page.locator("[data-hand-card]")).toHaveCount(5, {
+    timeout: 15000,
+  });
+  await expect(page.locator("[data-recap-actions] button")).toHaveCount(2);
+  await page.getByText("Voir la collection", { exact: true }).click();
+  const images = page.locator("#collection img");
+  await expect(images).toHaveCount(5);
+  expect(
+    await images.evaluateAll((nodes) =>
+      nodes.every((n) => {
+        const id = Number(
+          n.getAttribute("src")!.split("/").pop()!.split(".")[0],
+        );
+        return id >= 152 && id <= 251;
+      }),
+    ),
+  ).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath("album.png") });
+  await page.getByRole("searchbox").fill("9999");
+  await expect(images).toHaveCount(0);
+  await page.getByText("Réinitialiser les filtres").click();
+  await expect(images).toHaveCount(5);
+  await nav.nth(2).click();
+  await expect(page.locator("#store button")).toHaveCount(2);
+  await page.reload();
+  await expect(stock).toHaveText("19");
+  await nav.nth(1).click();
+  await expect(images).toHaveCount(5);
+  expect(errors).toEqual([]);
+});
+
+test("album refill, filters and seal", async ({ page }) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    localStorage.setItem("analytics_consent", "denied");
+    localStorage.setItem(
+      "pokemon-collection-v1",
+      JSON.stringify({
+        since: Date.now() - 300000,
+        spent: 20,
+        counts: { "4": 2, "152": 1, "252": 1 },
+      }),
+    );
+  });
+  await page.goto("/pokemon");
+  await expect(page.locator("[data-stock]")).toHaveText("1", {
+    timeout: 30000,
+  });
+  await expect(page.locator("[data-ten]")).toBeDisabled();
+  const tabs = page.locator("main nav button");
+  await tabs.nth(1).click();
+  const filters = page.locator("#collection [data-choice]");
+  const images = page.locator("#collection img");
+  await expect(images).toHaveCount(3);
+  const list = page.getByRole("button", { name: "Liste", exact: true });
+  await list.click();
+  await expect(page.locator("#collection")).toContainText("×2");
+  await page.reload();
+  await tabs.nth(1).click();
+  await expect(list).toHaveAttribute("aria-pressed", "true");
+  await images.first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  for (const [index, value, count] of [
+    [0, "Kanto", 1],
+    [1, "Commune", 1],
+    [3, "Feu", 1],
+    [2, "Shiny", 0],
+  ] as const) {
+    await filters.nth(index).click();
+    await page.getByRole("radio", { name: value, exact: true }).click();
+    await expect(images).toHaveCount(count);
+    if (index === 1) {
+      await page.getByRole("button", { name: "Cartes", exact: true }).click();
+      await expect(images).toHaveCount(count);
+    }
+  }
+  await tabs.first().click();
+  await page.getByRole("button", { name: "Hoenn", exact: true }).click();
+  await page.locator('[data-collection="03"]').click();
+  await page.locator("[data-picker] button").first().click();
+  const seal = page.locator("[data-seal]");
+  await seal.click();
+  await expect(page.locator("[data-stock]")).toHaveText("1", {
+    timeout: 30000,
+  });
+  const box = (await seal.boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + 22);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 10, box.y + 22, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator("[data-stock]")).toHaveText("0");
+  await expect(page.locator("[data-pile]")).toBeVisible();
+});
+
+for (const [id, region, total, start] of [
+  ["04", "Sinnoh", 107, 387],
+  ["05", "Unys", 156, 494],
+  ["06", "Kalos", 72, 650],
+  ["07", "Alola", 88, 722],
+  ["08", "Galar", 96, 810],
+  ["09", "Paldea", 120, 906],
+] as const) {
+  test(
+    "generation progress and packs " + region,
+    async ({ page }, testInfo) => {
+      test.skip(!process.env.POKEMON_DEMO);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.addInitScript(() => {
+        localStorage.setItem("analytics_consent", "denied");
+        if (localStorage.getItem("pokemon-collection-v1")) return;
+        localStorage.setItem(
+          "pokemon-collection-v1",
+          JSON.stringify({
+            since: Date.now(),
+            spent: 0,
+            counts: { "4": 3, "-4": 1, "-25": 1 },
+          }),
+        );
+      });
+      await page.goto("/pokemon");
+      const progress = page.locator("[data-progress]");
+      await expect(progress).toHaveText("2/151", { timeout: 30000 });
+      const dot = page.getByRole("button", { name: region, exact: true });
+      await dot.click();
+      await expect(progress).toHaveText("0/" + total);
+      const cover = page.locator('[data-collection="' + id + '"]');
+      await expect(cover).toContainText("5 cartes");
+      await page.screenshot({ path: testInfo.outputPath(region + ".png") });
+      await cover.click();
+      await page.locator("[data-picker] button").first().click();
+      await page.locator("[data-pack-front]").click();
+      await expect(page.locator("[data-stock]")).toHaveText("19");
+      await page.reload();
+      await dot.click();
+      await expect(progress).toHaveText("5/" + total);
+      await page.locator("main nav button").nth(1).click();
+      await expect(page.locator("#collection")).toContainText("7 / 1025");
+      await page.locator("#collection [data-choice]").first().click();
+      await page.getByRole("radio", { name: region, exact: true }).click();
+      const images = page.locator("#collection img");
+      await expect(images).toHaveCount(5);
+      for (const src of await images.evaluateAll((nodes) =>
+        nodes.map((el) => el.getAttribute("src")!),
+      )) {
+        const n = Number(src.split("/").pop()!.split(".")[0]);
+        expect(n).toBeGreaterThanOrEqual(start);
+        expect(n).toBeLessThan(start + total);
+      }
+    },
+  );
+}
+
+test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  await page.goto("/pokemon");
+  await page.getByRole("button", { name: "10 boosters", exact: true }).click();
+  await expect(page.locator("[data-picker], [data-hold]")).toHaveCount(0);
+  const cut = page.locator("[data-packet='1'] [data-seal]");
+  const box = (await cut.boundingBox())!;
+  await page.mouse.move(box.x + 6, box.y + 22);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.5, box.y + 14, { steps: 5 });
+  await expect(page.locator("[data-cut-trace]")).toBeVisible();
+  await page.mouse.up();
+  await expect(page.locator("[data-stock]")).toHaveText("20");
+  await page.mouse.move(box.x + 6, box.y + 22);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width, box.y + 14, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator("[data-cut-trace]")).toHaveCount(0);
+  await expect(page.locator("[data-cut-guide]:visible")).toHaveCount(0);
+  const layers = await page
+    .locator("[data-packet]")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => Number(getComputedStyle(node).zIndex)),
+    );
+  expect(layers).toHaveLength(10);
+  expect(layers.every((layer, i) => i === 0 || layer < layers[i - 1])).toBe(
+    true,
+  );
+  for (let n = 1; n <= 10; n++) {
+    await expect(
+      page.locator(`[data-packet="${n}"][data-open="true"]`),
+    ).toHaveCount(1);
+    await expect(page.locator("[data-pull]")).toHaveCount(0);
+  }
+  await expect(page.locator("[data-stock]")).toHaveText("10");
+  await expect(page.locator("[data-pull]")).toHaveCount(5);
+  await page.waitForTimeout(2100);
+  await expect(page.locator("[data-batch]")).toHaveAttribute("data-batch", "1");
+  await page.screenshot({ path: testInfo.outputPath("five.png") });
+  for (let n = 1; n <= (testInfo.project.name === "chromium" ? 10 : 1); n++) {
+    const recap = page.locator(`[data-batch="${n}"] [data-phase="show"]`);
+    await expect(recap).toBeVisible();
+    await expect(page.locator("[data-packet]")).toHaveCount(0);
+    await recap.click();
+  }
+  if (testInfo.project.name !== "chromium") {
+    await expect(page.locator('[data-batch="2"]')).toBeVisible();
+    await page.getByRole("button", { name: "Voir le récap" }).click();
+  }
+  await expect(page.locator("[data-pull]")).toHaveCount(50);
+  await expect(page.locator("[data-recap-actions] button")).toHaveCount(2);
+  await page.screenshot({ path: testInfo.outputPath("summary.png") });
+  await page.getByText("Ouvrir un autre booster", { exact: true }).click();
+  await expect(page.locator("[data-ten]")).toBeEnabled();
+  await page.reload();
+  await expect(page.locator("[data-stock]")).toHaveText("10");
+  const counts = await page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("pokemon-collection-v1")!)
+        .counts as Record<string, number>,
+  );
+  expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(50);
+  expect(errors).toEqual([]);
+});
+
+test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  await page.goto("/pokemon");
+  const stock = page.locator("[data-stock]");
+  await expect(stock).toHaveText("20", { timeout: 30000 });
+  const trigger = page.locator("main header button[aria-expanded]");
+  await trigger.click();
+  await expect(page.getByRole("button", { name: "Mon compte" })).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Se déconnecter" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Paramètres" }).click();
+  const choices = page.locator("#settings [data-choice]");
+  await expect(choices).toHaveCount(3);
+  const illustrations = choices.first();
+  await illustrations.click();
+  const panel = page.getByRole("dialog");
+  await expect
+    .poll(async () => {
+      const box = await panel.boundingBox();
+      return box
+        ? Math.abs(box.y + box.height / 2 - page.viewportSize()!.height / 2)
+        : Infinity;
+    })
+    .toBeLessThan(3);
+  await page.getByRole("radio", { name: "Sprites fixes" }).click();
+  await page.reload();
+  await expect(illustrations).toHaveAttribute("data-choice", "static");
+  await illustrations.click();
+  await page.getByRole("radio").first().click();
+  await choices.last().click();
+  await page.getByRole("radio", { name: "Fun" }).click();
+  await expect(choices.last()).toHaveText("Fun");
+  await choices.last().click();
+  await page.getByRole("radio").first().click();
+  await choices.nth(1).click();
+  await page.keyboard.press("Escape");
+  await expect(choices.nth(1)).toBeFocused();
+  await page.locator("main nav button").first().click();
+  await trigger.click();
+  const toggle = page.getByRole("switch", { name: "Mode sombre" });
+  const wasDark = await toggle.isChecked();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", String(!wasDark));
+  await expect(page.locator("html")).toHaveClass(wasDark ? /light/ : /dark/);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: testInfo.outputPath("menu.png") });
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "Kalos", exact: true }).click();
+  const shop = page.getByRole("button", { name: "Boutique" });
+  await shop.click();
+  await page.locator("[data-add-packs]").click();
+  await expect(stock).toHaveText("40");
+  await page.screenshot({ path: testInfo.outputPath("store.png") });
+  await expect(page.locator("[data-shiny-gift]")).toContainText("Kalos");
+  await page.locator("[data-shiny-gift]").click();
+  await expect(page.locator("[data-pile]")).toBeVisible({ timeout: 15000 });
+  const counts = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("pokemon-collection-v1")!).counts,
+  );
+  const ids = Object.keys(counts).map(Number);
+  expect(ids).toHaveLength(5);
+  expect(ids.some((id) => id < 0)).toBeTruthy();
+  expect(
+    ids.every((id) => Math.abs(id) >= 650 && Math.abs(id) <= 721),
+  ).toBeTruthy();
+  await expect(stock).toHaveText("40");
+  await page.reload();
+  await expect(stock).toHaveText("40");
+  await expect(page.locator("html")).toHaveClass(wasDark ? /light/ : /dark/);
+  await trigger.click();
+  await toggle.press("Space");
+  await expect(toggle).toHaveAttribute("aria-checked", String(wasDark));
+  await page.locator("main header span[title]").click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  expect(errors).toEqual([]);
+});
+
+test("settings language", async ({ page }) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.goto("/pokemon#settings");
+  await page.locator("#settings [data-choice]").nth(1).click();
+  await page.getByRole("radio", { name: "English" }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible({
+    timeout: 30000,
+  });
+  await expect(page.locator("#settings [data-choice]").nth(1)).toHaveText(
+    "English",
+  );
+});

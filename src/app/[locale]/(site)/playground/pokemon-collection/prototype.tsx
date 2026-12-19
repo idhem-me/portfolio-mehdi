@@ -1,0 +1,685 @@
+"use client";
+import { LayoutGrid, List } from "lucide-react";
+import { Choice } from "../../../pokemon/choice";
+import { PokemonTypes } from "@/features/pokemon/pokemon-types";
+import { Foil } from "./foil";
+import { Reveal } from "./reveal";
+import sPack from "./pack.module.css";
+import { motion, useReducedMotion } from "motion/react";
+import { PackGrid } from "./pack-grid";
+import { Pack, series, type Series } from "./pack";
+import { Switch } from "@/components/ui/switch";
+import Image from "next/image";
+import {
+  type ReactNode,
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogClose,
+} from "@/components/ui/dialog";
+import type { PokemonEntry } from "@/features/pokemon/data";
+import { deck, ticket, fan } from "./motion";
+import s from "./prototype.module.css";
+
+export const rarity = [
+  "common",
+  "uncommon",
+  "rare",
+  "epic",
+  "legend",
+  "ultra",
+] as const;
+export const Collection = createContext<Card[]>([]);
+const starter = [4, 5, 6];
+const families = [starter, starter, [129, 130], starter, [150], [151]];
+export type Card = {
+  fresh?: boolean;
+  copies?: number;
+  family?: number[];
+  entry: PokemonEntry;
+  rank: number;
+  shiny: boolean;
+};
+export const Animations = createContext<ReadonlySet<number>>(new Set());
+
+function Illustration({
+  entry,
+  shiny,
+  small = false,
+}: Pick<Card, "entry" | "shiny"> & { small?: boolean }) {
+  const animations = useContext(Animations);
+  const id = shiny ? -entry.id : entry.id;
+  const [failed, setFailed] = useState<number | null>(null);
+  const animated = !useReducedMotion() && animations.has(id) && failed !== id;
+  const size = small ? 52 : 96;
+  return (
+    <Image
+      draggable={false}
+      unoptimized
+      src={
+        animated
+          ? `/pokemon/animated/${shiny ? "shiny" : "normal"}/${entry.id}.gif`
+          : "/pokemon/" + (shiny ? entry.shiny : entry.sprite)
+      }
+      onError={animated ? () => setFailed(id) : undefined}
+      width={size}
+      height={size}
+      alt={small ? entry.name : ""}
+    />
+  );
+}
+
+function Identity({ entry, rank, shiny }: Card) {
+  const t = useTranslations("pokemonDemo");
+  return (
+    <span className={s.footer}>
+      <span>
+        {entry.name}
+        <small dir="ltr">#{String(entry.id).padStart(4, "0")}</small>
+      </span>
+      <span className={shiny ? s.star : s.dot} title={t(rarity[rank])}>
+        {shiny && (
+          <>
+            <span aria-hidden>✦</span>
+            <span className="sr-only">{t("shiny")}</span>
+          </>
+        )}
+        <span className="sr-only">{t(rarity[rank])}</span>
+      </span>
+    </span>
+  );
+}
+export function Face({
+  entry,
+  rank,
+  shiny,
+  still,
+}: Card & { still?: boolean }) {
+  return (
+    <span
+      className={s.card}
+      data-rank={rank}
+      data-shiny={shiny}
+      data-foil={shiny ? "gold" : rank >= 4 ? "prism" : undefined}
+    >
+      {(shiny || rank >= 4) &&
+        (still ? (
+          <span
+            aria-hidden
+            className={s.foil}
+            data-still={shiny ? "vortex" : "prism"}
+          />
+        ) : (
+          <Foil material={shiny ? "vortex" : "prism"} />
+        ))}
+      <span className={s.art}>
+        <Illustration entry={entry} shiny={shiny} />
+      </span>
+      <Identity {...{ entry, rank, shiny }} />
+    </span>
+  );
+}
+function Inspection(initial: Card) {
+  const collection = useContext(Collection);
+  const [{ entry, rank, shiny, copies, family }, select] = useState(initial);
+  const t = useTranslations("pokemonDemo"),
+    pokemon = useTranslations("pokemon"),
+    types = pokemon.raw("types") as string[];
+  const alternate = collection.find(
+    (c) =>
+      c.entry.id === entry.id &&
+      c.shiny !== shiny &&
+      (c.shiny ? c.entry.shiny : c.entry.sprite),
+  );
+  const ref = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => ticket(ref.current!), []);
+  return (
+    <div className={s.stage}>
+      <DialogTitle className="sr-only">
+        {entry.name} {shiny && t("shiny")}
+      </DialogTitle>
+      <div className={s.ticket}>
+        <button
+          className={s.flip}
+          ref={ref}
+          aria-pressed="false"
+          aria-label={t("flip")}
+        >
+          <Face {...{ entry, rank, shiny }} />
+        </button>
+        <div className={s.back} data-rank={rank} inert>
+          <Identity {...{ entry, rank, shiny }} />
+          {[
+            [
+              pokemon("type"),
+              <PokemonTypes key="types" ids={entry.types} labels={types} />,
+            ],
+            [
+              t("rarity"),
+              <span key="rarity" className="flex items-center gap-2">
+                <span className={s.dot} />
+                {t(rarity[rank])}
+              </span>,
+            ],
+            [
+              t("generation"),
+              series[entry.generation - 1].generation +
+                " · " +
+                t("regions." + series[entry.generation - 1].name),
+            ],
+            [t("copies"), copies ?? 3],
+          ].map(([label, value]) => (
+            <span className="flex justify-between gap-2" key={String(label)}>
+              {label}
+              <b>{value}</b>
+            </span>
+          ))}
+          <div className="flex items-center justify-between">
+            {t("shiny")}
+            <div className="flex items-center gap-2">
+              <b>
+                {shiny
+                  ? (copies ?? 1)
+                  : (alternate?.copies ?? (alternate ? 1 : 0))}
+              </b>
+              {alternate && (
+                <Switch
+                  dir="ltr"
+                  className="pointer-events-auto min-h-11"
+                  aria-label={t("shiny")}
+                  checked={shiny}
+                  onCheckedChange={() => select(alternate)}
+                />
+              )}
+            </div>
+          </div>
+          <div className={s.family} role="group" aria-label={t("family")}>
+            <span>{t("family")}</span>
+            <div className="flex items-center justify-center gap-1">
+              {(family ?? families[rank]).map((id) => {
+                const owned =
+                  collection.find(
+                    (c) => c.entry.id === id && c.shiny === shiny,
+                  ) ?? collection.find((c) => c.entry.id === id);
+                if (!owned)
+                  return <bdi key={id}>#{String(id).padStart(4, "0")}</bdi>;
+                return (
+                  <button
+                    key={id}
+                    aria-current={id === entry.id ? "true" : undefined}
+                    onClick={() => select(owned)}
+                  >
+                    <Illustration
+                      entry={owned.entry}
+                      shiny={owned.shiny}
+                      small
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+function Recap({ cards }: { cards: Card[] }) {
+  const hand = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => fan(hand.current!), []);
+  const t = useTranslations("pokemonDemo");
+  return (
+    <div ref={hand} data-hand className={s.hand}>
+      {cards.map((card) => (
+        <button
+          key={card.entry.id + String(card.shiny)}
+          type="button"
+          className={s.tile}
+          data-hand-card
+        >
+          {card.fresh !== false && (
+            <span className={sPack.newBadge}>{t("new")}</span>
+          )}
+          <Face {...card} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ViewSwitch({
+  list,
+  change,
+}: {
+  list: boolean;
+  change: (list: boolean) => void;
+}) {
+  const t = useTranslations("pokemonDemo");
+  return (
+    <div
+      role="group"
+      aria-label={t("collection")}
+      className="inline-flex max-w-full rounded-xl bg-muted p-1"
+    >
+      {[LayoutGrid, List].map((Icon, i) => (
+        <Button
+          key={i}
+          variant={list === !!i ? "secondary" : "ghost"}
+          className="min-h-11 gap-2 aria-pressed:bg-background aria-pressed:shadow-sm"
+          aria-pressed={list === !!i}
+          onClick={() => change(!!i)}
+        >
+          <Icon aria-hidden className="size-4" />
+          {t(i ? "viewList" : "viewCards")}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+export function Grid({
+  cards,
+  list = false,
+}: {
+  cards: Card[];
+  list?: boolean;
+}) {
+  const t = useTranslations("pokemonDemo");
+  const types = useTranslations("pokemon").raw("types") as string[];
+  return (
+    <div
+      className={
+        list
+          ? "divide-y rounded-xl border bg-card text-card-foreground"
+          : "grid grid-cols-2 gap-3 sm:grid-cols-3"
+      }
+    >
+      {cards.map((card) => (
+        <Dialog key={card.entry.id + String(card.shiny)}>
+          <DialogTrigger
+            className={
+              list
+                ? "flex w-full items-center gap-3 px-3 py-2 text-start hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                : s.tile
+            }
+          >
+            {list ? (
+              <>
+                <Illustration {...card} small />
+                <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center">
+                  <span className="flex flex-1 flex-wrap items-baseline gap-x-2">
+                    <bdi className="text-xs tabular-nums text-muted-foreground">
+                      #{String(card.entry.id).padStart(4, "0")}
+                    </bdi>
+                    <span className="font-semibold">{card.entry.name}</span>
+                    {card.shiny && (
+                      <span className="text-xs text-muted-foreground">
+                        ✦ {t("shiny")}
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-xs sm:w-48">
+                    <PokemonTypes ids={card.entry.types} labels={types} />
+                  </span>
+                </span>
+                <bdi className="text-sm font-medium tabular-nums">
+                  ×{card.copies ?? 1}
+                </bdi>
+              </>
+            ) : (
+              <Face {...card} />
+            )}
+          </DialogTrigger>
+          <DialogContent
+            data-slot="pokemon-card-preview"
+            aria-describedby={undefined}
+            className="w-[min(90vw,85dvh,24rem)] border-0 bg-transparent p-0 shadow-none"
+          >
+            <Inspection {...card} />
+            <DialogClose className="sr-only">{t("close")}</DialogClose>
+          </DialogContent>
+        </Dialog>
+      ))}
+    </div>
+  );
+}
+function PackPreview({
+  tapSeal,
+  collection,
+  bounds,
+  opening,
+  tear,
+}: {
+  tapSeal: boolean;
+  collection: Series;
+  bounds?: DOMRect;
+  opening: boolean;
+  tear: () => void;
+}) {
+  const front = useRef<HTMLDivElement>(null);
+  const latest = useRef(tear);
+  useLayoutEffect(() => {
+    latest.current = tear;
+  }, [tear]);
+  useLayoutEffect(() => {
+    if (!opening)
+      return ticket(
+        front.current!,
+        tapSeal ? undefined : () => latest.current(),
+      );
+  }, [opening, tapSeal]);
+  return (
+    <div className={sPack.preview} inert={opening}>
+      <div className={s.ticket}>
+        <div ref={front} data-pack-front>
+          <Pack
+            collection={collection}
+            tapSeal={tapSeal}
+            bounds={bounds}
+            opening={opening}
+            tear={tear}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Booster({
+  cards,
+  game,
+}: {
+  cards: Card[];
+  game?: {
+    choose: (select: (item: Series) => void) => ReactNode;
+    open: (item: Series) => boolean;
+    hold: (tear: () => void) => ReactNode;
+    actions: ReactNode;
+    batch: (item: Series, open: () => boolean) => ReactNode;
+    quantity: 1 | 10;
+    gift?: Series;
+  };
+}) {
+  const t = useTranslations("pokemonDemo");
+  const [collection, setCollection] = useState<Series | null>(
+    game?.gift ?? null,
+  );
+  const [picked, setPicked] = useState<DOMRect | null>(null);
+  const [index, setIndex] = useState(0);
+  const reduced = useReducedMotion();
+  const [phase, setPhase] = useState<"sealed" | "opening" | "ready">(
+    game?.gift ? (reduced ? "ready" : "opening") : "sealed",
+  );
+  const ready = phase === "ready";
+  const sealed = phase === "sealed";
+  const root = useRef<HTMLDivElement>(null);
+  const controller = useRef<ReturnType<typeof deck> | null>(null);
+  const current = cards[index];
+  const showing = sealed || !!current;
+  useLayoutEffect(() => {
+    if (!ready || !root.current) return;
+    const d = deck(root.current, () => setIndex((i) => i + 1));
+    controller.current = d;
+    return () => {
+      controller.current = null;
+      d.dispose();
+    };
+  }, [index, ready]);
+  const inGame = !!game;
+  useLayoutEffect(() => {
+    const pile = root.current;
+    if (!inGame || !ready || !pile) return;
+    function onPageClick(event: MouseEvent) {
+      const target = event.target;
+      if (
+        event.defaultPrevented ||
+        !(target instanceof Element) ||
+        pile?.closest("[hidden]") ||
+        target.closest(
+          'a, button, input, select, textarea, label, [contenteditable], [role="button"], [role="menu"], [role="dialog"], [role="tab"]',
+        )
+      )
+        return;
+      controller.current?.eject(1);
+    }
+    document.addEventListener("click", onPageClick);
+    return () => document.removeEventListener("click", onPageClick);
+  }, [inGame, ready, showing]);
+
+  function tear() {
+    if (sealed && collection && (!game || game.open(collection)))
+      setPhase(reduced ? "ready" : "opening");
+  }
+  function replay() {
+    setPicked(null);
+    setPhase("sealed");
+    setIndex(0);
+  }
+  if (!collection && game) return game.choose(setCollection);
+  if (!collection)
+    return (
+      <div className="space-y-5 text-center">
+        <p className="font-medium">{t("chooseSeries")}</p>
+        <div className="flex flex-wrap justify-center gap-6 py-5">
+          {series.slice(0, 1).map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              data-collection={item.id}
+              className={sPack.series}
+              aria-label={`${item.id} ${t("regions." + item.name)} · ${t("generation")} ${item.generation}`}
+              onClick={() => setCollection(item)}
+            >
+              <Pack collection={item} />
+              <span className="mt-5 block text-sm font-medium">
+                {t("generation")} {item.generation}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  if (game?.quantity === 10)
+    return game.batch(collection, () => game.open(collection));
+  if (!picked && !game?.gift)
+    return (
+      <PackGrid collection={collection} pick={setPicked} rows={game ? 6 : 4} />
+    );
+
+  const kind = current ? rarity[current.rank] : "";
+  return (
+    <div className="space-y-4 text-center">
+      {ready && current && (
+        <div
+          aria-hidden
+          key={index}
+          className={sPack.scene}
+          data-rarity={kind}
+        />
+      )}
+      {showing ? (
+        <>
+          <div data-stage className={sPack.stage}>
+            {!sealed && (
+              <motion.div
+                className={s.stack}
+                role="button"
+                tabIndex={ready ? 0 : -1}
+                aria-label={t("next")}
+                aria-disabled={!ready}
+                onClick={(event) => {
+                  // Pointer gestures are handled by deck, including short taps.
+                  if (event.detail === 0) controller.current?.eject(1);
+                }}
+                onKeyDown={(event) => {
+                  if (
+                    !["Enter", " ", "ArrowRight", "ArrowLeft"].includes(
+                      event.key,
+                    )
+                  )
+                    return;
+                  event.preventDefault();
+                  if (!event.repeat)
+                    controller.current?.eject(
+                      event.key === "ArrowLeft" ? -1 : 1,
+                    );
+                }}
+                initial={ready ? false : { y: "10%", scale: 0.73, rotate: 0 }}
+                animate={{ y: "0%", scale: 1, rotate: 0 }}
+                transition={{
+                  delay: 0.16,
+                  type: "spring",
+                  stiffness: 150,
+                  damping: 20,
+                }}
+                onAnimationComplete={() => {
+                  if (phase === "opening") setPhase("ready");
+                }}
+              >
+                <div
+                  className={s.pile}
+                  ref={root}
+                  key={index}
+                  aria-hidden
+                  data-pile={ready || undefined}
+                >
+                  {cards.slice(index, index + 3).map((card, i) => {
+                    const depth = Math.min(3, i);
+                    return (
+                      <div
+                        key={i}
+                        style={{
+                          zIndex: 5 - i,
+                          transform: `scale(${1 - depth * 0.055})`,
+                        }}
+                      >
+                        <Face {...card} still={i > 0} />
+                        {i === 0 && ready && (
+                          <Reveal
+                            kind={kind}
+                            shiny={current.shiny}
+                            fresh={current.fresh}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+            {!ready && (
+              <PackPreview
+                tapSeal={!game}
+                collection={collection}
+                bounds={picked ?? undefined}
+                opening={!sealed}
+                tear={tear}
+              />
+            )}
+          </div>
+          {!game && !ready && <p className="text-sm">{t("tear")}</p>}
+        </>
+      ) : (
+        <Recap cards={cards} />
+      )}
+      <div className="flex min-h-14 flex-wrap items-center justify-center gap-4">
+        {ready && current && <p className="text-sm">{t("hint")}</p>}
+        <span
+          aria-live="polite"
+          className={current ? "sr-only" : "font-mono text-sm"}
+        >
+          {ready &&
+            (current ? (
+              <>
+                {index + 1} / 5
+                <span className="sr-only">
+                  {current.fresh !== false && t("new")} {current.entry.name}{" "}
+                  {t(rarity[current.rank])} {current.shiny && t("shiny")}
+                </span>
+              </>
+            ) : (
+              t("summary")
+            ))}
+        </span>
+        {sealed &&
+          (game ? (
+            game.hold(tear)
+          ) : (
+            <Button className="min-h-11" onClick={tear}>
+              {t("open")}
+            </Button>
+          ))}
+        {ready &&
+          !current &&
+          (game ? (
+            game.actions
+          ) : (
+            <Button className="min-h-11" onClick={replay}>
+              {t("replay")}
+            </Button>
+          ))}
+      </div>
+    </div>
+  );
+}
+export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
+  const t = useTranslations("pokemonDemo"),
+    p = useTranslations("pokemon");
+  const [list, setList] = useState(false);
+  const [demo, setDemo] = useState("normal");
+  const cards = [false, true].flatMap((shiny) =>
+    entries.map((entry, rank) => ({ entry, rank, shiny })),
+  );
+  return (
+    <Collection.Provider value={cards}>
+      <section className="mx-auto w-full max-w-3xl space-y-8 overflow-clip px-4 py-8 sm:px-6">
+        <h1 className="text-3xl font-semibold tracking-tight">
+          {p("pokedex")} · {t("collection")}
+        </h1>
+        <section
+          id="opening"
+          className={
+            sPack.opening +
+            " relative isolate space-y-4 overflow-clip rounded-2xl border bg-muted/40 p-4"
+          }
+        >
+          <h2 className="text-lg font-semibold">{t("opening")}</h2>
+          <Booster cards={[0, 3, 4, 5, 9].map((i) => cards[i])} />
+        </section>
+        <div id="pokemon-choice" className="max-w-sm">
+          <Choice
+            label={t("collection")}
+            value={demo}
+            options={["normal", "shiny"].map((value) => ({
+              value,
+              label: t(value),
+            }))}
+            onChange={setDemo}
+          />
+        </div>
+        <section id="collection" className="space-y-4">
+          <ViewSwitch list={list} change={setList} />
+          <h2 className="text-xl font-semibold">{t("collection")}</h2>
+          {[0, 6].map((i) => (
+            <div key={i}>
+              <h3 className="mb-3 text-sm font-medium">
+                {t(i ? "shiny" : "normal")}
+              </h3>
+              <Grid list={list} cards={cards.slice(i, i + 6)} />
+            </div>
+          ))}
+        </section>
+      </section>
+    </Collection.Provider>
+  );
+}

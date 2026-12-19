@@ -1,0 +1,464 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Package, Timer, PackagePlus, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { PokemonEntry } from "@/features/pokemon/data";
+import {
+  Animations,
+  Booster,
+  Grid,
+  ViewSwitch,
+  Collection,
+  rarity,
+  type Card,
+} from "../(site)/playground/pokemon-collection/prototype";
+import { series } from "../(site)/playground/pokemon-collection/pack";
+import { Carousel, Hold, Navigation } from "./controls";
+import { AccountMenu } from "./account-menu";
+import { Choice } from "./choice";
+import { Settings } from "./settings";
+import { Batch } from "./batch";
+import {
+  describe,
+  draw,
+  drawPacks,
+  stock,
+  interval,
+  type Album,
+} from "./album";
+import s from "./game.module.css";
+
+const storage = "pokemon-collection-v1";
+function readAlbum(): Album | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(storage) ?? "null");
+    if (
+      value &&
+      Number.isSafeInteger(value.since) &&
+      Number.isSafeInteger(value.spent) &&
+      value.spent >= 0 &&
+      (value.bonus === undefined ||
+        (Number.isSafeInteger(value.bonus) && value.bonus >= 0)) &&
+      value.counts &&
+      typeof value.counts === "object"
+    )
+      return value;
+  } catch {}
+  return null;
+}
+function save(value: Album) {
+  try {
+    localStorage.setItem(storage, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+function normalize(text: string) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+}
+function Library({
+  cards,
+  active,
+  total,
+}: {
+  cards: Card[];
+  active: boolean;
+  total: number;
+}) {
+  const t = useTranslations("pokemonDemo"),
+    p = useTranslations("pokemon");
+  const viewKey = "pokemon-collection-view";
+  const [list, setList] = useState(() => {
+    try {
+      return localStorage.getItem(viewKey) === "list";
+    } catch {
+      return false;
+    }
+  });
+  function changeView(next: boolean) {
+    setList(next);
+    try {
+      localStorage.setItem(viewKey, next ? "list" : "cards");
+    } catch {
+      /* Session only */
+    }
+  }
+  const [query, search] = useState("");
+  const [filters, set] = useState(["", "", "", ""]);
+  const [gen, rank, variant, type] = filters;
+  const types = p.raw("types") as string[];
+  const visible = cards.filter(
+    ({ entry, rank: r, shiny }) =>
+      (!gen || entry.generation === Number(gen)) &&
+      (!rank || r + 1 === Number(rank)) &&
+      (!variant || shiny === (variant === "2")) &&
+      (!type || entry.types.includes(Number(type))) &&
+      (normalize(entry.name).includes(normalize(query)) ||
+        String(entry.id)
+          .padStart(4, "0")
+          .includes(query.trim().replace(/^#/, ""))),
+  );
+  const labels = [p("generation"), t("rarity"), t("variant"), p("type")];
+  const lists = [
+    series.map((item) => t("regions." + item.name)),
+    rarity.map((r) => t(r)),
+    [t("normal"), t("shiny")],
+    types,
+  ];
+  const count = new Set(cards.map((c) => c.entry.id)).size;
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">{t("collection")}</h1>
+        <span className="tabular-nums text-muted-foreground">
+          {count} / {total}
+        </span>
+      </div>
+      <ViewSwitch list={list} change={changeView} />
+      <div className={s.filters}>
+        <Input
+          className="col-span-full min-h-11"
+          type="search"
+          value={query}
+          aria-label={p("search")}
+          placeholder={p("search")}
+          onChange={(e) => search(e.target.value)}
+        />
+        {lists.map((list, i) => (
+          <Choice
+            key={i}
+            label={labels[i]}
+            value={filters[i]}
+            options={[
+              { value: "", label: labels[i] },
+              ...list.map((label, j) => ({ value: String(j + 1), label })),
+            ]}
+            onChange={(next) =>
+              set(filters.map((current, j) => (j === i ? next : current)))
+            }
+          />
+        ))}
+      </div>
+      {(query || filters.some(Boolean)) && (
+        <Button
+          className="min-h-11"
+          variant="ghost"
+          onClick={() => {
+            search("");
+            set(["", "", "", ""]);
+          }}
+        >
+          {p("resetFilters")}
+        </Button>
+      )}
+      {visible.length ? (
+        active && <Grid list={list} cards={visible} />
+      ) : (
+        <p className="py-12 text-center text-muted-foreground">
+          {cards.length ? p("noResults") : t("empty")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const illustrationKey = "pokemon-illustration";
+export default function PokemonApp({
+  entries,
+  animations,
+}: {
+  entries: PokemonEntry[];
+  animations: number[];
+}) {
+  const [style, setStyle] = useState("auto");
+  const available = useMemo(
+    () => new Set(style === "auto" ? animations : []),
+    [style, animations],
+  );
+  function chooseStyle(next: string) {
+    setStyle(next);
+    try {
+      localStorage.setItem(illustrationKey, next);
+    } catch {
+      /* Session only */
+    }
+  }
+  const t = useTranslations("pokemonDemo");
+  const [gift, setGift] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [run, setRun] = useState(0);
+  const [quantity, setQuantity] = useState<0 | 1 | 10>(0);
+  const [region, setRegion] = useState(0);
+  const opened = useRef(false);
+  const [tab, change] = useState(0);
+  const [album, setAlbum] = useState<Album | null>(null);
+  const [now, tick] = useState(0);
+  const [pull, setPull] = useState<Card[]>([]);
+  const [volatile, warn] = useState(false);
+  useEffect(() => {
+    function syncStyle() {
+      try {
+        setStyle(
+          localStorage.getItem(illustrationKey) === "static"
+            ? "static"
+            : "auto",
+        );
+      } catch {
+        /* Storage unavailable */
+      }
+    }
+    function syncPage() {
+      change((current) =>
+        location.hash === "#settings" ? 3 : current === 3 ? 0 : current,
+      );
+    }
+    syncPage();
+    window.addEventListener("hashchange", syncPage);
+    syncStyle();
+    function sync() {
+      const time = Date.now();
+      const saved = readAlbum();
+      const current = saved ?? { since: time, spent: 0, counts: {} };
+      if (!saved) warn(!save(current));
+      setAlbum(current);
+      tick(time);
+    }
+    function update(event: StorageEvent) {
+      if (event.key === storage) sync();
+      if (event.key === illustrationKey) syncStyle();
+    }
+    sync();
+    const id = window.setInterval(() => tick(Date.now()), 1000);
+    window.addEventListener("storage", update);
+    return () => {
+      window.removeEventListener("hashchange", syncPage);
+      clearInterval(id);
+      window.removeEventListener("storage", update);
+    };
+  }, []);
+  function finish(destination: number) {
+    setRun((i) => i + 1);
+    setGift(false);
+    setPull([]);
+    setQuantity(0);
+    opened.current = false;
+    change(destination);
+    window.scrollTo(0, 0);
+  }
+  if (!album) return <main className={s.app} />;
+  const remaining = stock(album, now);
+  const seconds = Math.ceil(
+    (interval - ((now - album.since) % interval)) / 1000,
+  );
+  const cards: Card[] = Object.entries(album.counts)
+    .flatMap(([key, copies]) => {
+      const entry = entries[Math.abs(Number(key)) - 1];
+      return entry && copies > 0
+        ? [{ ...describe(entry), shiny: Number(key) < 0, copies }]
+        : [];
+    })
+    .sort(
+      (a, b) => a.entry.id - b.entry.id || Number(a.shiny) - Number(b.shiny),
+    );
+  const owned = new Set(cards.map((card) => card.entry.id));
+  const progress = series.map(() => ({ owned: 0, total: 0 }));
+  for (const entry of entries) {
+    const group = progress[entry.generation - 1];
+    group.total++;
+    if (owned.has(entry.id)) group.owned++;
+  }
+  function commit(next: Album) {
+    warn(!save(next));
+    setAlbum(next);
+    tick(Date.now());
+  }
+  function latestAlbum() {
+    return volatile ? album! : (readAlbum() ?? album!);
+  }
+  function addPacks() {
+    const latest = latestAlbum();
+    commit({ ...latest, bonus: (latest.bonus ?? 0) + 20 });
+    setAdded(true);
+  }
+  function openGift() {
+    if (opened.current) return;
+    opened.current = true;
+    const result = draw(entries, region + 1, latestAlbum(), true);
+    commit(result.album);
+    setPull(result.cards);
+    setGift(true);
+    setQuantity(1);
+    setRun((i) => i + 1);
+    change(0);
+    setAdded(false);
+    window.scrollTo(0, 0);
+  }
+  const actions = (
+    <div className={s.actions} data-recap-actions>
+      <Button
+        className="min-h-11"
+        disabled={!remaining}
+        onClick={() => finish(0)}
+      >
+        {t("another")}
+      </Button>
+      <Button
+        className="min-h-11"
+        variant="secondary"
+        onClick={() => finish(1)}
+      >
+        {t("seeCollection")}
+      </Button>
+    </div>
+  );
+  return (
+    <Animations.Provider value={available}>
+      <main className={s.app} data-full={quantity > 0 || undefined}>
+        <header className={s.header}>
+          <div className="flex items-center gap-3 tabular-nums">
+            <span
+              className="flex items-center gap-1 text-sm text-muted-foreground"
+              title={t("recharge")}
+            >
+              <Timer size={15} aria-label={t("recharge")} />
+              {String(Math.floor(seconds / 60)).padStart(2, "0")}:
+              {String(seconds % 60).padStart(2, "0")}
+            </span>
+            <span
+              data-stock
+              className="flex items-center gap-2 rounded-full bg-muted px-3 py-2 font-semibold"
+            >
+              <Package size={18} aria-label={t("packs")} />
+              {remaining}
+            </span>
+          </div>
+          <AccountMenu
+            onSettings={() => {
+              history.pushState(null, "", "#settings");
+              change(3);
+              window.scrollTo(0, 0);
+            }}
+          />
+        </header>
+        {tab === 3 && (
+          <Settings
+            style={style}
+            chooseStyle={chooseStyle}
+            count={animations.length}
+          />
+        )}
+        {volatile && <p role="alert">{t("volatile")}</p>}
+        <section hidden={tab !== 0} className={s.opening} id="opening">
+          <Booster
+            key={run}
+            cards={pull}
+            game={{
+              choose: (select) => (
+                <div className={s.intro}>
+                  <h1 className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">
+                    {t("chooseSeries")}
+                  </h1>
+                  <Carousel
+                    progress={progress}
+                    remaining={remaining}
+                    index={region}
+                    setIndex={setRegion}
+                    choose={(item, count) => {
+                      setRegion(Number(item.id) - 1);
+                      setQuantity(count);
+                      select(item);
+                      window.scrollTo(0, 0);
+                    }}
+                  />
+                  {!remaining && (
+                    <p className="text-center text-sm">{t("recharge")}</p>
+                  )}
+                </div>
+              ),
+              open: (item) => {
+                const time = Date.now();
+                const latest = latestAlbum();
+                if (!quantity || opened.current) return false;
+                if (stock(latest, time) < quantity) {
+                  setAlbum(latest);
+                  tick(time);
+                  return false;
+                }
+                opened.current = true;
+                const result = drawPacks(
+                  entries,
+                  Number(item.id),
+                  latest,
+                  quantity,
+                );
+                commit(result.album);
+                setPull(result.cards);
+                return true;
+              },
+              hold: (open) =>
+                remaining >= quantity ? (
+                  <Hold batch={quantity === 10} open={open} />
+                ) : (
+                  <p>{t("recharge")}</p>
+                ),
+              quantity: quantity || 1,
+              gift: gift ? series[region] : undefined,
+              actions,
+              batch: (item, open) => (
+                <Batch
+                  open={open}
+                  cards={pull}
+                  series={item}
+                  actions={actions}
+                />
+              ),
+            }}
+          />
+        </section>
+        <section hidden={tab !== 1} id="collection">
+          <Collection.Provider value={cards}>
+            <Library total={entries.length} cards={cards} active={tab === 1} />
+          </Collection.Provider>
+        </section>
+        <section hidden={tab !== 2} id="store" aria-label={t("store")}>
+          <h1 className="mb-5 text-2xl font-semibold">{t("store")}</h1>
+          <div className={s.offers}>
+            <Button data-add-packs variant="secondary" onClick={addPacks}>
+              <PackagePlus aria-hidden />
+              {t("addPacks")}
+            </Button>
+            <Button data-shiny-gift onClick={openGift}>
+              <Sparkles aria-hidden />
+              <span>
+                {t("shinyGift")}
+                <small className="mt-1 block font-normal">
+                  {t("regions." + series[region].name)} · {t("packSize")}
+                </small>
+              </span>
+            </Button>
+          </div>
+          <p role="status" className="mt-4 text-sm text-muted-foreground">
+            {added && t("addedPacks")}
+          </p>
+        </section>
+        <Navigation
+          active={tab}
+          change={(i) => {
+            setAdded(false);
+            if (tab === 3)
+              history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
+            change(i);
+            window.scrollTo(0, 0);
+          }}
+        />
+      </main>
+    </Animations.Provider>
+  );
+}

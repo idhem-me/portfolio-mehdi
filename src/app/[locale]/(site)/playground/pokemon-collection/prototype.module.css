@@ -1,0 +1,295 @@
+.stack,
+.stage,
+.tile {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  container-type: inline-size;
+}
+.stack {
+  max-width: 20rem;
+  margin: 0 auto;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.pile {
+  position: absolute;
+  inset: 0;
+}
+.stack:active {
+  cursor: grabbing;
+}
+.pile > div,
+.ticket,
+.back {
+  position: absolute;
+  inset: 0;
+}
+.pile > div:not(:first-child) {
+  pointer-events: none;
+}
+.stage {
+  perspective: 900px;
+}
+.ticket {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  touch-action: none;
+}
+.tile,
+.ticket {
+  cursor: pointer;
+  border-radius: var(--radius-xl);
+}
+.tile:focus-visible,
+.ticket:has(.flip:focus-visible) {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+.card,
+.back {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  backface-visibility: hidden;
+  box-shadow: 0 3px 8px #0001;
+}
+.card,
+.back {
+  --badge: white;
+}
+.card {
+  padding: 4cqw;
+  gap: 3cqw;
+  overflow: hidden;
+}
+:is(.card, .back)[data-rank="1"] {
+  --badge: #22c55e;
+}
+:is(.card, .back)[data-rank="2"] {
+  --badge: #3282ee;
+}
+:is(.card, .back)[data-rank="3"] {
+  --badge: #984de9;
+  border: 4px double var(--badge);
+}
+:is(.card, .back)[data-rank="4"] {
+  --badge: #ff8724;
+  border: 3px solid #111;
+}
+:is(.card, .back)[data-rank="5"] {
+  --badge: #edba32;
+  border: 4px double #c99314;
+}
+.art {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+.art img {
+  position: absolute;
+  width: auto;
+  height: 100%;
+  image-rendering: pixelated;
+  transform: translate(calc(var(--dx, 0px) * 0.9), calc(var(--dy, 0px) * 0.9));
+}
+
+.card[data-foil] {
+  position: relative;
+  isolation: isolate;
+}
+.card[data-foil] .art {
+  background: transparent;
+}
+.card[data-foil] .footer {
+  background: var(--card);
+  padding: 1cqw 3cqw;
+  border-radius: var(--radius-lg);
+}
+.foil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.star {
+  line-height: 1;
+  font-size: 11cqw;
+  color: #ffdf46;
+  -webkit-text-stroke: 1px #845307;
+  animation: spark 2s infinite ease-in-out;
+}
+@keyframes spark {
+  50% {
+    transform: scale(0.8) rotate(16deg);
+    filter: brightness(1.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .star {
+    animation: none;
+  }
+}
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: start;
+  font-weight: 600;
+  font-size: clamp(0.8rem, 7cqw, 1.35rem);
+  line-height: 1.2;
+  padding-inline: 1cqw;
+}
+.footer small {
+  display: block;
+  font: normal clamp(0.7rem, 5cqw, 0.95rem)/1.5 var(--font-mono);
+}
+.dot {
+  width: 8cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--badge);
+  border: 1px solid #0006;
+  box-shadow: 0 0 0 1px #fff6;
+}
+
+.flip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: pointer;
+}
+/* The hidden front must never capture hits through the tilted back. */
+.flip[aria-pressed="true"],
+.flip > * {
+  pointer-events: none;
+}
+.back {
+  transform: rotateY(180deg) translateZ(1px);
+  padding: 4cqw 5cqw;
+  justify-content: space-between;
+  font-size: clamp(0.75rem, 4.35cqw, 1rem);
+  line-height: 1.28;
+}
+.back .footer {
+  padding: 0;
+}
+.back .dot:not(.footer .dot) {
+  width: 0.8em;
+}
+.family {
+  text-align: center;
+  font-size: clamp(0.75rem, 4cqw, 1rem);
+}
+
+.family button,
+.family bdi {
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 18cqw, 66px);
+  aspect-ratio: 1;
+  margin-top: 1.5cqw;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.family button {
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+.family button:hover,
+.family button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.family button[aria-current] {
+  background: var(--card);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.family button[aria-current] img {
+  transform: scale(1.15);
+}
+.hand {
+  container-name: recap;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  height: clamp(17rem, 45vw, 23rem);
+  display: grid;
+  place-items: center;
+}
+.hand .tile {
+  position: absolute;
+  width: clamp(6.75rem, 32cqw, 11rem);
+  transform-origin: 50% 100%;
+  box-shadow: 0 6px 20px #0002;
+  will-change: transform;
+}
+.hand .tile[data-front="true"] {
+  box-shadow: 0 16px 32px #0003;
+}
+
+.family > div {
+  overflow-x: auto;
+  justify-content: safe center;
+  padding: 0.25rem;
+}
+.family :is(button, bdi) {
+  flex-shrink: 0;
+}
+.family > div:has(> :nth-child(5)) :is(button, bdi) {
+  width: 44px;
+  font-size: 0.7rem;
+}
+
+/* Holospot studio captures at rest. The same inverse projection as foil-engine,
+   with perspective relative to the width of the card. */
+.foil[data-still],
+.foil[data-finish]:not([data-rendered="prism"], [data-rendered="vortex"]) {
+  background-size: 100% 100%;
+  transform: perspective(100cqw)
+    matrix3d(
+      1.87801,
+      -0.0161542,
+      -0.32224,
+      0,
+      0.169136,
+      1.469,
+      -0.06754,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    );
+}
+.foil[data-still="prism"],
+.foil[data-finish="prism"]:not([data-rendered="prism"]) {
+  background-image: url("/vendor/holospot/prism.webp");
+}
+.foil[data-still="vortex"],
+.foil[data-finish="vortex"]:not([data-rendered="vortex"]) {
+  background-image: url("/vendor/holospot/vortex.webp");
+}

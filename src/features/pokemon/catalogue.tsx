@@ -1,5 +1,6 @@
 "use client";
 
+import { PokemonTypes } from "@/features/pokemon/pokemon-types";
 import { ChevronDown, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
@@ -269,13 +270,13 @@ function PokemonResults({
                             #{entry.id}
                           </span>
                           <span className="block text-xs text-muted-foreground sm:hidden">
-                            {entry.types.map((id) => types[id - 1]).join(" · ")}
+                            <PokemonTypes ids={entry.types} labels={types} />
                           </span>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">
-                      {entry.types.map((id) => types[id - 1]).join(" · ")}
+                      <PokemonTypes ids={entry.types} labels={types} />
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
                       {entry.generation}

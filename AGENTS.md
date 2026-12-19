@@ -62,3 +62,11 @@ Pour la refonte Tetris (audit du 13 novembre 2026), reprendre le [plan et ses au
 - Conserver les noms propres et les noms de produits. Utiliser le chinois simplifié (`zh`) et l’arabe standard moderne (`ar`).
 - Limiter la synchronisation du contenu aux surfaces localisées. Une traduction de contenu ne justifie pas de modifier les routes dashboard, playground ou API.
 - Mettre à jour les imports statiques de `src/i18n/messages.ts` seulement si un fichier de langue est ajouté.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
