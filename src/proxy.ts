@@ -1,3 +1,4 @@
+import { collectionHost, collectionOrigin } from "@/features/pokemon/domain";
 import { cardsEnabled } from "@/features/cards/flags";
 import { clickerBurgerEnabled } from "@/features/clicker-burger/flags";
 import createMiddleware from "next-intl/middleware";
@@ -19,10 +20,7 @@ function isDashboardAuthPath(pathname: string) {
 }
 
 function isLocaleExempt(pathname: string) {
-  return (
-    pathname.startsWith("/dashboard") ||
-    pathname.startsWith("/api")
-  );
+  return pathname.startsWith("/dashboard") || pathname.startsWith("/api");
 }
 
 async function handleDashboardAuth(request: NextRequest) {
@@ -67,13 +65,54 @@ export default async function proxy(request: NextRequest) {
   const gamePath = pathname
     .replace(/^\/(?:fr|en|zh|ar|es|it|de)(?=\/)/, "")
     .replace(/\/$/, "");
+  const collection = request.headers.get("host") === collectionHost;
+  // Explicit locale paths keep the collection on its own host across rewrites.
+  if (collection && (!gamePath || gamePath === "/pokemon")) {
+    const prefix = pathname.split("/")[1];
+    const saved = request.cookies.get("NEXT_LOCALE")?.value;
+    const locale =
+      routing.locales.find((code) => code === prefix) ??
+      (gamePath
+        ? routing.defaultLocale
+        : routing.locales.find((code) => code === saved)) ??
+      routing.defaultLocale;
+    const canonical = "/" + locale + "/pokemon";
+    if (pathname !== canonical)
+      return NextResponse.redirect(
+        new URL(canonical + request.nextUrl.search, collectionOrigin),
+      );
+    const headers = new Headers(request.headers);
+    headers.set("x-next-intl-locale", locale);
+    const response = NextResponse.next({ request: { headers } });
+    if (saved !== locale)
+      response.cookies.set("NEXT_LOCALE", locale, {
+        path: "/",
+        sameSite: "lax",
+        secure: true,
+      });
+    return response;
+  }
+  if (
+    (!isLocalGamePreview && !collection && gamePath === "/pokemon") ||
+    (collection &&
+      gamePath !== "/pokemon" &&
+      !pathname.startsWith("/api/pokemon/account/") &&
+      !pathname.startsWith("/pokemon/"))
+  ) {
+    return new NextResponse("Not Found", {
+      status: 404,
+      headers: { "X-Robots-Tag": "noindex" },
+    });
+  }
+
   const hiddenTetris =
     !isLocalGamePreview &&
     !tetrisEnabled &&
     ["/jeux/tetris", "/realisations/tetris"].includes(gamePath);
   const hiddenBurger =
     !isLocalGamePreview &&
-    !clickerBurgerEnabled && gamePath === "/jeux/clicker-burger";
+    !clickerBurgerEnabled &&
+    gamePath === "/jeux/clicker-burger";
   const hiddenCards =
     !isLocalGamePreview &&
     !cardsEnabled &&

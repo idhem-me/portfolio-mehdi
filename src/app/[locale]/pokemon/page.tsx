@@ -1,6 +1,9 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { Suspense } from "react";
+import { collectionHost } from "@/features/pokemon/domain";
 import { setRequestLocale } from "next-intl/server";
 import { isLocalGamePreview } from "@/lib/game-publication";
 import { getPokemon } from "@/features/pokemon/data";
@@ -30,12 +33,22 @@ function localAnimations(shiny: boolean) {
   }
 }
 
-export default async function PokemonPage({
+export default function PokemonPage(props: {
+  params: Promise<{ locale: string }>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <CollectionPage {...props} />
+    </Suspense>
+  );
+}
+async function CollectionPage({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  if (!isLocalGamePreview) notFound();
+  if (!isLocalGamePreview && (await headers()).get("host") !== collectionHost)
+    notFound();
   const { locale } = await params;
   setRequestLocale(locale);
   const entries = Array.from({ length: 1025 }, (_, i) =>

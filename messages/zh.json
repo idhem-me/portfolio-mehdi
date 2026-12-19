@@ -56,6 +56,8 @@
     "account": "我的账户",
     "illustration": "插图",
     "settings": "设置",
+    "googleLogin": "使用 Google 继续",
+    "cloudError": "无法登录或保存。请刷新页面后再继续。",
     "viewCards": "卡片",
     "viewList": "列表",
     "animatedArt": "黑白动画 ({count}/2050)",

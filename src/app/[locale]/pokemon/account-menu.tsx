@@ -11,6 +11,7 @@ import { Switch } from "radix-ui";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
 import { Settings, UserRound, LogOut, Moon } from "lucide-react";
+import { accountPath } from "./cloud";
 import s from "./game.module.css";
 
 function ThemeSwitch() {
@@ -59,7 +60,17 @@ function ThemeSwitch() {
   );
 }
 
-export function AccountMenu({ onSettings }: { onSettings: () => void }) {
+export function AccountMenu({
+  onSettings,
+  accounts,
+  name,
+  logout,
+}: {
+  onSettings: () => void;
+  accounts: boolean;
+  name?: string;
+  logout: () => void;
+}) {
   const t = useTranslations("pokemonDemo"),
     nav = useTranslations("nav");
   const [open, setOpen] = useState(false);
@@ -124,9 +135,14 @@ export function AccountMenu({ onSettings }: { onSettings: () => void }) {
         </button>
         <div id={id} inert={!open} className={s.menuItems}>
           {[
-            <button key="account" className={s.menuRow} disabled>
+            <button
+              key="account"
+              className={s.menuRow}
+              disabled={!accounts || !!name}
+              onClick={() => location.assign(accountPath + "/login")}
+            >
               <UserRound size={19} />
-              {t("account")}
+              {name ?? (accounts ? t("googleLogin") : t("account"))}
             </button>,
             <ThemeSwitch key="theme" />,
             <button
@@ -140,7 +156,12 @@ export function AccountMenu({ onSettings }: { onSettings: () => void }) {
               <Settings size={19} />
               {t("settings")}
             </button>,
-            <button key="logout" className={s.menuRow} disabled>
+            <button
+              key="logout"
+              className={s.menuRow}
+              disabled={!name}
+              onClick={logout}
+            >
               <LogOut size={19} />
               {t("signOut")}
             </button>,

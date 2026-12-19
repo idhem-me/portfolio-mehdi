@@ -56,6 +56,8 @@
     "account": "My account",
     "illustration": "Artwork",
     "settings": "Settings",
+    "googleLogin": "Continue with Google",
+    "cloudError": "Sign-in or saving is unavailable. Reload the page before continuing.",
     "viewCards": "Cards",
     "viewList": "List",
     "animatedArt": "Animated Black & White ({count}/2050)",

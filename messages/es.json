@@ -56,6 +56,8 @@
     "account": "Mi cuenta",
     "illustration": "Ilustraciones",
     "settings": "Ajustes",
+    "googleLogin": "Continuar con Google",
+    "cloudError": "No se puede iniciar sesión o guardar. Recarga la página antes de continuar.",
     "viewCards": "Cartas",
     "viewList": "Lista",
     "animatedArt": "Negro y Blanco animado ({count}/2050)",

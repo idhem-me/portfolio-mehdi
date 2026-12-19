@@ -70,3 +70,7 @@ Pour la refonte Tetris (audit du 13 novembre 2026), reprendre le [plan et ses au
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Collection Pokémon
+
+La collection est autorisée sur `pokemon.mtmd.fr` et en développement local. Conserver le Pokédex public du portfolio, le prototype Playground local et les autres restrictions de publication. Les sessions Google de la collection sont limitées à `/api/pokemon/account`. Conserver la séparation entre album invité local et album privé Supabase, avec contrôle de révision. Voir [le plan de publication](docs/pokemon-publication.md).

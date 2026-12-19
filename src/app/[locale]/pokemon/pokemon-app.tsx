@@ -16,6 +16,8 @@ import {
 } from "../(site)/playground/pokemon-collection/prototype";
 import { series } from "../(site)/playground/pokemon-collection/pack";
 import { Carousel, Hold, Navigation } from "./controls";
+import { collectionHost } from "@/features/pokemon/domain";
+import { cloudAlbum, loadCloud } from "./cloud";
 import { AccountMenu } from "./account-menu";
 import { Choice } from "./choice";
 import { Settings } from "./settings";
@@ -197,6 +199,10 @@ export default function PokemonApp({
   const [album, setAlbum] = useState<Album | null>(null);
   const [now, tick] = useState(0);
   const [pull, setPull] = useState<Card[]>([]);
+  const cloud = useRef<ReturnType<typeof cloudAlbum> | null>(null);
+  const [playerName, setPlayerName] = useState<string>();
+  const [accounts, enableAccounts] = useState(false);
+  const [cloudError, reportError] = useState(false);
   const [volatile, warn] = useState(false);
   useEffect(() => {
     function syncStyle() {
@@ -227,13 +233,42 @@ export default function PokemonApp({
       tick(time);
     }
     function update(event: StorageEvent) {
-      if (event.key === storage) sync();
+      if (!cloud.current && event.key === storage) sync();
       if (event.key === illustrationKey) syncStyle();
     }
-    sync();
+    let cancelled = false;
+    async function init() {
+      if (location.host === collectionHost) {
+        try {
+          const data = await loadCloud();
+          if (cancelled) return;
+          enableAccounts(true);
+          if (new URLSearchParams(location.search).get("auth") === "error")
+            reportError(true);
+          if (data.user) {
+            const current = data.album ??
+              readAlbum() ?? { since: Date.now(), spent: 0, counts: {} };
+            setPlayerName(data.user.name);
+            cloud.current = cloudAlbum(data.user, data.revision, () =>
+              reportError(true),
+            );
+            setAlbum(current);
+            tick(Date.now());
+            if (!data.album) cloud.current.save(current);
+            return;
+          }
+        } catch {
+          if (cancelled) return;
+          reportError(true);
+        }
+      }
+      sync();
+    }
+    void init();
     const id = window.setInterval(() => tick(Date.now()), 1000);
     window.addEventListener("storage", update);
     return () => {
+      cancelled = true;
       window.removeEventListener("hashchange", syncPage);
       clearInterval(id);
       window.removeEventListener("storage", update);
@@ -271,12 +306,13 @@ export default function PokemonApp({
     if (owned.has(entry.id)) group.owned++;
   }
   function commit(next: Album) {
-    warn(!save(next));
+    if (cloud.current) cloud.current.save(next);
+    else warn(!save(next));
     setAlbum(next);
     tick(Date.now());
   }
   function latestAlbum() {
-    return volatile ? album! : (readAlbum() ?? album!);
+    return cloud.current || volatile ? album! : (readAlbum() ?? album!);
   }
   function addPacks() {
     const latest = latestAlbum();
@@ -336,6 +372,11 @@ export default function PokemonApp({
             </span>
           </div>
           <AccountMenu
+            accounts={accounts}
+            name={playerName}
+            logout={() => {
+              void cloud.current?.logout().catch(() => reportError(true));
+            }}
             onSettings={() => {
               history.pushState(null, "", "#settings");
               change(3);
@@ -350,6 +391,7 @@ export default function PokemonApp({
             count={animations.length}
           />
         )}
+        {cloudError && <p role="alert">{t("cloudError")}</p>}
         {volatile && <p role="alert">{t("volatile")}</p>}
         <section hidden={tab !== 0} className={s.opening} id="opening">
           <Booster

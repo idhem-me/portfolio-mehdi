@@ -56,6 +56,8 @@
     "account": "حسابي",
     "illustration": "الرسوم",
     "settings": "الإعدادات",
+    "googleLogin": "المتابعة باستخدام Google",
+    "cloudError": "تعذّر تسجيل الدخول أو الحفظ. أعد تحميل الصفحة قبل المتابعة.",
     "viewCards": "بطاقات",
     "viewList": "قائمة",
     "animatedArt": "أبيض وأسود متحرك ({count}/2050)",

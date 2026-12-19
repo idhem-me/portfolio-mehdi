@@ -56,6 +56,8 @@
     "account": "Mon compte",
     "illustration": "Illustrations",
     "settings": "Paramètres",
+    "googleLogin": "Continuer avec Google",
+    "cloudError": "Connexion ou sauvegarde indisponible. Recharge la page avant de continuer.",
     "viewCards": "Cartes",
     "viewList": "Liste",
     "animatedArt": "Noir et Blanc animé ({count}/2050)",
