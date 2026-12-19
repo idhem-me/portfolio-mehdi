@@ -288,6 +288,17 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
     await expect(
       page.locator(`[data-packet="${n}"][data-open="true"]`),
     ).toHaveCount(1);
+    if (n === 5) {
+      expect(
+        await page
+          .locator('[data-packet="2"] [data-seam]')
+          .evaluate(
+            (el) =>
+              getComputedStyle(el).opacity === "1" &&
+              el.getBoundingClientRect().left > innerWidth,
+          ),
+      ).toBe(true);
+    }
     await expect(page.locator("[data-pull]")).toHaveCount(0);
   }
   await expect(page.locator("[data-stock]")).toHaveText("10");

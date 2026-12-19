@@ -27,7 +27,6 @@ function paperMotion(i: number) {
     "--tilt": sway * 3 + "deg",
     "--drift": sway * 2.6 + "%",
     "--settle": 23 - i * 1.6 + Math.random() * 1.5 + "%",
-    "--peel": direction * (32 + Math.random() * 15) + "%",
     "--twist": direction * (5 + Math.random() * 9) + "deg",
     "--lift": -(80 + Math.random() * 35) + "%",
     "--flutter": Math.random() * 6 - 3 + "deg",

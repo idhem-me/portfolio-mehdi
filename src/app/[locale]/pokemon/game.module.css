@@ -665,21 +665,16 @@
 @keyframes approach {
   from {
     transform: translateY(3%) scale(0.975);
-    opacity: 0;
+    visibility: hidden;
   }
   to {
     transform: none;
-    opacity: 1;
+    visibility: visible;
   }
 }
 @keyframes unzip {
-  from {
-    transform: none;
-    opacity: 1;
-  }
   to {
-    transform: translate(var(--peel), var(--lift)) rotate(var(--twist));
-    opacity: 0;
+    transform: translate(110vw, var(--lift)) rotate(var(--twist));
   }
 }
 @keyframes settle {
