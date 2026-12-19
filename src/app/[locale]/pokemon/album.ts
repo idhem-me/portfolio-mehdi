@@ -134,6 +134,7 @@ export type Album = {
   since: number;
   spent: number;
   bonus?: number;
+  coins?: number;
   counts: Record<string, number>;
 };
 export const keyFor = (id: number, shiny: boolean) => String(shiny ? -id : id);
@@ -231,4 +232,26 @@ export function drawPacks(
     cards.push(...pack.cards);
   }
   return { cards, album: next };
+}
+
+// Existing albums receive the same starting balance as new ones.
+export const balance = (album: Album) => album.coins ?? 500;
+export const prices = { bonus: 500, gift: 250, god: 1000 } as const;
+export const refillCoins = 500;
+export type StoreAction = keyof typeof prices | "refill";
+
+export function purchase(
+  entries: PokemonEntry[],
+  generation: number,
+  album: Album,
+  kind: StoreAction,
+) {
+  const coins =
+    balance(album) + (kind === "refill" ? refillCoins : -prices[kind]);
+  if (!Number.isSafeInteger(coins) || coins < 0) return null;
+  const paid = { ...album, coins };
+  if (kind === "refill") return { album: paid, cards: [] };
+  if (kind === "bonus")
+    return { album: { ...paid, bonus: (album.bonus ?? 0) + 20 }, cards: [] };
+  return draw(entries, generation, paid, kind === "god" ? "god" : true);
 }

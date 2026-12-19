@@ -9,7 +9,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   process.env.SUPABASE_URL = "https://test.invalid";
   process.env.SUPABASE_SECRET_KEY = "test-key";
   process.env.POKEMON_TRADES_ENABLED = "true";
-  const album = { since: Date.now(), spent: 0, counts: {} };
+  const album = { since: Date.now(), spent: 0, coins: 1000, counts: {} };
   let expectedSpent = 1;
   const calls: string[] = [];
   t.mock.method(
@@ -35,6 +35,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
         const body = JSON.parse(String(init.body));
         assert.equal(body.revision, 2);
         assert.equal(body.album.spent, expectedSpent);
+        assert.equal(body.album.coins, expectedSpent ? 1000 : 0);
         assert.equal(Object.keys(body.album.counts).length, 6);
         return Response.json([{ revision: 2 }]);
       }
@@ -43,7 +44,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   );
   const pack = { owner, revision: 1, kind: "pack", generation: 2, quantity: 1 };
   assert.equal(await play(other, pack), null);
-  for (const kind of ["pack", "gift", "god"])
+  for (const kind of ["pack", "gift", "god", "bonus", "refill"])
     assert.equal(await play(owner, { ...pack, kind, generation: 3 }), null);
   for (const card of [252, -1025, 10001])
     assert.equal(
@@ -65,6 +66,10 @@ test("account commands are owner-bound, server-generated and revision-checked", 
     null,
   );
   assert.equal(await play(owner, { ...pack, kind: "god", quantity: 10 }), null);
+  assert.equal(
+    await play(owner, { ...pack, kind: "refill", coins: 9999 }),
+    null,
+  );
   assert.equal(calls.length, 0);
   const result = await play(owner, pack);
   assert.equal(result?.cards.length, 6);

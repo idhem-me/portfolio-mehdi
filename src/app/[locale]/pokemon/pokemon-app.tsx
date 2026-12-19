@@ -2,7 +2,14 @@
 import { generationLimit } from "./rotation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Package, Timer, PackagePlus, Sparkles, Crown } from "lucide-react";
+import {
+  Package,
+  Timer,
+  Coins,
+  PackagePlus,
+  Sparkles,
+  Crown,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PokemonEntry } from "@/features/pokemon/data";
@@ -32,7 +39,11 @@ import { Settings } from "./settings";
 import { Batch, GodReveal } from "./batch";
 import {
   describe,
-  draw,
+  purchase,
+  balance,
+  prices,
+  refillCoins,
+  type StoreAction,
   drawPacks,
   stock,
   interval,
@@ -97,6 +108,8 @@ function readAlbum(): Album | null {
       Number.isSafeInteger(value.since) &&
       Number.isSafeInteger(value.spent) &&
       value.spent >= 0 &&
+      (value.coins === undefined ||
+        (Number.isSafeInteger(value.coins) && value.coins >= 0)) &&
       (value.bonus === undefined ||
         (Number.isSafeInteger(value.bonus) && value.bonus >= 0)) &&
       value.counts &&
@@ -252,7 +265,8 @@ export default function PokemonApp({
   }
   const t = useTranslations("pokemonDemo");
   const [gift, setGift] = useState(false);
-  const [added, setAdded] = useState(false);
+  const [added, setAdded] = useState<"addedPacks" | "addedCoins" | null>(null);
+  const [buying, setBuying] = useState(false);
   const [run, setRun] = useState(0);
   const [quantity, setQuantity] = useState<0 | 1 | 10>(0);
   const [region, setRegion] = useState(0);
@@ -414,7 +428,7 @@ export default function PokemonApp({
     return cloud.current || volatile ? album! : (readAlbum() ?? album!);
   }
   async function serverPlay(
-    kind: "god" | "gift" | "pack" | "bonus",
+    kind: StoreAction | "pack",
     generation: number,
     count: 1 | 10,
   ) {
@@ -430,7 +444,7 @@ export default function PokemonApp({
       if (!session.adopt(data.revision)) throw Error("revision");
       setAlbum(data.album);
       tick(Date.now());
-      if (kind !== "bonus")
+      if (data.cards.length)
         setPull(
           data.cards.map(({ id, ...card }) => ({
             ...describe(byId.get(id)!),
@@ -446,39 +460,33 @@ export default function PokemonApp({
       playing.current = false;
     }
   }
-  async function addPacks() {
-    if (cloud.current?.managed) {
-      if (await serverPlay("bonus", region + 1, 1)) setAdded(true);
-      return;
-    }
-    const latest = latestAlbum();
-    commit({ ...latest, bonus: (latest.bonus ?? 0) + 20 });
-    setAdded(true);
-  }
-  async function openGift(kind: "gift" | "god") {
-    if (opened.current) return;
-    opened.current = true;
-    if (cloud.current?.managed) {
-      if (!(await serverPlay(kind, region + 1, 1))) {
-        opened.current = false;
+  const coins = balance(album);
+  async function buy(kind: StoreAction) {
+    if (opened.current || buying) return;
+    setBuying(true);
+    setAdded(null);
+    try {
+      if (cloud.current?.managed) {
+        if (!(await serverPlay(kind, region + 1, 1))) return;
+      } else {
+        const result = purchase(entries, region + 1, latestAlbum(), kind);
+        if (!result) return;
+        commit(result.album);
+        if (result.cards.length) setPull(result.cards);
+      }
+      if (kind === "bonus" || kind === "refill") {
+        setAdded(kind === "bonus" ? "addedPacks" : "addedCoins");
         return;
       }
-    } else {
-      const result = draw(
-        entries,
-        region + 1,
-        latestAlbum(),
-        kind === "god" ? "god" : true,
-      );
-      commit(result.album);
-      setPull(result.cards);
+      opened.current = true;
+      setGift(true);
+      setQuantity(1);
+      setRun((i) => i + 1);
+      change(0);
+      window.scrollTo(0, 0);
+    } finally {
+      setBuying(false);
     }
-    setGift(true);
-    setQuantity(1);
-    setRun((i) => i + 1);
-    change(0);
-    setAdded(false);
-    window.scrollTo(0, 0);
   }
   const actions = (
     <div className={s.actions} data-recap-actions>
@@ -682,16 +690,50 @@ export default function PokemonApp({
           </section>
         )}
         <section hidden={tab !== 3} id="store" aria-label={t("store")}>
-          <h1 className="mb-5 text-2xl font-semibold">{t("store")}</h1>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <h1 className="text-2xl font-semibold">{t("store")}</h1>
+            <output
+              className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-2 text-sm font-semibold tabular-nums"
+              data-balance
+            >
+              <Coins aria-hidden size={18} />
+              {coins} PokéCoins
+            </output>
+          </div>
           <div className={s.offers}>
-            <Button data-add-packs variant="secondary" onClick={addPacks}>
-              <PackagePlus aria-hidden />
-              {t("addPacks")}
+            <Button data-refill disabled={buying} onClick={() => buy("refill")}>
+              <Coins aria-hidden />
+              <span>
+                +{refillCoins} PokéCoins
+                <small className="mt-1 block font-normal">
+                  {t("freeCoins")}
+                </small>
+              </span>
             </Button>
-            <Button data-shiny-gift onClick={() => openGift("gift")}>
+            <Button
+              data-add-packs
+              variant="secondary"
+              disabled={buying || coins < prices.bonus}
+              onClick={() => buy("bonus")}
+            >
+              <PackagePlus aria-hidden />
+              <span>
+                {t("addPacks")}
+                <small className="mt-1 block font-normal">
+                  {prices.bonus} PokéCoins
+                </small>
+              </span>
+            </Button>
+            <Button
+              data-shiny-gift
+              variant="secondary"
+              disabled={buying || coins < prices.gift}
+              onClick={() => buy("gift")}
+            >
               <Sparkles aria-hidden />
               <span>
                 {t("shinyGift")}
+                <small className="mt-1 block">{prices.gift} PokéCoins</small>
                 <small className="mt-1 block font-normal">
                   {t("regions." + series[region].name)} · {t("packSize")}
                 </small>
@@ -700,11 +742,13 @@ export default function PokemonApp({
             <Button
               data-god-gift
               variant="secondary"
-              onClick={() => openGift("god")}
+              disabled={buying || coins < prices.god}
+              onClick={() => buy("god")}
             >
               <Crown aria-hidden />
               <span>
                 {t("godGift")}
+                <small className="mt-1 block">{prices.god} PokéCoins</small>
                 <small className="mt-1 block font-normal">
                   {t("regions." + series[region].name)} · {t("packSize")}
                 </small>
@@ -712,14 +756,14 @@ export default function PokemonApp({
             </Button>
           </div>
           <p role="status" className="mt-4 text-sm text-muted-foreground">
-            {added && t("addedPacks")}
+            {added && t(added)}
           </p>
         </section>
         <Navigation
           alerts={inbox.count}
           active={tab}
           change={(i) => {
-            setAdded(false);
+            setAdded(null);
             if (tab === 4)
               history.replaceState(
                 null,

@@ -778,3 +778,15 @@
   opacity: 1;
   cursor: default;
 }
+
+@media (min-width: 350px) and (max-width: 920px) {
+  .offers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .offers button {
+    min-height: 9rem;
+    padding: 1rem 0.5rem;
+    text-wrap: balance;
+  }
+}

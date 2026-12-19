@@ -145,7 +145,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect(page.locator("#trade img")).toHaveCount(0);
   await nav.nth(3).click();
   await expect(page.locator("#store")).toBeVisible();
-  await expect(page.locator("#store button")).toHaveCount(3);
+  await expect(page.locator("#store button")).toHaveCount(4);
   await page.reload();
   await expect(stock).toHaveText("19");
   await nav.nth(1).click();
@@ -499,7 +499,15 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await page.getByRole("button", { name: "Johto", exact: true }).click();
   const shop = page.getByRole("button", { name: "Boutique" });
   await shop.click();
+  const coins = page.locator("[data-balance]");
+  const refill = page.locator("[data-refill]");
+  await expect(coins).toHaveText("500 PokéCoins");
   await page.locator("[data-add-packs]").click();
+  await expect(coins).toHaveText("0 PokéCoins");
+  await expect(page.locator("[data-add-packs]")).toBeDisabled();
+  await expect(page.locator("[data-shiny-gift]")).toBeDisabled();
+  await refill.click();
+  await expect(coins).toHaveText("500 PokéCoins");
   await expect(stock).toHaveText("40");
   await page.screenshot({ path: testInfo.outputPath("store.png") });
   await expect(page.locator("[data-shiny-gift]")).toContainText("Johto");
@@ -528,7 +536,13 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await shop.click();
   await expect(page.locator("[data-god-gift]")).toContainText("Kanto");
+  await expect(coins).toHaveText("250 PokéCoins");
+  await expect(page.locator("[data-god-gift]")).toBeDisabled();
+  await refill.click();
+  await refill.click();
+  await expect(coins).toHaveText("1250 PokéCoins");
   await page.locator("[data-god-gift]").click();
+  await expect(coins).toHaveText("250 PokéCoins");
   await expect(page.locator("[data-god-reveal]")).toHaveText("God Pack");
   await expect(page.locator("[data-pile]")).toBeVisible();
   await expect(stock).toHaveText("40");

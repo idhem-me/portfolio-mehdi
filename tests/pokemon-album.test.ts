@@ -13,6 +13,8 @@ import {
   draw,
   drawPacks,
   specialRank,
+  purchase,
+  balance,
 } from "../src/app/[locale]/pokemon/album";
 
 test("slot boundaries and reveal order", (t) => {
@@ -170,4 +172,20 @@ test("God Pack gift is free and ten natural God Packs debit ten boosters", (t) =
       assert.ok(hand.some((c) => c.shiny));
     }
   }
+});
+
+test("store uses one balance and refuses unaffordable purchases", () => {
+  const original = { since: 1, spent: 3, counts: { "252": 1 } };
+  assert.equal(balance(original), 500);
+  const paid = purchase(base, 1, original, "bonus")!.album;
+  assert.deepEqual(paid, { ...original, coins: 0, bonus: 20 });
+  for (const kind of ["god", "gift", "bonus"] as const)
+    assert.equal(purchase(base, 1, paid, kind), null);
+  const refilled = purchase(base, 1, paid, "refill")!.album;
+  assert.equal(balance(refilled), 500);
+  const shiny = purchase(base, 1, refilled, "gift")!;
+  assert.equal(balance(shiny.album), 250);
+  assert.equal(shiny.album.spent, 3);
+  assert.equal(shiny.album.counts["252"], 1);
+  assert.equal(shiny.cards.length, 6);
 });
