@@ -1,3 +1,4 @@
+import { trade } from "@/app/[locale]/pokemon/trade-server";
 import { NextRequest, NextResponse } from "next/server";
 import { securityDb } from "@/lib/security/database";
 import {
@@ -64,7 +65,7 @@ async function handle(request: NextRequest, { params }: Context) {
     const { error } = await client.auth.signOut({ scope: "local" });
     return json({ ok: !error }, error ? 503 : 200);
   }
-  if (!["album", "play"].includes(action)) return json({}, 404);
+  if (!["album", "play", "trade"].includes(action)) return json({}, 404);
   const {
     data: { user },
   } = await client.auth.getUser();
@@ -72,6 +73,11 @@ async function handle(request: NextRequest, { params }: Context) {
     return json({ user: null }, request.method === "GET" ? 200 : 401);
   if (Number(request.headers.get("content-length")) > 65536)
     return json({}, 413);
+  if (action === "trade") {
+    if (request.method !== "POST" || !tradesEnabled()) return json({}, 404);
+    const result = await trade(user.id, await request.json().catch(() => null));
+    return result ? json(result) : json({}, 400);
+  }
   if (action === "play") {
     if (request.method !== "POST") return json({}, 405);
     const result = await play(user.id, await request.json().catch(() => null));

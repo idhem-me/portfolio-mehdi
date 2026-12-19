@@ -1,0 +1,82 @@
+import "server-only";
+import { z } from "zod";
+import { securityDb } from "@/lib/security/database";
+import { validAlbumKey } from "@/features/pokemon/forms";
+import { tradesEnabled } from "./inventory-server";
+
+const id = z.uuid();
+const card = z
+  .number()
+  .int()
+  .refine((value) => validAlbumKey(String(value)));
+const ack = z.enum(["copy", "variant", "last"]);
+const command = z.intersection(
+  z.object({ owner: id, revision: z.number().int().positive() }),
+  z.discriminatedUnion("op", [
+    z.object({ op: z.literal("inbox") }),
+    z.object({
+      op: z.literal("join"),
+      value: z
+        .string()
+        .trim()
+        .min(2)
+        .max(24)
+        .regex(/^[\p{L}\p{M}\p{N} _.-]+$/u),
+    }),
+    z.object({ op: z.literal("rotate") }),
+    z.object({
+      op: z.literal("invite"),
+      value: z.string().regex(/^[A-F0-9]{12}$/),
+    }),
+    z.object({ op: z.enum(["accept", "remove", "block", "unblock"]), ref: id }),
+    z.object({ op: z.enum(["offer", "answer"]), ref: id, card, ack }),
+    z.object({ op: z.enum(["decline", "cancel"]), ref: id }),
+    z.object({ op: z.literal("confirm"), ref: id, ack }),
+  ]),
+);
+
+export async function trade(actor: string, input: unknown) {
+  const parsed = command.safeParse(input);
+  if (!tradesEnabled() || !parsed.success || parsed.data.owner !== actor)
+    return null;
+  const db = securityDb();
+  const body = parsed.data;
+  const { op, revision: expected } = body;
+  async function execute() {
+    switch (body.op) {
+      case "inbox":
+        return { data: true, error: null };
+      case "confirm":
+        return db.rpc("pokemon_confirm", {
+          actor,
+          ref: body.ref,
+          ack: body.ack,
+          expected,
+        });
+      case "offer":
+      case "answer":
+      case "decline":
+      case "cancel":
+        return db.rpc("pokemon_propose", {
+          actor,
+          op,
+          ref: body.ref,
+          card: "card" in body ? body.card : null,
+          ack: "ack" in body ? body.ack : null,
+          expected,
+        });
+      default:
+        return db.rpc("pokemon_friend", {
+          actor,
+          op,
+          link_id: "ref" in body ? body.ref : null,
+          val: "value" in body ? body.value : null,
+        });
+    }
+  }
+  const result = await execute();
+  if (result.error) return null;
+  const { data, error } = await db.rpc("pokemon_inbox", { actor });
+  if (error || !data) return null;
+  return { ...data, ok: result.data === true };
+}
