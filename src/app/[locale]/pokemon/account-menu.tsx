@@ -10,8 +10,7 @@ import {
 import { Switch } from "radix-ui";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
-import { Settings, UserRound, LogOut, Moon } from "lucide-react";
-import { accountPath } from "./cloud";
+import { Settings, UserRound, LogIn, LogOut, Moon } from "lucide-react";
 import s from "./game.module.css";
 
 function ThemeSwitch() {
@@ -62,12 +61,12 @@ function ThemeSwitch() {
 
 export function AccountMenu({
   onSettings,
-  accounts,
+  login,
   name,
   logout,
 }: {
   onSettings: () => void;
-  accounts: boolean;
+  login: () => void;
   name?: string;
   logout: () => void;
 }) {
@@ -109,7 +108,10 @@ export function AccountMenu({
         className={s.menu}
         data-menu-open={open}
         initial={false}
-        animate={{ width: open ? 300 : 150, height: open ? 258 : 52 }}
+        animate={{
+          width: open ? 300 : 150,
+          height: open ? (name ? 258 : 210) : 52,
+        }}
         transition={{ width: spring(320, 26), height: spring(240, 22) }}
       >
         <button
@@ -135,15 +137,14 @@ export function AccountMenu({
         </button>
         <div id={id} inert={!open} className={s.menuItems}>
           {[
-            <button
-              key="account"
-              className={s.menuRow}
-              disabled={!accounts || !!name}
-              onClick={() => location.assign(accountPath + "/login")}
-            >
-              <UserRound size={19} />
-              {name ?? (accounts ? t("googleLogin") : t("account"))}
-            </button>,
+            ...(name
+              ? [
+                  <div key="account" className={s.menuRow}>
+                    <UserRound size={19} />
+                    <span className="truncate">{name}</span>
+                  </div>,
+                ]
+              : []),
             <ThemeSwitch key="theme" />,
             <button
               key="settings"
@@ -157,13 +158,16 @@ export function AccountMenu({
               {t("settings")}
             </button>,
             <button
-              key="logout"
+              key="session"
               className={s.menuRow}
-              disabled={!name}
-              onClick={logout}
+              onClick={() => {
+                setOpen(false);
+                if (name) logout();
+                else login();
+              }}
             >
-              <LogOut size={19} />
-              {t("signOut")}
+              {name ? <LogOut size={19} /> : <LogIn size={19} />}
+              {t(name ? "signOut" : "signIn")}
             </button>,
           ].map((item, i) => (
             <motion.div

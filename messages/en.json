@@ -60,6 +60,7 @@
     "syncAlbum": "Sign in with Google to access your collection across devices. An existing online album opens separately from your guest album.",
     "guestContinue": "Continue as guest",
     "localLogin": "Google sign-in is unavailable locally.",
+    "signIn": "Sign in",
     "googleLogin": "Continue with Google",
     "cloudError": "Sign-in or saving is unavailable. Reload the page before continuing.",
     "viewCards": "Cards",

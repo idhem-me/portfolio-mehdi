@@ -255,6 +255,7 @@ export default function PokemonApp({
   const cloud = useRef<ReturnType<typeof cloudAlbum> | null>(null);
   const [playerName, setPlayerName] = useState<string>();
   const singles = useRef(0);
+  const [loginOpen, setLoginOpen] = useState(false);
   const [invite, setInvite] = useState(false);
   function recordSingle() {
     let count = singles.current;
@@ -447,7 +448,7 @@ export default function PokemonApp({
             </span>
           </div>
           <AccountMenu
-            accounts={accounts}
+            login={() => setLoginOpen(true)}
             name={playerName}
             logout={() => {
               void cloud.current?.logout().catch(() => reportError(true));
@@ -459,6 +460,12 @@ export default function PokemonApp({
             }}
           />
         </header>
+        {loginOpen && (
+          <LoginPrompt
+            accounts={accounts}
+            dismiss={() => setLoginOpen(false)}
+          />
+        )}
         {tab === 3 && (
           <Settings
             style={style}

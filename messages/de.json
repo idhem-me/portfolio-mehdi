@@ -60,6 +60,7 @@
     "syncAlbum": "Melde dich mit Google an, um deine Sammlung auf allen Geräten zu nutzen. Ein vorhandenes Online-Album bleibt vom Gastalbum getrennt.",
     "guestContinue": "Als Gast fortfahren",
     "localLogin": "Die Google-Anmeldung ist lokal nicht verfügbar.",
+    "signIn": "Anmelden",
     "googleLogin": "Mit Google fortfahren",
     "cloudError": "Anmeldung oder Speichern nicht möglich. Lade die Seite neu, bevor du fortfährst.",
     "viewCards": "Karten",

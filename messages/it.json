@@ -60,6 +60,7 @@
     "syncAlbum": "Accedi con Google per ritrovare la collezione sui tuoi dispositivi. Un album online esistente si aprirà separatamente da quello ospite.",
     "guestContinue": "Continua come ospite",
     "localLogin": "L’accesso con Google non è disponibile in locale.",
+    "signIn": "Accedi",
     "googleLogin": "Continua con Google",
     "cloudError": "Accesso o salvataggio non disponibile. Ricarica la pagina prima di continuare.",
     "viewCards": "Carte",

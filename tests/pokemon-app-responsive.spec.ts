@@ -432,10 +432,13 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await expect(stock).toHaveText("20", { timeout: 30000 });
   const trigger = page.locator("main header button[aria-expanded]");
   await trigger.click();
-  await expect(page.getByRole("button", { name: "Mon compte" })).toBeDisabled();
-  await expect(
-    page.getByRole("button", { name: "Se déconnecter" }),
-  ).toBeDisabled();
+  await expect(page.getByText("Mon compte", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Se déconnecter", { exact: true })).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+  await page.getByRole("button", { name: "Continuer en invité" }).click();
+  await trigger.click();
   await page.getByRole("button", { name: "Paramètres" }).click();
   const choices = page.locator("#settings [data-choice]");
   await expect(choices).toHaveCount(3);

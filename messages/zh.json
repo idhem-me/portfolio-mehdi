@@ -60,6 +60,7 @@
     "syncAlbum": "使用 Google 登录，在不同设备上查看收藏。已有的在线相册会单独打开，不会与访客相册合并。",
     "guestContinue": "以访客身份继续",
     "localLogin": "本地环境不支持 Google 登录。",
+    "signIn": "登录",
     "googleLogin": "使用 Google 继续",
     "cloudError": "无法登录或保存。请刷新页面后再继续。",
     "viewCards": "卡片",
