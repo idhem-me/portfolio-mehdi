@@ -12,44 +12,28 @@ import {
   describe as describeCard,
   draw,
   drawPacks,
+  specialRank,
 } from "../src/app/[locale]/pokemon/album";
 
-test("exclusive legendary, ultra and God Pack thresholds", (t) => {
-  const random = t.mock.method(Math, "random", () => 0.5);
-  for (const [generation, first, last] of [
-    [1, 1, 151],
-    [2, 152, 251],
-  ]) {
-    const entries = Array.from({ length: last - first + 1 }, (_, i) => ({
-      id: first + i,
-      generation,
-      name: "",
-      types: [],
-      sprite: null,
-      shiny: null,
-    }));
-    for (const roll of [
-      0, 0.049999, 0.05, 0.059999, 0.06, 0.060999, 0.061, 0.99,
-    ]) {
-      random.mock.mockImplementationOnce(() => roll);
-      const { cards } = draw(entries, generation, {
-        since: 1,
-        spent: 0,
-        counts: {},
-      });
-      const god = roll >= 0.06 && roll < 0.061;
-      assert.equal(
-        cards.filter((c) => c.rank === 5).length,
-        roll >= 0.05 && roll < 0.061 ? 1 : 0,
-      );
-      if (god) assert.ok(cards.some((c) => c.shiny));
-      assert.equal(
-        cards.filter((card) => card.rank === 4).length,
-        god ? 4 : roll < 0.05 ? 1 : 0,
-      );
-      assert.equal(new Set(cards.map((card) => card.entry.id)).size, 5);
-    }
+test("slot boundaries and reveal order", (t) => {
+  for (let i = 0; i < 6; i++) {
+    const legend = i === 5 ? 0.05 : 0.01;
+    const end = i === 5 ? 0.06 : 0.012;
+    assert.equal(specialRank(i, legend - 0.000001), 4);
+    assert.equal(specialRank(i, legend), 5);
+    assert.equal(specialRank(i, end - 0.000001), 5);
+    assert.equal(specialRank(i, end), 0);
   }
+  const rolls = [
+    0.5, 0.005, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.055, 0.5,
+  ];
+  t.mock.method(Math, "random", () => rolls.shift() ?? 0.5);
+  assert.deepEqual(
+    draw(base, 1, { since: 1, spent: 0, counts: {} }).cards.map((c) =>
+      c.rank >= 4 ? c.rank : 0,
+    ),
+    [4, 0, 0, 0, 0, 5],
+  );
 });
 
 test("Ultra Beasts use legendary rank without reclassifying mythical neighbours", () => {
@@ -146,7 +130,7 @@ test("patterns share one species slot and keep separate shiny counts", (t) => {
     (key) => key,
   );
   const sample = entries.filter((e) =>
-    [650, 651, 652, 653, 666].includes(e.dexId ?? e.id),
+    [650, 651, 652, 653, 654, 666].includes(e.dexId ?? e.id),
   );
   t.mock.method(Math, "random", () => 0.06);
   const result = draw(
@@ -157,7 +141,7 @@ test("patterns share one species slot and keep separate shiny counts", (t) => {
   );
   assert.equal(result.album.counts["666"], 2);
   assert.equal(result.album.counts["-10086"], 1);
-  assert.equal(result.cards.length, 5);
+  assert.equal(result.cards.length, 6);
 });
 
 test("God Pack gift is free and ten natural God Packs debit ten boosters", (t) => {
@@ -167,18 +151,21 @@ test("God Pack gift is free and ten natural God Packs debit ten boosters", (t) =
     random.mock.mockImplementation(() => 0.8);
     const gift = draw(base, generation, album, "god");
     assert.equal(gift.album.spent, 0);
-    random.mock.mockImplementation(() => 0.0605);
+    random.mock.mockImplementation(() => 0.0005);
     const batch = drawPacks(base, generation, album, 10);
     assert.equal(batch.album.spent, 10);
-    assert.equal(batch.cards.length, 50);
+    assert.equal(batch.cards.length, 60);
     for (const hand of [
       gift.cards,
       ...Array.from({ length: 10 }, (_, i) =>
-        batch.cards.slice(i * 5, i * 5 + 5),
+        batch.cards.slice(i * 6, i * 6 + 6),
       ),
     ]) {
-      assert.equal(new Set(hand.map((c) => c.entry.id)).size, 5);
-      assert.equal(hand.filter((c) => c.rank === 4).length, 4);
+      assert.equal(
+        new Set(hand.map((c) => c.entry.id + ":" + c.shiny)).size,
+        6,
+      );
+      assert.equal(hand.filter((c) => c.rank === 4).length, 5);
       assert.equal(hand.filter((c) => c.rank === 5).length, 1);
       assert.ok(hand.some((c) => c.shiny));
     }

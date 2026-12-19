@@ -25,10 +25,13 @@ import { Reveal } from "../(site)/playground/pokemon-collection/reveal";
 import pack from "../(site)/playground/pokemon-collection/pack.module.css";
 import s from "./game.module.css";
 
+import { packSize } from "./album";
+
 const total = 10;
 
 export function GodReveal({ cards }: { cards: Card[] }) {
-  if (cards.length !== 5 || !cards.every((card) => card.rank >= 4)) return null;
+  if (cards.length !== packSize || !cards.every((card) => card.rank >= 4))
+    return null;
   return (
     <div role="status" data-god-reveal className={s.godReveal}>
       God Pack
@@ -135,8 +138,8 @@ export function Batch({
     "stack",
   );
   const [motion, setMotion] = useState<ReturnType<typeof paperMotion>[]>([]);
-  useWarmHand(cards, phase === "tear" ? 0 : (index + 1) * 5);
-  const group = cards.slice(index * 5, index * 5 + 5);
+  useWarmHand(cards, phase === "tear" ? 0 : (index + 1) * packSize);
+  const group = cards.slice(index * packSize, index * packSize + packSize);
   const best = group[4];
   async function advance() {
     if (phase === "stack" && (await open())) {
@@ -173,7 +176,7 @@ export function Batch({
               <h2 className="font-medium text-muted-foreground">
                 {t("packNumber", { number: i + 1 })}
               </h2>
-              <Row cards={cards.slice(i * 5, i * 5 + 5)} />
+              <Row cards={cards.slice(i * packSize, i * packSize + packSize)} />
             </section>
           ))}
         </div>

@@ -378,7 +378,7 @@
   gap: 2.25rem 1.5%;
   flex-wrap: wrap;
   width: 100%;
-  max-width: 70rem;
+  max-width: min(46rem, 85dvh);
   margin: auto;
 }
 .round .row {
@@ -388,7 +388,7 @@
   position: relative;
   container-type: inline-size;
   aspect-ratio: 1;
-  width: 18.8%;
+  width: 31.5%;
   min-width: 0;
 }
 .pull > span:last-child:not([data-rank]) {
@@ -429,9 +429,7 @@
   .row {
     column-gap: 2.5%;
   }
-  .round .pull:nth-child(n + 4) {
-    width: 40%;
-  }
+
   .round .row {
     max-width: 74dvh;
   }
@@ -765,4 +763,18 @@
       transform: translateY(-1rem);
     }
   }
+}
+
+.opening [data-hand] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem 0.5rem;
+  height: auto;
+  width: min(100%, 42rem, 77dvh);
+  margin-inline: auto;
+}
+.opening [data-hand] [data-hand-card] {
+  position: relative;
+  width: 100%;
+  opacity: 1;
+  cursor: default;
 }

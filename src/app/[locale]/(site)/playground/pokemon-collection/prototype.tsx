@@ -62,7 +62,7 @@ export function useWarmHand(cards: Card[], start: number) {
   const animations = useContext(Animations);
   const reduced = useReducedMotion();
   useLayoutEffect(() => {
-    const images = cards.slice(start, start + 5).map(({ entry, shiny }) => {
+    const images = cards.slice(start, start + 6).map(({ entry, shiny }) => {
       const image = new window.Image();
       image.src = artSource(
         entry,
@@ -264,12 +264,16 @@ function Inspection(initial: Card) {
 }
 function Recap({ cards }: { cards: Card[] }) {
   const hand = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => fan(hand.current!), []);
+  useLayoutEffect(
+    () => (cards.length === 5 ? fan(hand.current!) : undefined),
+    [cards.length],
+  );
   const t = useTranslations("pokemonDemo");
   return (
     <div ref={hand} data-hand className={s.hand}>
       {cards.map((card) => (
         <button
+          disabled={cards.length === 6}
           key={card.entry.id + String(card.shiny)}
           type="button"
           className={s.tile}
@@ -639,7 +643,7 @@ export function Booster({
           {ready &&
             (current ? (
               <>
-                {index + 1} / 5
+                {index + 1} / {cards.length}
                 <span className="sr-only">
                   {current.fresh !== false && t("new")} {current.entry.name}{" "}
                   {t(rarity[current.rank])} {current.shiny && t("shiny")}

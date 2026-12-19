@@ -146,6 +146,11 @@ export function stock(album: Album, now: number) {
       album.spent,
   );
 }
+export const packSize = 6;
+export function specialRank(slot: number, roll: number) {
+  const last = slot === packSize - 1;
+  return roll < (last ? 0.05 : 0.01) ? 4 : roll < (last ? 0.06 : 0.012) ? 5 : 0;
+}
 export function draw(
   entries: PokemonEntry[],
   generation: number,
@@ -165,37 +170,45 @@ export function draw(
   const rare = ids.filter((id) => legends.has(id));
   const ultra = ids.filter((id) => mythical.has(id));
   const regular = ids.filter((id) => !legends.has(id) && !mythical.has(id));
-  // Exclusive outcomes per pack: 5% legendary, 1% ultra, 0.1% God Pack.
-  const roll = Math.random();
   const god =
     gift === "god" ||
-    (roll >= 0.06 && roll < 0.061 && rare.length >= 4 && ultra.length > 0);
-  const special = roll < 0.05 ? rare : roll < 0.06 ? ultra : [];
-  const slot = god || special.length ? Math.floor(Math.random() * 5) : -1;
+    (rare.length >= 4 && ultra.length > 0 && Math.random() < 0.001);
+  const shinySlot = god ? Math.floor(Math.random() * packSize) : packSize - 1;
   const counts = { ...album.counts };
-  const cards: Card[] = Array.from({ length: 5 }, (_, i) => {
-    const pool = god
-      ? i === slot
+  const cards: Card[] = [];
+  for (let i = 0; i < packSize; i++) {
+    // Kanto has only four legendary species. Pair one with its opposite finish.
+    const extra =
+      god && i === 4 && !rare.length
+        ? cards[Math.floor(Math.random() * 4)]
+        : undefined;
+    const rank = god
+      ? i === packSize - 1
+        ? 5
+        : 4
+      : specialRank(i, Math.random());
+    const pool =
+      rank === 5 && ultra.length
         ? ultra
-        : rare
-      : i === slot
-        ? special
-        : regular;
-    const [id] = pool.splice(Math.floor(Math.random() * pool.length), 1);
+        : rank === 4 && rare.length
+          ? rare
+          : regular;
+    const id = extra
+      ? extra.entry.id
+      : pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
     const choices = groups.get(id)!;
     const entry =
       choices.length === 1
         ? choices[0]
         : choices[Math.floor(Math.random() * choices.length)];
-    const shiny =
-      ((god || gift) && i === 4) ||
-      crypto.getRandomValues(new Uint16Array(1))[0] % 4096 === 0;
+    const shiny = extra
+      ? !extra.shiny
+      : ((god || gift) && i === shinySlot) ||
+        crypto.getRandomValues(new Uint16Array(1))[0] % 4096 === 0;
     const key = keyFor(entry.id, shiny);
     counts[key] = (counts[key] ?? 0) + 1;
-    return { ...describe(entry), shiny, fresh: counts[key] === 1 };
-  });
-  const score = (c: Card) => c.rank + (c.shiny ? 6 : 0);
-  cards.sort((a, b) => score(a) - score(b));
+    cards.push({ ...describe(entry), shiny, fresh: counts[key] === 1 });
+  }
   return {
     cards,
     album: { ...album, spent: album.spent + (gift ? 0 : 1), counts },

@@ -86,9 +86,9 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect(stock).toHaveText("19", { timeout: 10000 });
   await expect(page.locator("[data-pile]")).toBeVisible({ timeout: 90000 });
   let behind = await page.locator("[data-pile] img").nth(1).elementHandle();
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     await expect(page.locator("#opening [aria-live]")).toContainText(
-      i + 1 + " / 5",
+      i + 1 + " / 6",
       { timeout: 15000 },
     );
     const images = page.locator("[data-pile] img");
@@ -98,7 +98,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
           .first()
           .evaluate((el, previous) => el === previous, behind),
       ).toBe(true);
-    if (i < 4) behind = await images.nth(1).elementHandle();
+    if (i < 5) behind = await images.nth(1).elementHandle();
     await expect(page.locator("#opening button")).toHaveCount(0);
     await expect(page.locator("#opening [aria-live]")).toHaveClass(/sr-only/);
     if (i === 0) await page.locator('#opening [role="button"]').press("Enter");
@@ -107,7 +107,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
       else await page.mouse.click(8, 8);
     } else await page.locator("[data-pile]").click();
   }
-  await expect(page.locator("[data-hand-card]")).toHaveCount(5, {
+  await expect(page.locator("[data-hand-card]")).toHaveCount(6, {
     timeout: 15000,
   });
   await expect(page.locator("[data-recap-actions] button")).toHaveCount(2);
@@ -124,7 +124,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   expect(bottomGap).toBeLessThanOrEqual(36);
   await page.getByText("Voir la collection", { exact: true }).click();
   const images = page.locator("#collection img");
-  await expect(images).toHaveCount(5);
+  await expect(images).toHaveCount(6);
   expect(
     await images.evaluateAll((nodes) =>
       nodes.every((n) => {
@@ -139,7 +139,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await page.getByRole("searchbox").fill("9999");
   await expect(images).toHaveCount(0);
   await page.getByText("Réinitialiser les filtres").click();
-  await expect(images).toHaveCount(5);
+  await expect(images).toHaveCount(6);
   await nav.nth(2).click();
   await expect(page.locator("#trade h1")).toHaveText("Échange");
   await expect(page.locator("#trade img")).toHaveCount(0);
@@ -149,7 +149,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await page.reload();
   await expect(stock).toHaveText("19");
   await nav.nth(1).click();
-  await expect(images).toHaveCount(5);
+  await expect(images).toHaveCount(6);
   expect(errors).toEqual([]);
 });
 
@@ -221,9 +221,9 @@ test("album refill, filters and seal", async ({ page }) => {
   await page.mouse.up();
   await expect(page.locator("[data-stock]")).toHaveText("0");
   await expect(page.locator("[data-pile]")).toBeVisible();
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= 6; i++) {
     await expect(page.locator("#opening [aria-live]")).toContainText(
-      i + " / 5",
+      i + " / 6",
     );
     await page.mouse.click(8, 8);
   }
@@ -240,7 +240,7 @@ test("album refill, filters and seal", async ({ page }) => {
   await expect(prompt.getByText("Continuer avec Google")).toBeDisabled();
   await prompt.getByText("Continuer en invité").click();
   await expect(prompt).toHaveCount(0);
-  await expect(page.locator("[data-hand-card]")).toHaveCount(5);
+  await expect(page.locator("[data-hand-card]")).toHaveCount(6);
   expect(
     await page.evaluate(() => localStorage.getItem("pokemon-guest-singles-v1")),
   ).toBe("5");
@@ -271,7 +271,7 @@ for (const [id, region, total, start] of [["02", "Johto", 100, 152]] as const) {
       await dot.click();
       await expect(progress).toHaveText("0/" + total);
       const cover = page.locator('[data-collection="' + id + '"]');
-      await expect(cover).toContainText("5 cartes");
+      await expect(cover).toContainText("6 cartes");
       await page.screenshot({ path: testInfo.outputPath(region + ".png") });
       await cover.click();
       await page.locator("[data-picker] button").first().click();
@@ -279,13 +279,13 @@ for (const [id, region, total, start] of [["02", "Johto", 100, 152]] as const) {
       await expect(page.locator("[data-stock]")).toHaveText("19");
       await page.reload();
       await dot.click();
-      await expect(progress).toHaveText("5/" + total);
+      await expect(progress).toHaveText("6/" + total);
       await page.locator("main nav button").nth(1).click();
-      await expect(page.locator("#collection")).toContainText("7 / 251");
+      await expect(page.locator("#collection")).toContainText("8 / 251");
       await page.locator("#collection [data-choice]").first().click();
       await page.getByRole("radio", { name: region, exact: true }).click();
       const images = page.locator("#collection img");
-      await expect(images).toHaveCount(5);
+      await expect(images).toHaveCount(6);
       for (const src of await images.evaluateAll((nodes) =>
         nodes.map((el) => el.getAttribute("src")!),
       )) {
@@ -312,7 +312,7 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
       const pulls = document.querySelectorAll<HTMLElement>(
         "[data-phase=show] [data-pull]",
       );
-      if (pulls.length !== 5) return;
+      if (pulls.length !== 6) return;
       const front = pulls[0].getBoundingClientRect();
       document.body.dataset.firstDeal = JSON.stringify({
         width: front.width,
@@ -380,7 +380,7 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
     await expect(page.locator("[data-pull]")).toHaveCount(0);
   }
   await expect(page.locator("[data-stock]")).toHaveText("10");
-  await expect(page.locator("[data-pull]")).toHaveCount(5);
+  await expect(page.locator("[data-pull]")).toHaveCount(6);
   const firstDeal = JSON.parse(
     (await page.locator("body").getAttribute("data-first-deal"))!,
   );
@@ -418,7 +418,7 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
     await expect(page.locator('[data-batch="2"]')).toBeVisible();
     await page.getByRole("button", { name: "Voir le récap" }).click();
   }
-  await expect(page.locator("[data-pull]")).toHaveCount(50);
+  await expect(page.locator("[data-pull]")).toHaveCount(60);
   await expect(page.locator("[data-recap-actions] button")).toHaveCount(2);
   const bottomGap = await page
     .locator("[data-recap-actions]")
@@ -435,7 +435,7 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
       JSON.parse(localStorage.getItem("pokemon-collection-v1")!)
         .counts as Record<string, number>,
   );
-  expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(50);
+  expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(60);
   expect(errors).toEqual([]);
 });
 
@@ -512,7 +512,7 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   expect(
     await page.evaluate(() => localStorage.getItem("pokemon-guest-singles-v1")),
   ).toBeNull();
-  expect(ids).toHaveLength(5);
+  expect(ids).toHaveLength(6);
   expect(ids.some((id) => id < 0)).toBeTruthy();
   expect(
     ids.every((id) => Math.abs(id) >= 152 && Math.abs(id) <= 251),
@@ -538,7 +538,7 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   const added = Object.keys(after)
     .filter((k) => after[k] > (counts[k] ?? 0))
     .map(Number);
-  expect(added).toHaveLength(5);
+  expect(added).toHaveLength(6);
   expect(added.some((id) => id < 0)).toBeTruthy();
   expect(added.map(Math.abs)).toContain(151);
   expect(

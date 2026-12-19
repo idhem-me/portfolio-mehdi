@@ -35,7 +35,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
         const body = JSON.parse(String(init.body));
         assert.equal(body.revision, 2);
         assert.equal(body.album.spent, expectedSpent);
-        assert.equal(Object.keys(body.album.counts).length, 5);
+        assert.equal(Object.keys(body.album.counts).length, 6);
         return Response.json([{ revision: 2 }]);
       }
       return Response.json([{ album }]);
@@ -67,7 +67,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   assert.equal(await play(owner, { ...pack, kind: "god", quantity: 10 }), null);
   assert.equal(calls.length, 0);
   const result = await play(owner, pack);
-  assert.equal(result?.cards.length, 5);
+  assert.equal(result?.cards.length, 6);
   assert.equal((await trade(owner, join))?.ok, true);
   assert.equal(calls.length, 4);
   expectedSpent = 0;
