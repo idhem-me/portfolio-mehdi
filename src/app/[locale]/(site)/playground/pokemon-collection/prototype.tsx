@@ -85,7 +85,9 @@ function Identity({ entry, rank, shiny }: Card) {
     <span className={s.footer}>
       <span>
         {entry.name}
-        <small dir="ltr">#{String(entry.id).padStart(4, "0")}</small>
+        <small dir="ltr">
+          #{String(entry.dexId ?? entry.id).padStart(4, "0")}
+        </small>
       </span>
       <span className={shiny ? s.star : s.dot} title={t(rarity[rank])}>
         {shiny && (
@@ -321,7 +323,11 @@ export function Grid({
                 <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center">
                   <span className="flex flex-1 flex-wrap items-baseline gap-x-2">
                     <bdi className="text-xs tabular-nums text-muted-foreground">
-                      #{String(card.entry.id).padStart(4, "0")}
+                      #
+                      {String(card.entry.dexId ?? card.entry.id).padStart(
+                        4,
+                        "0",
+                      )}
                     </bdi>
                     <span className="font-semibold">{card.entry.name}</span>
                     {card.shiny && (

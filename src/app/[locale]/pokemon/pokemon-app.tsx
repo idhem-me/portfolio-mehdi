@@ -152,7 +152,7 @@ function Library({
       (!variant || shiny === (variant === "2")) &&
       (!type || entry.types.includes(Number(type))) &&
       (normalize(entry.name).includes(normalize(query)) ||
-        String(entry.id)
+        String(entry.dexId ?? entry.id)
           .padStart(4, "0")
           .includes(query.trim().replace(/^#/, ""))),
   );
@@ -228,6 +228,10 @@ export default function PokemonApp({
   entries: PokemonEntry[];
   animations: number[];
 }) {
+  const byId = useMemo(
+    () => new Map(entries.map((entry) => [entry.id, entry])),
+    [entries],
+  );
   const [style, setStyle] = useState("auto");
   const available = useMemo(
     () => new Set(style === "auto" ? animations : []),
@@ -363,13 +367,16 @@ export default function PokemonApp({
   );
   const cards: Card[] = Object.entries(album.counts)
     .flatMap(([key, copies]) => {
-      const entry = entries[Math.abs(Number(key)) - 1];
+      const entry = byId.get(Math.abs(Number(key)));
       return entry && copies > 0
         ? [{ ...describe(entry), shiny: Number(key) < 0, copies }]
         : [];
     })
     .sort(
-      (a, b) => a.entry.id - b.entry.id || Number(a.shiny) - Number(b.shiny),
+      (a, b) =>
+        (a.entry.dexId ?? a.entry.id) - (b.entry.dexId ?? b.entry.id) ||
+        a.entry.id - b.entry.id ||
+        Number(a.shiny) - Number(b.shiny),
     );
   const duplicates = cards.filter((card) => (card.copies ?? 1) > 1);
   const owned = new Set(cards.map((card) => card.entry.id));

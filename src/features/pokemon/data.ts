@@ -2,6 +2,7 @@ import "server-only";
 import catalogue from "./catalogue.json";
 
 export type PokemonEntry = {
+  dexId?: number;
   id: number;
   name: string;
   generation: number;

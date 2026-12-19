@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { validAlbumKey } from "@/features/pokemon/forms";
 import { z } from "zod";
 import { collectionHost, collectionOrigin } from "@/features/pokemon/domain";
 import { authClient, supabaseConfigured } from "@/features/tetris/server/auth";
@@ -14,13 +15,7 @@ const album = z
     since: positive,
     spent: z.number().int().nonnegative(),
     bonus: z.number().int().nonnegative().optional(),
-    counts: z.record(
-      z
-        .string()
-        .regex(/^-?[1-9]\d{0,3}$/)
-        .refine((k) => Math.abs(Number(k)) <= 1025),
-      positive,
-    ),
+    counts: z.record(z.string().refine(validAlbumKey), positive),
   })
   .strict();
 const payload = z.object({

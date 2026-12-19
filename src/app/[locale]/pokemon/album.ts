@@ -107,7 +107,7 @@ const mythical = new Set([
   721, 801, 802, 807, 808, 809, 893, 1025,
 ]);
 export function describe(entry: PokemonEntry) {
-  const id = entry.id;
+  const id = entry.dexId ?? entry.id;
   const paths = lines.filter((line) => line.includes(id));
   const family = [...new Set(paths.flat())];
   const depth = paths[0]?.indexOf(id);
@@ -122,7 +122,11 @@ export function describe(entry: PokemonEntry) {
           : depth === 1 && paths[0].length === 3
             ? 1
             : 2;
-  return { entry, rank, family: family.length ? family : [id] };
+  return {
+    entry,
+    rank,
+    family: entry.dexId ? [entry.id] : family.length ? family : [id],
+  };
 }
 export const interval = 300000;
 export type Album = {
@@ -148,15 +152,29 @@ export function draw(
   shinyGift = false,
 ) {
   const region = entries.filter((entry) => entry.generation === generation);
-  const rare = region.filter((entry) => legends.has(entry.id));
-  const regular = region.filter((entry) => !legends.has(entry.id));
+  // Draw species first so a set of patterns cannot dominate a booster.
+  const groups = new Map<number, PokemonEntry[]>();
+  for (const entry of region) {
+    const id = entry.dexId ?? entry.id;
+    const group = groups.get(id);
+    if (group) group.push(entry);
+    else groups.set(id, [entry]);
+  }
+  const ids = [...groups.keys()];
+  const rare = ids.filter((id) => legends.has(id));
+  const regular = ids.filter((id) => !legends.has(id));
   // One roll per pack. Randomize the slot so shiny gifts keep the same odds.
   const slot =
     rare.length && Math.random() < 0.05 ? Math.floor(Math.random() * 5) : -1;
   const counts = { ...album.counts };
   const cards: Card[] = Array.from({ length: 5 }, (_, i) => {
     const pool = i === slot ? rare : regular;
-    const [entry] = pool.splice(Math.floor(Math.random() * pool.length), 1);
+    const [id] = pool.splice(Math.floor(Math.random() * pool.length), 1);
+    const choices = groups.get(id)!;
+    const entry =
+      choices.length === 1
+        ? choices[0]
+        : choices[Math.floor(Math.random() * choices.length)];
     const shiny =
       (shinyGift && i === 4) ||
       crypto.getRandomValues(new Uint16Array(1))[0] % 4096 === 0;

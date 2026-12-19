@@ -1,10 +1,11 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { collectionHost } from "@/features/pokemon/domain";
-import { setRequestLocale } from "next-intl/server";
+import { collectionEntries } from "@/features/pokemon/forms";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { isLocalGamePreview } from "@/lib/game-publication";
 import { getPokemon } from "@/features/pokemon/data";
 import PokemonApp from "./pokemon-app";
@@ -56,8 +57,15 @@ async function CollectionPage({
     notFound();
   const { locale } = await params;
   setRequestLocale(locale);
-  const entries = Array.from({ length: 1025 }, (_, i) =>
+  const base = Array.from({ length: 1025 }, (_, i) =>
     getPokemon(String(i + 1), locale)!,
+  );
+  const t = await getTranslations({ locale, namespace: "pokemonDemo" });
+  const entries = collectionEntries(
+    base,
+    process.env.POKEMON_FORMS_ENABLED === "true",
+    (path) => existsSync(join(process.cwd(), "public/pokemon", path)),
+    (key) => t(key),
   );
   return (
     <PokemonApp
