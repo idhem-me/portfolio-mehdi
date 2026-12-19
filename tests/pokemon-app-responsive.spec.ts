@@ -14,6 +14,13 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await page.screenshot({ path: testInfo.outputPath("home.png") });
   const covers = page.locator("[data-collection]");
   await expect(covers).toHaveCount(9);
+  expect(
+    await page
+      .locator("#opening")
+      .evaluate(
+        (el) => el.clientWidth === document.documentElement.clientWidth,
+      ),
+  ).toBe(true);
   const designs = await covers.evaluateAll((nodes) =>
     nodes.map((node) => {
       const print = node.querySelector("img")!.parentElement!;
