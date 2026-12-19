@@ -145,9 +145,15 @@ export function draw(
   album: Album,
   shinyGift = false,
 ) {
-  const pool = entries.filter((entry) => entry.generation === generation);
+  const region = entries.filter((entry) => entry.generation === generation);
+  const rare = region.filter((entry) => legends.has(entry.id));
+  const regular = region.filter((entry) => !legends.has(entry.id));
+  // One roll per pack. Randomize the slot so shiny gifts keep the same odds.
+  const slot =
+    rare.length && Math.random() < 0.05 ? Math.floor(Math.random() * 5) : -1;
   const counts = { ...album.counts };
   const cards: Card[] = Array.from({ length: 5 }, (_, i) => {
+    const pool = i === slot ? rare : regular;
     const [entry] = pool.splice(Math.floor(Math.random() * pool.length), 1);
     const shiny =
       (shinyGift && i === 4) ||
