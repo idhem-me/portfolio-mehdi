@@ -625,3 +625,35 @@
   left: 50%;
   transform: translateX(-50%);
 }
+
+.wrapperStage[data-paper] :is(.wrapper, .seam)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      94deg,
+      #18082740,
+      #fff3 3%,
+      transparent 8% 87%,
+      #18082730 94%,
+      #fff2 98%,
+      #18082740
+    ),
+    linear-gradient(
+      115deg,
+      transparent 16%,
+      #fff2 31%,
+      transparent 44% 68%,
+      #fff1 79%,
+      transparent 89%
+    ),
+    repeating-linear-gradient(
+      86deg,
+      transparent 0 6px,
+      #ffffff0a 7px,
+      #16072d0b 8px,
+      transparent 12px 19px
+    );
+}
