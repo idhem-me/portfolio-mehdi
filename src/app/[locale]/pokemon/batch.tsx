@@ -22,13 +22,13 @@ const total = 10;
 // Sample once per opening so React updates never change a packet in flight.
 function paperMotion(i: number) {
   const sway = Math.random() * 2 - 1;
-  const direction = Math.random() < 0.5 ? -1 : 1;
+  const angle = Math.random() * 2 - 1;
   return {
     "--tilt": sway * 3 + "deg",
     "--drift": sway * 2.6 + "%",
     "--settle": 8 + Math.random() * 1.5 + "%",
-    "--twist": direction * (5 + Math.random() * 9) + "deg",
-    "--lift": -(80 + Math.random() * 35) + "%",
+    "--twist": angle * 15 + sway * 4 + "deg",
+    "--lift": angle * 27 + "dvh",
     "--flutter": Math.random() * 6 - 3 + "deg",
     "--leave": 2370 + i * 9 + "ms",
     "--drop-delay":
