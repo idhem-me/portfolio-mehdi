@@ -13,7 +13,7 @@ async function setup(t){
  create function auth.jwt() returns jsonb language sql as $$select '{"is_anonymous":false}'::jsonb$$;
  grant usage on schema auth to authenticated;
  insert into auth.users values ${ids.map(id=>"('"+id+"')").join(",")};`);
- for(const name of ["20261219125712_pokemon_albums","20261220000100_pokemon_managed_albums","20261220000200_pokemon_friends"]){
+ for(const name of ["20261219125712_pokemon_albums","20261220000100_pokemon_managed_albums","20261220000200_pokemon_friends","20261220000300_pokemon_offers"]){
  await db.exec(await readFile(new URL("../supabase/migrations/"+name+".sql",import.meta.url),"utf8"));
  }
  await db.exec(`insert into public.pokemon_albums(owner_id,album,managed) select id,'{"since":1,"spent":0,"counts":{"25":1,"-25":1,"4":2,"1":1}}',true from auth.users;`);
@@ -58,4 +58,29 @@ test("private invitations, code rotation, removal, blocking and rate limit",asyn
   await assert.rejects(db.query("select * from pokemon_players"));
   await assert.rejects(friend(db,a,"rotate"));
  }
+});
+async function inbox(db,id){
+ return (await db.query("select pokemon_inbox($1) as box",[id])).rows[0].box;
+}
+async function propose(db,id,op,ref,card=null,ack=null,revision=1){
+ return (await db.query("select pokemon_propose($1,$2,$3,$4,$5,$6) as ok",[id,op,ref,card,ack,revision])).rows[0].ok;
+}
+test("consent is required for last copies and private offers expire or close on blocking",async t=>{
+ const db=await setup(t);
+ const {link}=await pair(db);
+ assert.ok(await friend(db,b,"accept",link));
+ assert.equal(await propose(db,a,"offer",link,1,"copy"),false);
+ assert.equal(await propose(db,a,"offer",link,1),false);
+ assert.ok(await propose(db,a,"offer",link,1,"last"));
+ const {offers}=await inbox(db,b);
+ assert.equal(offers.length,1);
+ assert.equal((await inbox(db,c)).offers.length,0);
+ assert.equal(JSON.stringify(offers).includes(a),false);
+ const id=offers[0].id;
+ assert.equal(await propose(db,c,"answer",id,4,"copy"),false);
+ assert.equal(await propose(db,b,"answer",id,-25,"copy"),false);
+ assert.ok(await propose(db,b,"answer",id,-25,"variant"));
+ assert.ok(await friend(db,b,"block",link));
+ assert.equal((await inbox(db,a)).offers[0].status,"cancelled");
+ assert.equal((await inbox(db,a)).links.length,0);
 });
