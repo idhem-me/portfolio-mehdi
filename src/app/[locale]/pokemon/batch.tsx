@@ -1,4 +1,5 @@
 "use client";
+import { openingEffect } from "./opening-effect";
 import {
   useEffect,
   useLayoutEffect,
@@ -220,7 +221,12 @@ export function Batch({
         {revealed && (
           <>
             {best && (
-              <RevealScene kind={rarity[best.rank]} shiny={best.shiny} batch />
+              <RevealScene
+                effect={openingEffect(group)}
+                kind={rarity[best.rank]}
+                shiny={best.shiny}
+                batch
+              />
             )}
             <Row key={index} cards={group} live focus={best} />
           </>

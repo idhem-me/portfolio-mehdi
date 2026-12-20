@@ -259,3 +259,20 @@ test("odds account for six unique cards, natural God Packs and the Johto cap", (
     ) < 1e-14,
   );
 });
+
+import { openingEffect } from "../src/app/[locale]/pokemon/opening-effect";
+test("opening effects prioritize packs and only reveal visible cards", () => {
+  const common = { rank: 1, entry: {} },
+    legend = { rank: 4, entry: {} },
+    ultra = { rank: 5, entry: {} },
+    secret = { rank: 4, entry: { dexId: 6 } };
+  const pack = [common, legend, ultra, secret];
+  assert.equal(openingEffect(pack, common), undefined);
+  assert.equal(openingEffect(pack, legend), "heatwave");
+  assert.equal(openingEffect(pack, ultra), "grainient");
+  assert.equal(openingEffect(pack), "spiral");
+  assert.equal(
+    openingEffect([legend, legend, legend, secret, ultra, ultra], secret),
+    "aurora",
+  );
+});

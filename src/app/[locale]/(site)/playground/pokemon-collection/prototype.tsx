@@ -9,6 +9,8 @@ import {
 import { GooMenu } from "../../../pokemon/goo-menu";
 import { Choice } from "../../../pokemon/choice";
 import { PokemonTypes } from "@/features/pokemon/pokemon-types";
+import { openingEffect, type Effect } from "../../../pokemon/opening-effect";
+import { MotionBackground } from "../../../pokemon/motion-background";
 import { Foil } from "./foil";
 import { Reveal } from "./reveal";
 import sPack from "./pack.module.css";
@@ -43,7 +45,9 @@ export function RevealScene({
   kind,
   shiny,
   batch = false,
+  effect,
 }: {
+  effect?: Effect;
   kind: string;
   shiny: boolean;
   batch?: boolean;
@@ -56,6 +60,7 @@ export function RevealScene({
       data-shiny-scene={shiny || undefined}
       data-batch-halo={batch || undefined}
     >
+      {effect && <MotionBackground key={effect} effect={effect} />}
       <span />
     </div>
   );
@@ -618,7 +623,13 @@ export function Booster({
   const kind = current ? rarity[current.rank] : "";
   return (
     <div className="space-y-4 text-center">
-      {ready && current && <RevealScene kind={kind} shiny={current.shiny} />}
+      {ready && current && (
+        <RevealScene
+          effect={openingEffect(cards, current)}
+          kind={kind}
+          shiny={current.shiny}
+        />
+      )}
       {game && ready && !current && (
         <h1 className="text-xl font-semibold">
           {t("summary")} · {t("onePack")}
@@ -754,6 +765,7 @@ export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
     p = useTranslations("pokemon");
   const [list, setList] = useState(false);
   const [filters, apply] = useState(none);
+  const [effect, setEffect] = useState<Effect>("heatwave");
   const [demo, setDemo] = useState("normal");
   const cards = [false, true].flatMap((shiny) =>
     entries.map((entry, rank) => ({ entry, rank, shiny })),
@@ -795,6 +807,38 @@ export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
             </div>
           ))}
         </div>
+        <section id="pokemon-motion" className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {(["heatwave", "grainient", "aurora", "spiral"] as const).map(
+              (fx) => (
+                <button
+                  type="button"
+                  className="min-h-11 rounded-xl border px-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                  key={fx}
+                  aria-pressed={effect === fx}
+                  onClick={() => setEffect(fx)}
+                >
+                  {fx === "aurora"
+                    ? "God Pack"
+                    : t(
+                        fx === "spiral"
+                          ? "secret"
+                          : fx === "grainient"
+                            ? "ultra"
+                            : "legend",
+                      )}
+                </button>
+              ),
+            )}
+          </div>
+          <div className="relative isolate aspect-video overflow-hidden rounded-xl border">
+            <RevealScene
+              kind={effect === "heatwave" ? "legend" : "ultra"}
+              shiny={false}
+              effect={effect}
+            />
+          </div>
+        </section>
         <div id="pokemon-choice" className="max-w-sm">
           <Choice
             label={t("collection")}

@@ -429,3 +429,28 @@ test("Goo menu opens and closes without a transaction", async ({ page }) => {
   await expect(toggle).toContainText("Acheter une carte");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
+
+test("motion palettes and static fallback", async ({ page }) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/playground/pokemon-collection#pokemon-motion");
+  const preview = page.locator("#pokemon-motion");
+  for (const [index, name] of [
+    "heatwave",
+    "grainient",
+    "aurora",
+    "spiral",
+  ].entries()) {
+    await preview.locator("button").nth(index).click();
+    const layer = preview.locator('[data-motion-effect="' + name + '"]');
+    await expect(layer.locator("canvas")).toBeAttached({ timeout: 30000 });
+    expect(
+      await layer.evaluate((el) =>
+        getComputedStyle(el).getPropertyValue("--motion-peak").trim(),
+      ),
+    ).toMatch(/^#[a-f0-9]{6}$/i);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(preview.locator("canvas")).toHaveCount(0);
+  await expect(preview.locator("[data-motion-effect]")).toBeVisible();
+});

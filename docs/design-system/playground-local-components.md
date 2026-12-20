@@ -41,3 +41,7 @@ Les [fonds de révélation](/playground/pokemon-collection#pokemon-backgrounds) 
 Dans le jeu, la vue Images affiche cinq espèces par ligne dans l’ordre du Pokédex. Les accordéons indiquent la progression par région. Les menus Pokémon et Filtres partagent le composant PokemonMenu. Le filtre Rareté inclut Shiny. Le filtre Formes propose uniquement les catégories détenues. Affichage permet de consulter les cartes obtenues, toutes les cartes ou uniquement les emplacements manquants numérotés dans les trois vues. La préférence de vue reste locale.
 
 Les cartes spéciales ont leur propre identifiant et leur propre rareté. La collection n’ajoute un emplacement au Pokédex que pour une variante détenue, normale ou shiny. Les anciens choix d'apparence locaux ne débloquent aucune carte.
+
+### Fonds de révélation Pokémon
+
+Dans le Playground local, `/playground/pokemon-collection#pokemon-motion` permet de comparer quatre effets React Bits avec un seul canevas actif pour cette démo. Les variables locales `--motion-base`, `--motion-mid`, `--motion-peak`, `--motion-glow` et `--motion-edge` fournissent les couleurs par effet et par thème. Les trois premières composent aussi le dégradé de secours.

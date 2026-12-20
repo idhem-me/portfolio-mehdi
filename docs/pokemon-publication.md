@@ -52,3 +52,7 @@ Les tests de `tests/pokemon-trades-responsive.spec.mjs` simulent deux sessions e
 ## À propos
 
 La page `#about` est accessible aux invités et aux comptes connectés depuis le menu de la collection. Elle reprend la mention de projet de fan fournie par le propriétaire, les crédits, la visibilité des données et le lien vers le portfolio. Les avatars utilisent les fonds fixes des cartes sans charger de moteur 3D supplémentaire.
+
+### Cartes secrètes
+
+Les variantes avec numéro national distinct de leur identifiant de carte sont marquées S. Elles ajoutent un point par variante possédée au numérateur uniquement (151 à Kanto, 100 à Johto, 251 au total). Les rangs de tirage et d’échange restent inchangés. Pour les fonds, le God Pack prime sur une secrète, puis viennent les ultra rares et les légendaires. Hors God Pack, en ouverture individuelle seule la carte visible détermine le fond.

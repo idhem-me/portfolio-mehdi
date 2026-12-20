@@ -343,3 +343,5 @@ La démo locale /pokemon présente le menu extensible, le commutateur de mode so
 - Collection Pokémon · Bascule Cartes / Liste et fiches partagées dans `/playground/pokemon-collection#collection` (développement local). La préférence est mémorisée dans le jeu.
 
 Le [nuancier des ouvertures Pokémon](/playground/pokemon-collection#pokemon-backgrounds) couvre les sept fonds locaux dans les deux modes, avec et sans mouvement.
+
+- Pokémon, ancre locale `#pokemon-motion` — Heatwave, Grainient, Aurora et Line Spiral. Boutons clavier de 44 px minimum, palettes clair/sombre et repli fixe avec mouvement réduit ou sans WebGL 2.
