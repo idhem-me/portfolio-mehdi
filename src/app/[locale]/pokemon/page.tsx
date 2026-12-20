@@ -20,6 +20,13 @@ export const viewport = {
 };
 export const metadata = {
   title: "Pokémon",
+  icons: {
+    icon: {
+      url: "/pokemon/pokeball/favicon.png",
+      type: "image/png",
+      sizes: "160x160",
+    },
+  },
   robots: { index: false, follow: false },
 };
 
