@@ -88,6 +88,15 @@ test("account commands are owner-bound, server-generated and revision-checked", 
     await play(owner, { ...pack, kind: "refill", coins: 9999 }),
     null,
   );
+  const profile = { ...join, op: "profile", avatar: -25 };
+  for (const payload of [
+    { ...profile, owner: other },
+    { ...profile, value: "user@example.org" },
+    { ...profile, avatar: 252 },
+    { ...profile, avatar: 0 },
+  ]) {
+    assert.equal(await trade(owner, payload), null);
+  }
   assert.equal(calls.length, 0);
   const result = await play(owner, pack);
   assert.equal(result?.cards.length, 6);

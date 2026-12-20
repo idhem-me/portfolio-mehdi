@@ -8,6 +8,12 @@ import { tradesEnabled } from "./inventory-server";
 const id = z.uuid();
 const card = z.number().int().refine(inRotation);
 const ack = z.enum(["copy", "variant", "last"]);
+const nickname = z
+  .string()
+  .trim()
+  .min(2)
+  .max(24)
+  .regex(/^[\p{L}\p{M}\p{N} _.-]+$/u);
 const command = z.intersection(
   z.object({ owner: id, revision: z.number().int().positive() }),
   z.discriminatedUnion("op", [
@@ -26,12 +32,12 @@ const command = z.intersection(
     }),
     z.object({
       op: z.literal("join"),
-      value: z
-        .string()
-        .trim()
-        .min(2)
-        .max(24)
-        .regex(/^[\p{L}\p{M}\p{N} _.-]+$/u),
+      value: nickname,
+    }),
+    z.object({
+      op: z.literal("profile"),
+      value: nickname,
+      avatar: card.nullable(),
     }),
     z.object({ op: z.literal("rotate") }),
     z.object({
@@ -69,6 +75,13 @@ export async function trade(actor: string, input: unknown) {
   }
   async function execute() {
     switch (body.op) {
+      case "profile":
+        return db.rpc("pokemon_save_profile", {
+          actor,
+          expected,
+          nickname_input: body.value,
+          portrait: body.avatar,
+        });
       case "sell":
         return db.rpc("pokemon_list_card", {
           actor,

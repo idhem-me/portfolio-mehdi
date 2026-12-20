@@ -50,4 +50,13 @@ export async function installMarket(db) {
       "utf8",
     ),
   );
+  await db.exec(
+    await readFile(
+      new URL(
+        "../../supabase/migrations/20261220150000_pokemon_profiles.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
 }

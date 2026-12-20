@@ -77,3 +77,54 @@ test("specials have their own trade rarity and can enter escrow only after relea
     { ultra: true, mismatch: false, shiny: true, locked: false, listed: true },
   ]);
 });
+
+test("avatar is owner-bound, private and removed on the last exact copy", async (t) => {
+  const db = await setup(t);
+  await installMarket(db);
+  const [a, b] = ids;
+  const rpc = async (fn, ...params) =>
+    (
+      await db.query(
+        "select pokemon_" +
+          fn +
+          "(" +
+          params.map((_, i) => "$" + (i + 1)).join(",") +
+          ") result",
+        params,
+      )
+    ).rows[0].result;
+  const save = (avatar, rev = 1, name = "Alex") =>
+    rpc("save_profile", a, rev, name, avatar);
+  for (const role of ["anon", "authenticated"]) {
+    await db.exec("set role " + role);
+    await assert.rejects(save(25));
+    await assert.rejects(rpc("inbox", a));
+    await assert.rejects(db.exec("select * from pokemon_players"));
+  }
+  await db.exec("set role service_role");
+  assert.equal(await save(150), false);
+  assert.equal(await save(25, 2), false);
+  assert.equal(await save(25), true);
+  const { code } = (await rpc("inbox", a)).profile;
+  assert.equal(await save(null), true);
+  assert.equal((await rpc("inbox", a)).profile.avatar, null);
+  assert.equal(await save(-25, 1, "Sam"), true);
+  assert.deepEqual((await rpc("inbox", a)).profile, {
+    code,
+    avatar: -25,
+    name: "Sam",
+  });
+  assert.equal(await rpc("list_card", a, 1, 4, 10, "copy"), true);
+  const market = await rpc("market", b);
+  assert.equal(market.profile, null);
+  assert.equal(market.lots[0].avatar, -25);
+  assert.equal(market.lots[0].name, "Sam");
+  assert.ok(
+    !JSON.stringify(market).includes(code) &&
+      !JSON.stringify(market).includes(a),
+  );
+  assert.equal(await rpc("list_card", a, 2, -25, 20, "variant"), true);
+  assert.equal((await rpc("inbox", a)).profile.avatar, null);
+  assert.equal(await save(-25, 3), false);
+  assert.equal((await rpc("market", b)).lots[0].avatar, null);
+});
