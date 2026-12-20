@@ -479,6 +479,7 @@ export default function PokemonApp({
   const [quantity, setQuantity] = useState<0 | 1 | 10>(0);
   const [region, setRegion] = useState(0);
   const opened = useRef(false);
+  const prepared = useRef<boolean | Promise<boolean>>(false);
   const playing = useRef(false);
   const [tab, change] = useState(0);
   const [album, setAlbum] = useState<Album | null>(null);
@@ -612,6 +613,7 @@ export default function PokemonApp({
     setPull([]);
     setQuantity(0);
     opened.current = false;
+    prepared.current = false;
     change(destination);
     window.scrollTo(0, 0);
   }
@@ -833,7 +835,35 @@ export default function PokemonApp({
                     index={region}
                     setIndex={setRegion}
                     choose={(item, count) => {
-                      setRegion(Number(item.id) - 1);
+                      if (opened.current || playing.current) return;
+                      const time = Date.now();
+                      const latest = latestAlbum();
+                      if (stock(latest, time) < count) {
+                        setAlbum(latest);
+                        tick(time);
+                        return;
+                      }
+                      opened.current = true;
+                      const generation = Number(item.id);
+                      if (cloud.current?.managed) {
+                        prepared.current = serverPlay(
+                          "pack",
+                          generation,
+                          count,
+                        );
+                      } else {
+                        const result = drawPacks(
+                          entries,
+                          generation,
+                          latest,
+                          count,
+                        );
+                        commit(result.album);
+                        if (count === 1 && !cloud.current) recordSingle();
+                        setPull(result.cards);
+                        prepared.current = true;
+                      }
+                      setRegion(generation - 1);
                       setQuantity(count);
                       select(item);
                       window.scrollTo(0, 0);
@@ -844,42 +874,16 @@ export default function PokemonApp({
                   )}
                 </div>
               ),
-              open: (item) => {
-                const time = Date.now();
-                const latest = latestAlbum();
-                if (!quantity || opened.current) return false;
-                if (stock(latest, time) < quantity) {
-                  setAlbum(latest);
-                  tick(time);
-                  return false;
-                }
-                if (playing.current) return false;
-                opened.current = true;
-                if (cloud.current?.managed)
-                  return serverPlay("pack", Number(item.id), quantity);
-                const result = drawPacks(
-                  entries,
-                  Number(item.id),
-                  latest,
-                  quantity,
-                );
-                commit(result.album);
-                if (quantity === 1 && !cloud.current) recordSingle();
-                setPull(result.cards);
-                return true;
-              },
-              keyboardOpen: (open) =>
-                remaining >= quantity ? (
-                  <button
-                    type="button"
-                    className="sr-only focus-visible:not-sr-only focus-visible:min-h-11"
-                    onClick={open}
-                  >
-                    {t("open")}
-                  </button>
-                ) : (
-                  <p>{t("recharge")}</p>
-                ),
+              open: () => prepared.current,
+              keyboardOpen: (open) => (
+                <button
+                  type="button"
+                  className="sr-only focus-visible:not-sr-only focus-visible:min-h-11"
+                  onClick={open}
+                >
+                  {t("open")}
+                </button>
+              ),
               quantity: quantity || 1,
               gift: gift ? series[region] : undefined,
               actions,

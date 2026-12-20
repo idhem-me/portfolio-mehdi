@@ -16,7 +16,6 @@ import {
   Face,
   FrontPreview,
   RevealScene,
-  useWarmHand,
   rarity,
   type Card,
 } from "../(site)/playground/pokemon-collection/prototype";
@@ -141,7 +140,6 @@ export function Batch({
     "stack",
   );
   const [motion, setMotion] = useState<ReturnType<typeof paperMotion>[]>([]);
-  useWarmHand(cards, phase === "tear" ? 0 : (index + 1) * packSize);
   const group = cards.slice(index * packSize, index * packSize + packSize);
   // The draw is in reveal order. Trigger only one wave, even with multiple shinies.
   const best = group.reduce<Card | undefined>((top, card) => {

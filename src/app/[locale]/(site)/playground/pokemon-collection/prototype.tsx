@@ -87,11 +87,11 @@ function artSource(entry: PokemonEntry, shiny: boolean, animated: boolean) {
     : "/pokemon/" + (shiny ? entry.shiny : entry.sprite);
 }
 
-export function useWarmHand(cards: Card[], start: number) {
+function useWarmHand(cards: Card[]) {
   const animations = useContext(Animations);
   const reduced = useReducedMotion();
   useLayoutEffect(() => {
-    const images = cards.slice(start, start + 6).map(({ entry, shiny }) => {
+    const images = cards.map(({ entry, shiny }) => {
       const image = new window.Image();
       image.src = artSource(
         entry,
@@ -104,7 +104,7 @@ export function useWarmHand(cards: Card[], start: number) {
     return () => {
       images.length = 0;
     };
-  }, [cards, start, animations, reduced]);
+  }, [cards, animations, reduced]);
 }
 
 function Illustration({
@@ -597,7 +597,7 @@ export function Booster({
   cards: Card[];
   game?: {
     choose: (select: (item: Series) => void) => ReactNode;
-    open: (item: Series) => boolean | Promise<boolean>;
+    open: () => boolean | Promise<boolean>;
     keyboardOpen: (tear: () => void) => ReactNode;
     actions: ReactNode;
     batch: (item: Series, open: () => boolean | Promise<boolean>) => ReactNode;
@@ -619,6 +619,7 @@ export function Booster({
   const sealed = phase === "sealed";
   const root = useRef<HTMLDivElement>(null);
   const controller = useRef<ReturnType<typeof deck> | null>(null);
+  useWarmHand(cards);
   const current = cards[index];
   const showing = sealed || !!current;
   useLayoutEffect(() => {
@@ -652,7 +653,7 @@ export function Booster({
   }, [inGame, ready, showing]);
 
   async function tear() {
-    if (sealed && collection && (!game || (await game.open(collection))))
+    if (sealed && collection && (!game || (await game.open())))
       setPhase(reduced ? "ready" : "opening");
   }
   function replay() {
@@ -684,8 +685,7 @@ export function Booster({
         </div>
       </div>
     );
-  if (game?.quantity === 10)
-    return game.batch(collection, () => game.open(collection));
+  if (game?.quantity === 10) return game.batch(collection, game.open);
   if (!picked && !game?.gift)
     return <PackPicker collection={collection} pick={setPicked} />;
 

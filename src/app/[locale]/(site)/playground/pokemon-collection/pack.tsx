@@ -65,6 +65,7 @@ export const series = [
 export type Series = (typeof series)[number];
 
 const seamDurationMs = 360;
+const cutThreshold = 0.3;
 const flat = Array<number>(81).fill(16);
 type Stroke = {
   baseline: number;
@@ -167,10 +168,10 @@ export function Pack({
     const next = {
       ...sample(current, x, y),
       side,
-      progress: Math.min(1, distance * 2),
+      progress: Math.min(1, distance / cutThreshold),
       path: current.path + " L" + x + " " + y,
     };
-    if (distance < 0.5) {
+    if (distance < cutThreshold) {
       drag.current = next;
       draw(next);
       return;

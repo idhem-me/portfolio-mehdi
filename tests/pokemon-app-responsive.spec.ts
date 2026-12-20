@@ -91,6 +91,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await page.getByRole("button", { name: "Johto", exact: true }).click();
   await expect(johto).toHaveAttribute("aria-current", "true");
   await johto.click();
+  await expect(stock).toHaveText("19");
   const picker = page.locator("[data-picker]");
   await expect(picker.locator('[data-series="02"]')).toHaveCount(10);
   await expect(page.locator("main nav")).toBeHidden();
@@ -131,7 +132,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   expect(box.width).toBeGreaterThan(initialWidth);
   await page.mouse.move(box.x + box.width * 0.22, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.73, box.y + box.height / 2, {
+  await page.mouse.move(box.x + box.width * 0.53, box.y + box.height / 2, {
     steps: 10,
   });
   await page.mouse.up();
@@ -206,6 +207,73 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await nav.nth(1).click();
   await expect(images).toHaveCount(6);
   expect(errors).toEqual([]);
+});
+
+test("managed pack is drawn once before picking a wrapper", async ({
+  page,
+}) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  const album = { since: Date.now(), spent: 0, counts: {} };
+  const draws: unknown[] = [];
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  await page.route("**/api/pokemon/account/album", (route) =>
+    route.fulfill({
+      json: {
+        user: { id: "10000000-0000-4000-8000-000000000000" },
+        managed: true,
+        trades: false,
+        album,
+        revision: 1,
+      },
+    }),
+  );
+  await page.route("**/api/pokemon/account/profile", (route) =>
+    route.fulfill({
+      json: {
+        profile: { name: "Alex", code: "0123456789AB", avatar: null },
+        links: [],
+        offers: [],
+        album,
+        revision: 1,
+        ok: true,
+      },
+    }),
+  );
+  await page.route("**/api/pokemon/account/play", (route) => {
+    draws.push(route.request().postDataJSON());
+    const cards = [1, 2, 3, 4, 5, 6].map((id) => ({
+      id,
+      shiny: false,
+      fresh: true,
+    }));
+    return route.fulfill({
+      json: {
+        revision: 2,
+        album: {
+          ...album,
+          spent: 1,
+          counts: Object.fromEntries(cards.map(({ id }) => [id, 1])),
+        },
+        cards,
+      },
+    });
+  });
+  await page.goto("/pokemon");
+  await page.locator('[data-collection="01"]').click();
+  await expect(page.locator("[data-stock]")).toHaveText("19");
+  expect(draws).toEqual([
+    expect.objectContaining({ kind: "pack", generation: 1, quantity: 1 }),
+  ]);
+  const wheel = page.locator("[data-picker]");
+  await wheel.getByRole("region").press("ArrowRight");
+  const second = wheel.locator("button").nth(1);
+  await expect(second).toHaveAttribute("aria-current", "true");
+  await second.press("Enter");
+  await page.locator("[data-pack-front]").click({ timeout: 10000 });
+  await expect(page.locator("[data-pile]")).toBeVisible();
+  expect(draws).toHaveLength(1);
 });
 
 test("album refill, filters and seal", async ({ page }) => {
@@ -283,7 +351,7 @@ test("album refill, filters and seal", async ({ page }) => {
   await page.locator("[data-picker] button").first().click();
   const seal = page.locator("[data-seal]");
   await seal.click();
-  await expect(page.locator("[data-stock]")).toHaveText("1", {
+  await expect(page.locator("[data-stock]")).toHaveText("0", {
     timeout: 30000,
   });
   await seal.hover({ trial: true });
@@ -411,15 +479,15 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   const box = (await cut.boundingBox())!;
   await page.mouse.move(box.x + 6, box.y + 22);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.5, box.y + 14, { steps: 5 });
+  await page.mouse.move(box.x + box.width * 0.29, box.y + 14, { steps: 5 });
   await expect(page.locator("[data-cut-trace]")).toBeVisible();
   expect(await contour()).not.toBe(intact);
   await page.mouse.up();
   await expect.poll(contour).toBe(intact);
-  await expect(page.locator("[data-stock]")).toHaveText("20");
+  await expect(page.locator("[data-stock]")).toHaveText("10");
   await page.mouse.move(box.x + box.width * 0.78, box.y + 22);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.27, box.y + 14, { steps: 10 });
+  await page.mouse.move(box.x + box.width * 0.47, box.y + 14, { steps: 10 });
   await page.mouse.up();
   await expect(page.locator("[data-cut-trace]")).toHaveCount(0);
   await expect(page.locator("[data-cut-guide]:visible")).toHaveCount(0);
