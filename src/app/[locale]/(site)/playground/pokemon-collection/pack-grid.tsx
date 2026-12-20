@@ -26,6 +26,26 @@ export function PackGrid({
     let step = 0;
     // Recycle the same buttons around the viewport. Keep native touch inertia.
     function position() {
+      if (!step) return;
+      const w = grid.clientWidth,
+        h = grid.clientHeight;
+      // Recenter before painting, using whole periods so a swipe never jumps.
+      const centered = (offset: number, period: number, limit: number) =>
+        offset < 1000 || offset > limit - 1000
+          ? offset + Math.round((limit / 2 - offset) / period) * period
+          : offset;
+      const targetX = centered(
+        grid.scrollLeft,
+        columns * step,
+        grid.scrollWidth - w,
+      );
+      const targetY = centered(
+        grid.scrollTop,
+        rows * step,
+        grid.scrollHeight - h,
+      );
+      if (targetX !== grid.scrollLeft || targetY !== grid.scrollTop)
+        grid.scrollTo(targetX, targetY);
       const x = grid.scrollLeft,
         y = grid.scrollTop;
       const place = (
@@ -37,22 +57,16 @@ export function PackGrid({
         const period = step * count;
         const center = scroll + (size - step) / 2;
         return (
-          center + wrap(slot * step - center + period / 2, period) - period / 2
+          (size - step) / 2 +
+          wrap(slot * step - center + period / 2, period) -
+          period / 2
         );
       };
-      const w = grid.clientWidth,
-        h = grid.clientHeight;
       items.forEach((button, i) => {
         const left = place(i % columns, columns, x, w);
         const top = place(Math.floor(i / columns), rows, y, h);
         button.style.transform = `translate3d(${left}px,${top}px,0)`;
       });
-      // Shift by whole periods well before the physical scroll limits.
-      if (x < 1000 || x > 5000)
-        grid.scrollLeft +=
-          Math.round((3000 - x) / (columns * step)) * columns * step;
-      if (y < 1000 || y > 5000)
-        grid.scrollTop += Math.round((3000 - y) / (rows * step)) * rows * step;
     }
     function resize() {
       if (!grid.clientWidth || !grid.clientHeight) return;
@@ -119,22 +133,25 @@ export function PackGrid({
         aria-label={t("choose")}
       >
         <div className={s.plane}>
-          {Array.from({ length: columns * rows }, (_, i) => (
-            <button
-              type="button"
-              key={i}
-              tabIndex={i === 0 ? 0 : -1}
-              className={s.choice}
-              aria-label={`${collection.id} ${t("regions." + collection.name)} · ${t("packSize")} · ${i + 1}/${columns * rows}`}
-              onClick={(event) =>
-                pick(
-                  event.currentTarget.firstElementChild!.getBoundingClientRect(),
-                )
-              }
-            >
-              <Pack collection={collection} />
-            </button>
-          ))}
+          {/* Keep the last painted grid in view while Safari scrolls off-thread. */}
+          <div className={s.surface}>
+            {Array.from({ length: columns * rows }, (_, i) => (
+              <button
+                type="button"
+                key={i}
+                tabIndex={i === 0 ? 0 : -1}
+                className={s.choice}
+                aria-label={`${collection.id} ${t("regions." + collection.name)} · ${t("packSize")} · ${i + 1}/${columns * rows}`}
+                onClick={(event) =>
+                  pick(
+                    event.currentTarget.firstElementChild!.getBoundingClientRect(),
+                  )
+                }
+              >
+                <Pack collection={collection} />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       <p className="text-sm">

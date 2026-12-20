@@ -116,6 +116,32 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect
     .poll(() => picker.evaluate((grid) => grid.scrollTop))
     .toBeLessThan(5000);
+  // A fast diagonal fling can reach a physical edge before the next scroll event.
+  const covered = await picker.evaluate(async (grid) => {
+    const rect = grid.getBoundingClientRect();
+    const hit = () =>
+      !!document
+        .elementFromPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+        )
+        ?.closest("[data-picker] button");
+    for (const [x, y] of [
+      [0, 0],
+      [6000, 0],
+      [0, 6000],
+      [6000, 6000],
+      [0, 3200],
+      [6000, 3200],
+    ]) {
+      grid.scrollTo(x, y);
+      if (!hit()) return false;
+      await new Promise(requestAnimationFrame);
+      if (!hit()) return false;
+    }
+    return true;
+  });
+  expect(covered).toBe(true);
   await picker.click();
 
   await expect(page.locator("[data-pack-front]")).toContainText("Johto");
