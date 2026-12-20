@@ -340,3 +340,5 @@ La démo locale /pokemon présente le menu extensible, le commutateur de mode so
 - Pokémon · Sélecteur centré dans `/playground/pokemon-collection#pokemon-choice` (développement local). Paramètres et filtres de collection, cibles de 44 px, clavier et défilement interne.
 
 - Collection Pokémon · Bascule Cartes / Liste et fiches partagées dans `/playground/pokemon-collection#collection` (développement local). La préférence est mémorisée dans le jeu.
+
+Le [nuancier des ouvertures Pokémon](/playground/pokemon-collection#pokemon-backgrounds) couvre les sept fonds locaux dans les deux modes, avec et sans mouvement.

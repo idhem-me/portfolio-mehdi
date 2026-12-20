@@ -34,3 +34,5 @@ Dans le menu Pokémon, le sélecteur d’illustrations mémorise le choix sur ce
 - Pokémon · Sélecteur centré dans `/playground/pokemon-collection#pokemon-choice` (développement local). Paramètres et filtres de collection, cibles de 44 px, clavier et défilement interne.
 
 - Collection Pokémon · Bascule Cartes / Liste et fiches partagées dans `/playground/pokemon-collection#collection` (développement local). La préférence est mémorisée dans le jeu.
+
+Les [fonds de révélation](/playground/pokemon-collection#pokemon-backgrounds) montrent les six raretés et le rendu shiny. Dans `pack.module.css`, les tokens locaux `--reveal-base`, `--reveal-glow`, `--reveal-reflection`, `--reveal-grain` et `--reveal-veil` pilotent le fond, les deux halos, le grain et le voile irisé en clair et sombre. Une seule vague part de la carte shiny la plus rare du lot. La réduction des animations préserve les couleurs sans vague ni mouvement.

@@ -39,6 +39,27 @@ export const rarity = [
   "legend",
   "ultra",
 ] as const;
+export function RevealScene({
+  kind,
+  shiny,
+  batch = false,
+}: {
+  kind: string;
+  shiny: boolean;
+  batch?: boolean;
+}) {
+  return (
+    <div
+      aria-hidden
+      className={sPack.scene}
+      data-rarity={kind}
+      data-shiny-scene={shiny || undefined}
+      data-batch-halo={batch || undefined}
+    >
+      <span />
+    </div>
+  );
+}
 export const Collection = createContext<Card[]>([]);
 const starter = [4, 5, 6];
 const families = [starter, starter, [129, 130], starter, [150], [151]];
@@ -575,14 +596,7 @@ export function Booster({
   const kind = current ? rarity[current.rank] : "";
   return (
     <div className="space-y-4 text-center">
-      {ready && current && (
-        <div
-          aria-hidden
-          key={index}
-          className={sPack.scene}
-          data-rarity={kind}
-        />
-      )}
+      {ready && current && <RevealScene kind={kind} shiny={current.shiny} />}
       {game && ready && !current && (
         <h1 className="text-xl font-semibold">
           {t("summary")} · {t("onePack")}
@@ -736,6 +750,20 @@ export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
           <h2 className="text-lg font-semibold">{t("opening")}</h2>
           <Booster cards={[0, 3, 4, 5, 9].map((i) => cards[i])} />
         </section>
+        <div
+          id="pokemon-backgrounds"
+          className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+        >
+          {[...rarity, "shiny"].map((kind) => (
+            <div
+              key={kind}
+              className="relative isolate grid h-24 place-items-center overflow-hidden rounded-xl border text-sm font-medium"
+            >
+              <RevealScene kind={kind} shiny={kind === "shiny"} />
+              {t(kind)}
+            </div>
+          ))}
+        </div>
         <div id="pokemon-choice" className="max-w-sm">
           <Choice
             label={t("collection")}

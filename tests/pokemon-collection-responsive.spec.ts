@@ -100,12 +100,22 @@ test("local Pokémon collection", async ({ page, isMobile }, testInfo) => {
       ["epic", "legend", "ultra", "epic"][i - 2],
     );
     if (i === 5) {
+      const scene = page.locator("#opening [data-shiny-scene]");
+      await expect(scene).toBeVisible();
       await expect(page.locator("html")).toHaveClass(
         wasDark ? /light/ : /dark/,
+      );
+      const wave = await scene.evaluate((el) =>
+        getComputedStyle(el).getPropertyValue("--reveal-base"),
       );
       await expect(page.locator("html")).toHaveClass(
         wasDark ? /dark/ : /light/,
       );
+      expect(
+        await scene.evaluate((el) =>
+          getComputedStyle(el).getPropertyValue("--reveal-base"),
+        ),
+      ).not.toBe(wave);
     }
     await expect(page.locator("[data-effect]")).toHaveAttribute(
       "data-effect",
@@ -338,4 +348,40 @@ test("collection themes and reduced motion", async ({ page, isMobile }) => {
       );
     }
   }
+});
+
+test("seven distinct opening palettes in both modes with motion reduced", async ({
+  page,
+}, info) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  const palettes = new Set<string>();
+  for (const mode of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: mode });
+    await page.goto("/playground/pokemon-collection");
+    await page.evaluate((m) => localStorage.setItem("theme", m), mode);
+    await page.reload();
+    await expect(page.locator("html")).toHaveClass(new RegExp(mode));
+    const sample = page.locator("#pokemon-backgrounds");
+    await expect(sample.locator("[data-rarity]")).toHaveCount(7);
+    for (const [color, motion] of await sample
+      .locator("[data-rarity]")
+      .evaluateAll((nodes) =>
+        nodes.map((el) => [
+          getComputedStyle(el).backgroundColor,
+          getComputedStyle(el, "::before").animationName,
+        ]),
+      )) {
+      expect(motion).toBe("none");
+      palettes.add(color);
+    }
+    await sample.screenshot({
+      path: info.outputPath(mode + ".png"),
+      scale: "css",
+    });
+  }
+  expect(palettes.size).toBe(14);
 });

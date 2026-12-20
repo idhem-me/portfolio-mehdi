@@ -672,7 +672,7 @@ export default function PokemonApp({
         {cloudError && <p role="alert">{t("cloudError")}</p>}
         {volatile && <p role="alert">{t("volatile")}</p>}
         <section hidden={tab !== 0} className={s.opening} id="opening">
-          {quantity === 1 && <GodReveal key={run} cards={pull} />}
+          {quantity === 1 && <GodReveal key={"god-" + run} cards={pull} />}
           <Booster
             key={run}
             cards={pull}

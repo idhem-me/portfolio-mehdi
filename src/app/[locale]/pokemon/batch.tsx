@@ -13,6 +13,7 @@ import { FastForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Face,
+  RevealScene,
   useWarmHand,
   rarity,
   type Card,
@@ -56,7 +57,15 @@ function paperMotion(i: number) {
   };
 }
 
-function Row({ cards, live = false }: { cards: Card[]; live?: boolean }) {
+function Row({
+  cards,
+  live = false,
+  focus,
+}: {
+  cards: Card[];
+  live?: boolean;
+  focus?: Card;
+}) {
   const t = useTranslations("pokemonDemo");
   const row = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -107,7 +116,7 @@ function Row({ cards, live = false }: { cards: Card[]; live?: boolean }) {
           {live ? (
             <Reveal
               kind={rarity[card.rank]}
-              shiny={card.shiny && i === 4}
+              shiny={card.shiny && card === focus}
               fresh={card.fresh}
             />
           ) : (
@@ -140,7 +149,12 @@ export function Batch({
   const [motion, setMotion] = useState<ReturnType<typeof paperMotion>[]>([]);
   useWarmHand(cards, phase === "tear" ? 0 : (index + 1) * packSize);
   const group = cards.slice(index * packSize, index * packSize + packSize);
-  const best = group[4];
+  // The draw is in reveal order. Trigger only one wave, even with multiple shinies.
+  const best = group.reduce<Card | undefined>((top, card) => {
+    if (!top || (card.shiny !== top.shiny ? card.shiny : card.rank > top.rank))
+      return card;
+    return top;
+  }, undefined);
   async function advance() {
     if (phase === "stack" && (await open())) {
       setMotion(Array.from({ length: total }, (_, i) => paperMotion(i)));
@@ -215,14 +229,11 @@ export function Batch({
       >
         {revealed && (
           <>
-            <div
-              aria-hidden
-              className={pack.scene}
-              data-batch-halo
-              data-rarity={rarity[best.rank]}
-            />
+            {best && (
+              <RevealScene kind={rarity[best.rank]} shiny={best.shiny} batch />
+            )}
             <GodReveal key={"god" + index} cards={group} />
-            <Row key={index} cards={group} live />
+            <Row key={index} cards={group} live focus={best} />
           </>
         )}
         {!revealed &&

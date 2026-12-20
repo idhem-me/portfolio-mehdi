@@ -50,12 +50,6 @@
 .opening:has([data-rarity]) {
   padding: 1rem 0;
 }
-.opening:has([data-rarity="legend"]) {
-  color: #291b3c;
-}
-.opening:has([data-rarity="ultra"]) {
-  color: white;
-}
 .intro {
   padding-block: 1rem;
 }

@@ -15,87 +15,157 @@
   animation: stamp 0.48s both;
   transform-origin: 10% 100%;
 }
+/* Each reveal pairs a quiet surface with two pools of light. */
 .scene {
+  --reveal-base: #f8f7f4;
+  --reveal-glow: #e3e1da;
+  --reveal-reflection: #f2ebe1;
+  --reveal-grain: rgb(68 51 84 / 4%);
+  --reveal-veil: transparent;
   margin: 0;
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  animation: appear 0.65s ease-out both;
+  pointer-events: none;
+  background-color: var(--reveal-base);
+  background-image: radial-gradient(
+    ellipse at 90% 15%,
+    var(--reveal-veil),
+    transparent 65%
+  );
+}
+:global(.dark) .scene {
+  --reveal-base: #101115;
+  --reveal-glow: #24252b;
+  --reveal-reflection: #1d2027;
+  --reveal-grain: rgb(233 236 255 / 3%);
+}
+.scene[data-rarity="uncommon"] {
+  --reveal-base: #f3f8f3;
+  --reveal-glow: #bcdac5;
+  --reveal-reflection: #d3e7d4;
+}
+:global(.dark) .scene[data-rarity="uncommon"] {
+  --reveal-base: #0c1715;
+  --reveal-glow: #174339;
+  --reveal-reflection: #24382a;
+}
+.scene[data-rarity="rare"] {
+  --reveal-base: #f2f7ff;
+  --reveal-glow: #afcff9;
+  --reveal-reflection: #c5e8f4;
+}
+:global(.dark) .scene[data-rarity="rare"] {
+  --reveal-base: #0a1223;
+  --reveal-glow: #1d3870;
+  --reveal-reflection: #113e53;
+}
+.scene[data-rarity="epic"] {
+  --reveal-base: #f8f5ff;
+  --reveal-glow: #ceaff6;
+  --reveal-reflection: #e6c9ef;
+}
+:global(.dark) .scene[data-rarity="epic"] {
+  --reveal-base: #140f24;
+  --reveal-glow: #4a2d70;
+  --reveal-reflection: #382359;
+}
+.scene[data-rarity="legend"] {
+  --reveal-base: #fff7e9;
+  --reveal-glow: #ffc673;
+  --reveal-reflection: #ffb9ad;
+}
+:global(.dark) .scene[data-rarity="legend"] {
+  --reveal-base: #201415;
+  --reveal-glow: #774218;
+  --reveal-reflection: #573025;
+}
+.scene[data-rarity="ultra"] {
+  --reveal-base: #f4f3fc;
+  --reveal-glow: #b3b9eb;
+  --reveal-reflection: #f1cbe4;
+}
+:global(.dark) .scene[data-rarity="ultra"] {
+  --reveal-base: #0c0d26;
+  --reveal-glow: #34347f;
+  --reveal-reflection: #432859;
+}
+.scene[data-shiny-scene] {
+  --reveal-base: #fff9ee;
+  --reveal-glow: #90e8dc;
+  --reveal-reflection: #e7aee7;
+  --reveal-veil: #c4b5ff;
+}
+:global(.dark) .scene[data-shiny-scene] {
+  --reveal-base: #0b1326;
+  --reveal-glow: #136d65;
+  --reveal-reflection: #552f79;
+  --reveal-veil: #21396e;
+}
+
+.scene::before,
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background-color: var(--reveal-glow);
+  mask-image: radial-gradient(ellipse 66% 56% at 20% 28%, #000, transparent);
+  animation: drift 12s ease-in-out infinite alternate;
+}
+.scene::after {
+  background-color: var(--reveal-reflection);
+  mask-image: radial-gradient(ellipse 74% 58% at 75% 82%, #000, transparent);
+  animation-direction: alternate-reverse;
+  animation-duration: 15s;
+}
+.scene[data-shiny-scene]::before {
+  mask-image: radial-gradient(ellipse 42% 72% at 28% 42%, #000, transparent);
+  animation-duration: 7s;
+}
+.scene[data-shiny-scene]::after {
+  animation-duration: 8s;
+}
+.scene > span {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(var(--reveal-grain) 0.65px, transparent 0.95px) 0
+    0 / 4px 4px;
+}
+.scene,
+.scene::before,
+.scene::after {
+  transition: background-color 0.58s ease-in-out;
+}
+/* The view transition already blends the two palettes during the circular wave. */
+@supports selector(::view-transition-new(root)) {
+  :global(html[data-shiny-wave]) .scene,
+  :global(html[data-shiny-wave]) .scene::before,
+  :global(html[data-shiny-wave]) .scene::after {
+    transition: none;
+  }
 }
 .opening:has(.scene) {
   padding-top: 1rem;
-}
-
-.scene[data-rarity="epic"] {
-  background: radial-gradient(
-    ellipse 120% 90% at 45% 1%,
-    var(--background) 46%,
-    color-mix(in srgb, var(--background), #9878ee 11%) 61%,
-    color-mix(in srgb, var(--background), #9878ee 56%) 87%,
-    #9878ee
-  );
-}
-.scene[data-rarity="legend"] {
-  background: #fffaf1;
-}
-.scene[data-rarity="legend"]:before,
-.scene[data-rarity="ultra"]:before {
-  content: "";
-  position: absolute;
-  inset: -24%;
-  animation: drift 7s ease-in-out infinite alternate;
-  background:
-    radial-gradient(ellipse at 50% 88%, #ffb4bc, transparent 51%),
-    radial-gradient(ellipse at 22% 27%, #ffdc62, transparent 50%),
-    radial-gradient(ellipse at 72% 45%, #ffab40, transparent 56%);
-}
-.scene[data-rarity="legend"]:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(#ae601421 0.65px, transparent 1px) 0 0/4px 4px;
-}
-.scene[data-rarity="ultra"] {
-  background: #020618;
-}
-.scene[data-rarity="ultra"]:before {
-  background: radial-gradient(
-    ellipse 40% 72% at 50% 16%,
-    #595852 0%,
-    #35363d 26%,
-    transparent 75%
-  );
-  animation-duration: 5s;
-}
-.opening:has([data-rarity="epic"]) {
   color: var(--foreground);
-}
-.opening:has([data-rarity="legend"]) {
-  color: #291b3c;
-}
-.opening:has([data-rarity="ultra"]) {
-  color: white;
-}
-@keyframes appear {
-  from {
-    transform: scale(1.25);
-  }
 }
 @keyframes drift {
   from {
-    transform: translate(-7%, 3%) scale(0.96);
+    transform: translate(-4%, 2%) rotate(-3deg);
   }
   to {
-    transform: translate(8%, -5%) scale(1.16);
+    transform: translate(5%, -4%) rotate(5deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .cut:before,
   .newBadge,
   .scene,
-  .scene:before {
+  .scene::before,
+  .scene::after {
     animation: none !important;
+    transition: none;
   }
 }
 @keyframes stamp {

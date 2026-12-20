@@ -412,10 +412,31 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
       );
     }),
   ).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("five.png") });
+  await page.screenshot({ path: testInfo.outputPath("six.png") });
   for (let n = 1; n <= (testInfo.project.name === "chromium" ? 10 : 1); n++) {
     const recap = page.locator(`[data-batch="${n}"] [data-phase="show"]`);
     await expect(recap).toBeVisible();
+    const ranks = await recap
+      .locator("[data-pull] [data-rank]")
+      .evaluateAll((nodes) =>
+        nodes.map((el) => ({
+          rank: Number(el.getAttribute("data-rank")),
+          shiny: el.getAttribute("data-shiny") === "true",
+        })),
+      );
+    expect(ranks).toHaveLength(6);
+    const shiny = ranks.some((c) => c.shiny);
+    const highest = Math.max(
+      ...ranks.filter((c) => c.shiny === shiny).map((c) => c.rank),
+    );
+    const scene = recap.locator("[data-batch-halo]");
+    await expect(scene).toHaveAttribute(
+      "data-rarity",
+      ["common", "uncommon", "rare", "epic", "legend", "ultra"][highest],
+    );
+    expect(await scene.getAttribute("data-shiny-scene")).toBe(
+      shiny ? "true" : null,
+    );
     await expect(page.locator("[data-packet]")).toHaveCount(0);
     await recap.click();
   }
