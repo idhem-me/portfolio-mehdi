@@ -159,39 +159,6 @@
   border-radius: inherit;
   z-index: -1;
 }
-.hold {
-  width: min(100%, 260px);
-  position: relative;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  cursor: pointer;
-  touch-action: none;
-  background: var(--muted);
-  color: var(--foreground);
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.hold,
-.hold span {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.hold span {
-  pointer-events: none;
-  display: grid;
-  place-items: center;
-  position: absolute;
-  inset: 0;
-  white-space: nowrap;
-}
-.hold span + span {
-  background: var(--foreground);
-  color: var(--background);
-}
 .app button:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 2px;

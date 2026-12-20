@@ -35,7 +35,7 @@ import {
   type Card,
 } from "../(site)/playground/pokemon-collection/prototype";
 import { series as allSeries } from "../(site)/playground/pokemon-collection/pack";
-import { Carousel, Hold, Navigation } from "./controls";
+import { Carousel, Navigation } from "./controls";
 import {
   collectionHost,
   localCollectionOrigin,
@@ -867,9 +867,15 @@ export default function PokemonApp({
                 setPull(result.cards);
                 return true;
               },
-              hold: (open) =>
+              keyboardOpen: (open) =>
                 remaining >= quantity ? (
-                  <Hold batch={quantity === 10} open={open} />
+                  <button
+                    type="button"
+                    className="sr-only focus-visible:not-sr-only focus-visible:min-h-11"
+                    onClick={open}
+                  >
+                    {t("open")}
+                  </button>
                 ) : (
                   <p>{t("recharge")}</p>
                 ),

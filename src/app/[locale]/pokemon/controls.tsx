@@ -1,14 +1,8 @@
 "use client";
 import { generationLimit } from "./rotation";
-import { useLayoutEffect, useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-} from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Layers, PackageOpen, ArrowLeftRight, Store } from "lucide-react";
 import {
@@ -273,89 +267,5 @@ export function Carousel({
         </Button>
       </div>
     </div>
-  );
-}
-
-const holdMs = 600;
-
-export function Hold({ open, batch }: { open: () => void; batch: boolean }) {
-  const t = useTranslations("pokemonDemo");
-  const reduce = useReducedMotion();
-  const progress = useMotionValue(0);
-  const shake = useMotionValue(0);
-  const fill = useTransform(
-    progress,
-    (v) => "inset(0 " + Math.max(0, 100 - v * 100) + "% 0 0)",
-  );
-  const [holding, setHolding] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(
-    () => () => {
-      clearTimeout(timer.current);
-      progress.stop();
-      shake.stop();
-    },
-    [progress, shake],
-  );
-  function start() {
-    if (timer.current !== undefined) return;
-    setHolding(true);
-    progress.set(0);
-    animate(progress, 1, { duration: holdMs / 1000, ease: "linear" });
-    timer.current = window.setTimeout(() => {
-      timer.current = undefined;
-      setHolding(false);
-      open();
-    }, holdMs);
-  }
-  function stop() {
-    if (timer.current === undefined) return;
-    clearTimeout(timer.current);
-    timer.current = undefined;
-    if (!reduce)
-      animate(shake, 0, {
-        ...spring(700, 9),
-        velocity: 260 * Math.min(1, progress.get() * 2 + 0.3),
-      });
-    animate(progress, 0, reduce ? { duration: 0 } : spring(260, 14));
-    setHolding(false);
-  }
-  return (
-    <motion.button
-      type="button"
-      data-hold
-      style={{ x: shake }}
-      className={s.hold}
-      aria-label={t(batch ? "holdTen" : "hold")}
-      initial={false}
-      animate={{ scale: holding ? 0.96 : 1 }}
-      transition={reduce ? { duration: 0 } : spring(520, 20)}
-      onPointerDown={(e) => {
-        if (e.button === 0 && e.isPrimary) {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          start();
-        }
-      }}
-      onPointerUp={stop}
-      onPointerCancel={stop}
-      onLostPointerCapture={stop}
-      onBlur={stop}
-      onContextMenu={(e) => e.preventDefault()}
-      onKeyDown={(e) => {
-        if (e.key === " " || e.key === "Enter") {
-          e.preventDefault();
-          if (!e.repeat) start();
-        }
-      }}
-      onKeyUp={(e) => {
-        if (e.key === " " || e.key === "Enter") stop();
-      }}
-    >
-      <span>{t(batch ? "holdTen" : "hold")}</span>
-      <motion.span aria-hidden style={{ clipPath: fill }}>
-        {t(batch ? "holdTen" : "hold")}
-      </motion.span>
-    </motion.button>
   );
 }

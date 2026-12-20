@@ -354,7 +354,7 @@ export function Pack({
                   d={stroke.path}
                   fill="none"
                   stroke="white"
-                  strokeWidth="2"
+                  strokeWidth="3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />

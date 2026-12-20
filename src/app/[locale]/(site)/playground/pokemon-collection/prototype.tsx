@@ -527,7 +527,7 @@ export function Booster({
   game?: {
     choose: (select: (item: Series) => void) => ReactNode;
     open: (item: Series) => boolean | Promise<boolean>;
-    hold: (tear: () => void) => ReactNode;
+    keyboardOpen: (tear: () => void) => ReactNode;
     actions: ReactNode;
     batch: (item: Series, open: () => boolean | Promise<boolean>) => ReactNode;
     quantity: 1 | 10;
@@ -741,7 +741,7 @@ export function Booster({
         </span>
         {sealed &&
           (game ? (
-            game.hold(tear)
+            game.keyboardOpen(tear)
           ) : (
             <Button className="min-h-11" onClick={tear}>
               {t("open")}
