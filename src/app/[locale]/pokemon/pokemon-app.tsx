@@ -34,6 +34,7 @@ import {
 import { accountPath, cloudAlbum, loadCloud } from "./cloud";
 import { AccountMenu } from "./account-menu";
 import { Choice } from "./choice";
+import { Market } from "./market";
 import { Trades, useInbox } from "./trades";
 import { Settings } from "./settings";
 import { Batch, GodReveal } from "./batch";
@@ -131,12 +132,14 @@ function normalize(text: string) {
   return text.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 }
 function Library({
+  sell,
   cards,
   active,
   total,
 }: {
   cards: Card[];
   active: boolean;
+  sell?: () => void;
   total: number;
 }) {
   const t = useTranslations("pokemonDemo"),
@@ -188,7 +191,14 @@ function Library({
           {count} / {total}
         </span>
       </div>
-      <ViewSwitch list={list} change={changeView} />
+      <div className="flex items-center justify-between gap-2">
+        <ViewSwitch list={list} change={changeView} />
+        {sell && cards.length > 0 && (
+          <Button className="min-h-11" variant="secondary" onClick={sell}>
+            {t("market.sell")}
+          </Button>
+        )}
+      </div>
       <div className={s.filters}>
         <Input
           className="col-span-full min-h-11"
@@ -280,7 +290,8 @@ export default function PokemonApp({
   const [session, setSession] = useState<ReturnType<typeof cloudAlbum> | null>(
     null,
   );
-  const inbox = useInbox(session, tab === 2, setAlbum);
+  const [market, setMarket] = useState<"browse" | "sell" | null>(null);
+  const inbox = useInbox(session, tab === 2, setAlbum, tab === 2 && !!market);
   const [playerName, setPlayerName] = useState<string>();
   const singles = useRef(0);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -632,7 +643,19 @@ export default function PokemonApp({
         </section>
         <section hidden={tab !== 1} id="collection">
           <Collection.Provider value={cards}>
-            <Library total={entries.length} cards={cards} active={tab === 1} />
+            <Library
+              sell={
+                session?.trades
+                  ? () => {
+                      setMarket("sell");
+                      change(2);
+                    }
+                  : undefined
+              }
+              total={entries.length}
+              cards={cards}
+              active={tab === 1}
+            />
           </Collection.Provider>
         </section>
         {tab === 2 && (
@@ -640,7 +663,44 @@ export default function PokemonApp({
             <h1 className="text-2xl font-semibold">{t("trade")}</h1>
             {trading ? (
               session?.trades ? (
-                <Trades controller={inbox} cards={cards} byId={byId} />
+                <>
+                  <div className="flex gap-2">
+                    <Button
+                      className="min-h-11 flex-1"
+                      variant={market ? "secondary" : "default"}
+                      aria-pressed={!market}
+                      onClick={() => {
+                        inbox.clear();
+                        setMarket(null);
+                      }}
+                    >
+                      {t("trading.friends")}
+                    </Button>
+                    <Button
+                      className="min-h-11 flex-1"
+                      variant={market ? "default" : "secondary"}
+                      aria-pressed={!!market}
+                      onClick={() => {
+                        inbox.clear();
+                        setMarket("browse");
+                      }}
+                    >
+                      {t("market.title")}
+                    </Button>
+                  </div>
+                  {market ? (
+                    <Market
+                      controller={inbox}
+                      cards={cards}
+                      byId={byId}
+                      coins={coins}
+                      startSelling={market === "sell"}
+                      onClose={() => setMarket("browse")}
+                    />
+                  ) : (
+                    <Trades controller={inbox} cards={cards} byId={byId} />
+                  )}
+                </>
               ) : (
                 <div className="space-y-4 rounded-2xl border bg-card p-5">
                   <p>{t("trading.intro")}</p>

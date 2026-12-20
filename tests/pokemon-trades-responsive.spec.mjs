@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { ids, setup } from "./helpers/pokemon-db.mjs";
+import { ids, setup, installMarket } from "./helpers/pokemon-db.mjs";
 
-test("two players exchange a last copy and a shiny variant", async ({
+test("two players trade variants, auction a last copy and settle the winning bid", async ({
   page,
   context,
 }, info) => {
@@ -9,6 +9,7 @@ test("two players exchange a last copy and a shiny variant", async ({
   test.setTimeout(90000);
   const db = await setup({ after: () => {} });
   try {
+    await installMarket(db);
     await db.exec("set role service_role");
     await db.query(
       "update pokemon_albums set album=jsonb_set(album,'{counts,-150}','1') where owner_id=$1",
@@ -45,6 +46,7 @@ test("two players exchange a last copy and a shiny variant", async ({
         }
         const {
           op,
+          amount,
           owner,
           ref = null,
           value = null,
@@ -53,6 +55,22 @@ test("two players exchange a last copy and a shiny variant", async ({
           revision,
         } = route.request().postDataJSON();
         expect(owner).toBe(actor);
+        if (["market", "bid", "sell"].includes(op)) {
+          const ok =
+            op === "market" ||
+            (op === "bid"
+              ? await rpc("pokemon_bid", [actor, revision, ref, amount])
+              : await rpc("pokemon_list_card", [
+                  actor,
+                  revision,
+                  card,
+                  amount,
+                  ack,
+                ]));
+          return route.fulfill({
+            json: { ...(await rpc("pokemon_market", [actor])), ok },
+          });
+        }
         const ok =
           op === "inbox"
             ? true
@@ -140,7 +158,7 @@ test("two players exchange a last copy and a shiny variant", async ({
       4: 2,
       25: 1,
     });
-    await button(page, "Amis").click();
+    await button(page, "Contacts").click();
     await button(page, "Proposer une carte").click();
     await page.getByRole("button", { name: /Salamèche/ }).click();
     await button(page, "Envoyer la proposition").click();
@@ -154,6 +172,35 @@ test("two players exchange a last copy and a shiny variant", async ({
     await expect(
       eligible.getByRole("button", { name: /Salamèche|Pikachu|Mewtwo/ }),
     ).toHaveCount(0);
+    await eligible.press("Escape");
+    await page.locator("main nav button").nth(1).click();
+    await button(page, "Vendre une carte").click();
+    const sale = page.getByRole("dialog");
+    await sale.getByRole("button", { name: /Bulbizarre/ }).click();
+    await sale.getByRole("spinbutton").fill("25");
+    await expect(button(sale, "Mettre en vente")).toBeDisabled();
+    await sale.getByRole("checkbox").check();
+    await button(sale, "Mettre en vente").click();
+    await expect(page.getByText("En vente", { exact: true })).toBeVisible();
+    await button(bob, "Marché").click();
+    await bob.locator("[data-lot] button").click();
+    await expect(bob.getByRole("dialog")).toContainText("475 PokéCoins");
+    await button(bob, "Enchérir · 25 PokéCoins").click();
+    await expect(bob.getByText("En tête", { exact: true })).toBeVisible();
+    await bob.screenshot({ path: info.outputPath("market.png"), scale: "css" });
+    await db.exec(
+      "reset role; update pokemon_auctions set expires=now()-interval '1 second';select pokemon_settle();set role service_role",
+    );
+    await button(bob, "Mes enchères").click();
+    await refresh(bob);
+    await expect(bob.getByText("Remportée")).toBeVisible();
+    await refresh(page);
+    await expect(page.getByText("Vendue")).toBeVisible();
+    await expect(
+      page
+        .getByText("525 PokéCoins", { exact: true })
+        .filter({ visible: true }),
+    ).toBeVisible();
   } finally {
     await db.close();
   }

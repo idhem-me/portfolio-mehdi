@@ -45,7 +45,19 @@ type Offer = {
     | "expired"
     | "declined";
 };
+export type Lot = {
+  id: string;
+  card: number;
+  price: number;
+  expires: string;
+  mine: boolean;
+  leading: boolean;
+  participated: boolean;
+  contested: boolean;
+  settled: boolean;
+};
 type Inbox = {
+  lots?: Lot[];
   ok: boolean;
   profile: { name: string; code: string } | null;
   links: Link[];
@@ -70,6 +82,7 @@ export function useInbox(
   session: Session | null,
   visible: boolean,
   update: (value: Album) => void,
+  market = false,
 ) {
   const [box, setBox] = useState<Inbox>();
   const [busy, setBusy] = useState(false);
@@ -84,9 +97,10 @@ export function useInbox(
         value?: string;
         card?: number;
         ack?: string;
-      } = { op: "inbox" },
+        amount?: number;
+      } = { op: market ? "market" : "inbox" },
     ) => {
-      const write = payload.op !== "inbox";
+      const write = payload.op !== "inbox" && payload.op !== "market";
       if (!session?.trades || sending.current) return false;
       const ticket = ++sequence.current;
       if (write) {
@@ -111,7 +125,7 @@ export function useInbox(
         }
       }
     },
-    [session, update],
+    [session, update, market],
   );
   useEffect(() => {
     if (!session?.trades) return;
@@ -119,7 +133,7 @@ export function useInbox(
       if (!document.hidden) void run();
     }
     const start = setTimeout(refresh, 0);
-    const id = setInterval(refresh, visible ? 20000 : 90000);
+    const id = setInterval(refresh, market ? 8000 : visible ? 20000 : 90000);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("focus", refresh);
     return () => {
@@ -128,20 +142,20 @@ export function useInbox(
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("focus", refresh);
     };
-  }, [run, session, visible]);
+  }, [run, session, visible, market]);
   const count =
     (box?.links.filter((l) => l.status === "received").length ?? 0) +
     (box?.offers.filter(needsMe).length ?? 0);
   return { box, run, busy, error, count, clear: () => setError(false) };
 }
-type Controller = ReturnType<typeof useInbox>;
+export type Controller = ReturnType<typeof useInbox>;
 type Props = {
   cards: Card[];
   byId: Map<number, PokemonEntry>;
   controller: Controller;
 };
 
-function Preview({
+export function Preview({
   id,
   byId,
   title,
@@ -347,6 +361,7 @@ export function Trades(props: Props) {
   const { controller, byId } = props;
   const { box, run, busy, error } = controller;
   const t = useTranslations("pokemonDemo.trading");
+  const marketLabels = useTranslations("pokemonDemo.market");
   const locale = useLocale();
   const [value, setValue] = useState("");
   const [tab, select] = useState<"friends" | "offers" | "history">("friends");
@@ -428,7 +443,7 @@ export function Trades(props: Props) {
                   onClick={() => select(id)}
                 >
                   <Icon size={16} aria-hidden />
-                  {t(id)}
+                  {id === "friends" ? marketLabels("contacts") : t(id)}
                   {count > 0 && (
                     <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
                       {count}

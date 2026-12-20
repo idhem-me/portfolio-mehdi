@@ -31,13 +31,14 @@ Les albums sans solde démarrent avec 500 PokéCoins. La boutique ajoute gratuit
 
 Le champ optionnel `coins` est enregistré dans le JSON de l’album. Les comptes gérés utilisent la commande serveur avec contrôle de révision. Le prix et le contenu du lot proviennent du serveur. Aucun changement de schéma SQL pour cette version.
 
-## Enchères entre joueurs — première version simplifiée, non déployée
+## Enchères entre joueurs
 
-Le [marché de HoloPocket](https://holopocket.fr/marche) affiche le montant et le temps restant, puis le minimum et le solde dans le détail. Ces informations suffisent pour la première version. Garder la navigation actuelle. Dans Échanges, proposer Amis et Marché. Un filtre « Mes enchères » rassemble les ventes et les mises du joueur.
+Le marché utilise le même accès Google que les échanges et le même solde de PokéCoins que la boutique. La recharge gratuite reste disponible pendant les tests. Les mises et transferts sont réels dans les albums connectés. Les invités conservent leur album local séparé.
 
-1. **Préparer la monnaie.** Avant ouverture du marché, limiter les recharges gratuites ou séparer les crédits de test des fonds utilisables aux enchères. Définir le sort des soldes et des cartes obtenus pendant la phase de test. Prévoir des récompenses quotidiennes et par ouverture classique.
-2. **Créer le registre serveur.** Migration Supabase pour les portefeuilles, mouvements, ventes, mises et notifications. Réserver les opérations aux comptes connectés, avec politiques de visibilité par propriétaire, identifiant unique de requête et historique des mouvements. Ne jamais importer un solde invité dans un portefeuille marchand.
-3. **Vendre.** Depuis la collection, choisir uniquement le prix initial et confirmer une durée fixe de 24 h. Limiter à dix ventes actives. Avertir pour le dernier exemplaire et immobiliser la carte pour éviter un échange simultané.
-4. **Enchérir.** Afficher la carte, le montant actuel et le temps restant. Rechercher par nom et filtrer sur les cartes manquantes. Préremplir le prix de départ ou la meilleure mise plus un PokéCoin et afficher le solde après confirmation. Interdire les mises sur ses propres ventes. Bloquer les fonds de la meilleure offre, libérer immédiatement ceux du joueur dépassé et indiquer son statut dans Mes enchères. Prolonger de 30 secondes si une offre arrive dans les 30 dernières secondes.
-5. **Clôturer.** Utiliser l’heure du serveur et une transaction unique pour attribuer la carte, verser le montant et actualiser les révisions. Restituer les invendus. Permettre une reprise après interruption sans double règlement.
-6. **Valider.** Tester les mises concurrentes, les soldes insuffisants, les expirations, les tentatives de double dépense et la protection des comptes privés avec plusieurs profils simulés avant tout déploiement.
+Dans Échange, choisir Marché. Le filtre Mes enchères regroupe les ventes et mises du joueur et conserve les résultats des sept derniers jours. La liste se rafraîchit toutes les huit secondes quand le marché est visible. La recherche fonctionne par nom ou numéro. Le filtre Manquantes tient compte de la variante shiny.
+
+La mise en vente depuis la collection ou le marché demande un prix de départ et, pour le dernier exemplaire, un accord explicite. La carte sort immédiatement du stock. Les ventes durent 24 h avec dix ventes actives au maximum par compte. La première offre utilise le prix de départ, chaque suivante ajoute un PokéCoin. Toute mise dans les 30 dernières secondes ajoute 30 secondes. Un changement de prix impose une nouvelle confirmation.
+
+La migration `20261219235632_pokemon_market.sql` réserve l’accès aux tables au serveur. L’absence de politique RLS pour les navigateurs est volontaire. Le serveur déduit la mise, rembourse le joueur dépassé et met à jour les révisions dans une transaction. La tâche pg_cron `pokemon-auction-settlement` attribue les cartes, crédite les vendeurs et restitue les invendus chaque minute, même quand les joueurs sont hors ligne. Conserver cette tâche pour terminer les ventes en cours en cas de retour à la version précédente.
+
+Les tests SQL utilisent PGlite et exécutent directement la fonction de clôture. Le test WebKit à deux profils nécessite un serveur local avec POKEMON_TRADES_ENABLED=true et la commande `POKEMON_TRADE_TEST=1 npx playwright test tests/pokemon-trades-responsive.spec.mjs --project webkit-iphone`. Ses requêtes de compte sont simulées, avec les fonctions SQL de la migration.
