@@ -293,3 +293,9 @@
 .foil[data-finish="vortex"]:not([data-rendered="vortex"]) {
   background-image: url("/vendor/holospot/vortex.webp");
 }
+
+/* Keep the white studio backdrop outside the card after perspective correction. */
+.foil[data-finish="vortex"],
+.foil[data-still="vortex"] {
+  scale: 1.2;
+}
