@@ -15,7 +15,7 @@ import { Foil } from "./foil";
 import { Reveal } from "./reveal";
 import sPack from "./pack.module.css";
 import { motion, useReducedMotion } from "motion/react";
-import { PackGrid } from "./pack-grid";
+import { PackPicker } from "./pack-grid";
 import { Pack, series, type Series } from "./pack";
 import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
@@ -676,9 +676,7 @@ export function Booster({
   if (game?.quantity === 10)
     return game.batch(collection, () => game.open(collection));
   if (!picked && !game?.gift)
-    return (
-      <PackGrid collection={collection} pick={setPicked} rows={game ? 6 : 4} />
-    );
+    return <PackPicker collection={collection} pick={setPicked} />;
 
   const kind = current ? rarity[current.rank] : "";
   return (

@@ -92,58 +92,29 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect(johto).toHaveAttribute("aria-current", "true");
   await johto.click();
   const picker = page.locator("[data-picker]");
-  await expect(picker.locator('[data-series="02"]')).toHaveCount(48);
+  await expect(picker.locator('[data-series="02"]')).toHaveCount(10);
   await expect(page.locator("main nav")).toBeHidden();
   await expect(page.locator("main header")).toBeHidden();
   expect(
     await picker.evaluate((el) => el.clientHeight / innerHeight),
   ).toBeGreaterThan(0.82);
   await page.screenshot({ path: testInfo.outputPath("picker.png") });
-  await expect
-    .poll(() =>
-      picker.evaluate(
-        (grid) =>
-          grid.clientWidth <= grid.closest("section")!.clientWidth &&
-          grid.querySelector("button")!.clientWidth < grid.clientWidth / 2,
-      ),
-    )
-    .toBe(true);
-  await picker.evaluate((grid) => {
-    const step = grid.querySelector("button")!.clientWidth;
-    const distance = Math.ceil(2600 / step) * step;
-    grid.scrollBy(distance, distance);
-  });
-  await expect
-    .poll(() => picker.evaluate((grid) => grid.scrollTop))
-    .toBeLessThan(5000);
-  // A fast diagonal fling can reach a physical edge before the next scroll event.
-  const covered = await picker.evaluate(async (grid) => {
-    const rect = grid.getBoundingClientRect();
-    const hit = () =>
-      !!document
-        .elementFromPoint(
-          rect.left + rect.width / 2,
-          rect.top + rect.height / 2,
-        )
-        ?.closest("[data-picker] button");
-    for (const [x, y] of [
-      [0, 0],
-      [6000, 0],
-      [0, 6000],
-      [6000, 6000],
-      [0, 3200],
-      [6000, 3200],
-    ]) {
-      grid.scrollTo(x, y);
-      if (!hit()) return false;
-      await new Promise(requestAnimationFrame);
-      if (!hit()) return false;
-    }
-    return true;
-  });
-  expect(covered).toBe(true);
-  await picker.click();
-
+  const center = picker.locator('button[aria-current="true"]');
+  const packBox = (await center.boundingBox())!;
+  const x = packBox.x + packBox.width / 2,
+    y = packBox.y + packBox.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - packBox.width * 0.8, y, { steps: 14 });
+  await page.mouse.up();
+  await expect(center).not.toHaveAttribute("aria-label", / · Booster 1$/);
+  await expect(picker).toBeVisible();
+  await picker.getByRole("region").press("Home");
+  await expect(picker.locator("button").first()).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await center.click();
   await expect(page.locator("[data-pack-front]")).toContainText("Johto");
   await expect(page.locator("[data-picker]")).toHaveCount(0);
   await expect(page.locator("[data-hold]")).toHaveCount(0);

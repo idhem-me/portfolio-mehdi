@@ -20,14 +20,18 @@ test("local Pokémon collection", async ({ page, isMobile }, testInfo) => {
   else await series.click();
   const picker = page.locator("[data-picker]");
   await expect(series).toHaveCount(0);
-  await expect(picker.locator("button")).toHaveCount(20);
+  await expect(picker.locator("button")).toHaveCount(10);
   await expect(
     picker.locator('[data-series="01"] img[src="/pokemon/sprites/151.png"]'),
-  ).toHaveCount(20);
+  ).toHaveCount(10);
   await page
     .locator("#opening")
     .screenshot({ path: testInfo.outputPath("picker.png") });
-  await picker.evaluate((el) => el.scrollBy(900, -820));
+  await picker.getByRole("region").press("ArrowRight");
+  await expect(picker.locator("button").nth(1)).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
   await page.waitForTimeout(150);
   const rect = (await picker.boundingBox())!;
   const cx = rect.x + rect.width / 2,
