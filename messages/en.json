@@ -53,6 +53,13 @@
     "demo": "Try the list form"
   },
   "pokemonDemo": {
+    "odds": {
+      "title": "Card odds",
+      "pack": "Pack",
+      "description": "Chance of finding each card in a pack from its region, regular or shiny. Pack odds include random God Packs.",
+      "shiny": "Shiny per card, excluding guarantees",
+      "natural": "Random God Pack"
+    },
     "special": {
       "mega": "Mega",
       "megaX": "Mega X",

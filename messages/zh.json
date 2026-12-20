@@ -53,6 +53,13 @@
     "demo": "试用清单表单"
   },
   "pokemonDemo": {
+    "odds": {
+      "title": "抽卡概率",
+      "pack": "卡包",
+      "description": "每张卡在所属地区卡包中的出现概率，包含普通和异色版本。卡包一栏包含随机出现的 God Pack。",
+      "shiny": "每张卡的异色概率（不含保底）",
+      "natural": "随机 God Pack"
+    },
     "special": {
       "mega": "超级",
       "megaX": "超级 X",

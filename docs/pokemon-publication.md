@@ -11,11 +11,9 @@ Plan validé le 19 décembre 2026. Branche dédiée `codex/pokemon-collection`. 
 
 ## Formes de la collection
 
-Le réglage serveur `POKEMON_FORMS_ENABLED` est désactivé par défaut. Seule la valeur `true` autorise les formes supplémentaires. Chaque variante requiert les deux PNG du même nom dans `public/pokemon/forms/normal/` et `public/pokemon/forms/shiny/`. Le nom correspond au slug de la variante, par exemple `vivillon-polar.png`. Une paire incomplète reste hors des tirages et des totaux.
+Les cartes spéciales de `src/features/pokemon/appearances.json` utilisent des clés signées distinctes des espèces et des anciennes formes. Les deux PNG de chaque carte figurent dans `public/pokemon/appearances/{normal,shiny}`. La collection et sa progression incluent seulement les variantes détenues. La découverte d’une forme ne donne pas sa carte de base.
 
-Le registre `src/features/pokemon/forms.json` reprend les [formes](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_forms.csv), [espèces](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon.csv) et [types](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types.csv) de PokéAPI. Chaque ligne contient l’identifiant stable de forme, le numéro national, la génération du booster, le slug et les types. Les formes de Hisui rejoignent les boosters de huitième génération. Les motifs et les autres formes non régionales restent dans la génération de leur espèce.
-
-L’album conserve les clés existantes et utilise les identifiants de forme signés pour les variantes, négatifs pour les chromatiques. Le serveur conserve les clés connues en cas de désactivation. Les 11 Ultra-Chimères partagent le tirage légendaire de 5 % indépendamment de ce réglage.
+Les 30 Méga-évolutions et 12 Gigamax sont ultra rares. Les 15 autres cartes spéciales actuellement disponibles sont légendaires. Les formes régionales attendent leur génération de distribution. Alola rejoint la VII, Galar et Hisui la VIII, Paldea la IX. La migration `20261220120000_pokemon_special_cards.sql` déclare les raretés et les cartes autorisées au marché. Toute extension de la rotation doit synchroniser les règles SQL dans une nouvelle migration.
 
 ## Générations actives
 
@@ -25,7 +23,7 @@ La collection, les boosters, les cadeaux et les échanges sont limités à Kanto
 
 Un booster contient six cartes, révélées dans l’ordre du tirage. Les cinq premières ont chacune un seuil de 1 % pour les légendaires et de 0,2 % pour les ultra-rares. La sixième passe à 5 % et 1 %. Si une catégorie ne contient plus d’espèce disponible, la carte est tirée dans le groupe ordinaire. Chaque booster a préalablement 0,1 % de chances de devenir un God Pack, y compris dans un lot de dix.
 
-Un God Pack contient cinq légendaires et une ultra-rare, dont au moins une shiny. À Kanto, une espèce légendaire apparaît dans ses deux versions. À Johto, les six espèces sont différentes.
+Un God Pack contient cinq légendaires et une ultra-rare, dont au moins une shiny. Les six cartes sont distinctes. La page Paramètres → Probabilités d’obtention donne la probabilité par carte dans un booster de sa région, tirage aléatoire du God Pack compris, puis dans un God Pack garanti. Le taux shiny est de 1 sur 4 096 pour chaque carte hors garantie.
 
 Les albums sans solde démarrent avec 500 PokéCoins. La boutique ajoute gratuitement 500 PokéCoins par recharge sans paiement réel. Les prix de test sont de 500 pour 20 boosters, 250 pour un shiny garanti et 1 000 pour un God Pack. Les offres spéciales s’ouvrent directement. La recharge automatique du stock continue indépendamment du solde.
 

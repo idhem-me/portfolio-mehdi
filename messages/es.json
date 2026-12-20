@@ -53,6 +53,13 @@
     "demo": "Probar el formulario de lista"
   },
   "pokemonDemo": {
+    "odds": {
+      "title": "Probabilidades de obtención",
+      "pack": "Sobre",
+      "description": "Probabilidad de encontrar cada carta en un sobre de su región, normal o variocolor. La columna Sobre incluye los God Packs aleatorios.",
+      "shiny": "Variocolor por carta, sin garantías",
+      "natural": "God Pack aleatorio"
+    },
     "special": {
       "mega": "Mega",
       "megaX": "Mega X",

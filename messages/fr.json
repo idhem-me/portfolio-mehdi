@@ -53,6 +53,13 @@
     "demo": "Essayer le formulaire de liste"
   },
   "pokemonDemo": {
+    "odds": {
+      "title": "Probabilités d’obtention",
+      "pack": "Booster",
+      "description": "Chance de trouver chaque carte dans un booster de sa région, version normale ou shiny. La colonne Booster inclut les God Packs aléatoires.",
+      "shiny": "Shiny par carte, hors garanties",
+      "natural": "God Pack aléatoire"
+    },
     "special": {
       "mega": "Méga",
       "megaX": "Méga X",

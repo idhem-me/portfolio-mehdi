@@ -49,6 +49,7 @@ import { Choice } from "./choice";
 import { Launch } from "./launch";
 import { Market } from "./market";
 import { Trades, useInbox } from "./trades";
+import { OddsPage } from "./odds-page";
 import { Settings } from "./settings";
 import { Batch, GodReveal } from "./batch";
 import {
@@ -477,7 +478,13 @@ export default function PokemonApp({
     }
     function syncPage() {
       change((current) =>
-        location.hash === "#settings" ? 4 : current === 4 ? 0 : current,
+        location.hash === "#odds"
+          ? 5
+          : location.hash === "#settings"
+            ? 4
+            : current >= 4
+              ? 0
+              : current,
       );
     }
     syncPage();
@@ -714,9 +721,24 @@ export default function PokemonApp({
         )}
         {tab === 4 && (
           <Settings
+            openOdds={() => {
+              history.pushState(null, "", "#odds");
+              change(5);
+              window.scrollTo(0, 0);
+            }}
             style={style}
             chooseStyle={chooseStyle}
             count={animations.length}
+          />
+        )}
+        {tab === 5 && (
+          <OddsPage
+            entries={entries}
+            back={() => {
+              history.replaceState(null, "", "#settings");
+              change(4);
+              window.scrollTo(0, 0);
+            }}
           />
         )}
         {cloudError && <p role="alert">{t("cloudError")}</p>}
@@ -976,7 +998,7 @@ export default function PokemonApp({
           active={tab}
           change={(i) => {
             setAdded(null);
-            if (tab === 4)
+            if (tab >= 4)
               history.replaceState(
                 null,
                 "",

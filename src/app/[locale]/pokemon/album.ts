@@ -151,9 +151,18 @@ export function stock(album: Album, now: number) {
   );
 }
 export const packSize = 6;
+export function slotRates(slot: number) {
+  const legend = slot === packSize - 1 ? 50 : 10;
+  const ultra = slot === packSize - 1 ? 10 : 2;
+  return {
+    legend: legend / 1000,
+    ultra: ultra / 1000,
+    combined: (legend + ultra) / 1000,
+  };
+}
 export function specialRank(slot: number, roll: number) {
-  const last = slot === packSize - 1;
-  return roll < (last ? 0.05 : 0.01) ? 4 : roll < (last ? 0.06 : 0.012) ? 5 : 0;
+  const { legend, combined } = slotRates(slot);
+  return roll < legend ? 4 : roll < combined ? 5 : 0;
 }
 export const godChance = 0.001;
 export const shinyDenominator = 4096;

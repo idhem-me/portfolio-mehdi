@@ -783,3 +783,42 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
   await expect(page.getByRole("dialog")).toContainText("Dracaufeu · Méga X");
   await page.screenshot({ path: info.outputPath("mega.png"), scale: "css" });
 });
+
+test("opening odds list released cards independently of the album", async ({
+  page,
+}, info) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  await page.goto("/pokemon#settings");
+  await page.getByRole("button", { name: "Probabilités d’obtention" }).click();
+  const panel = page.locator("#odds");
+  const rows = panel.locator("tbody tr");
+  await expect(rows).toHaveCount(308);
+  await expect(panel).not.toContainText(/Alola|Galar|Hisui|Paldea/);
+  await expect(
+    panel.getByText("Shiny par carte", { exact: false }),
+  ).toHaveCount(1);
+  await expect(panel.getByText("Dracaufeu · Méga X")).toBeAttached();
+  await rows
+    .first()
+    .locator("img")
+    .evaluate((el) => (el as HTMLImageElement).decode());
+  await page.screenshot({ path: info.outputPath("rates.png"), scale: "css" });
+  await panel.getByRole("searchbox").fill("dracaufeu");
+  await expect(rows).toHaveCount(4);
+  await panel.locator("[data-choice]").last().click();
+  await page.getByRole("radio", { name: "Ultra rare", exact: true }).click();
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText("0,0617");
+  await panel.getByRole("searchbox").fill("");
+  await panel.locator("[data-choice]").first().click();
+  await page.getByRole("radio", { name: "Johto", exact: true }).click();
+  await expect(rows).toHaveCount(10);
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await panel.getByRole("button", { name: "Paramètres" }).click();
+  await expect(page.locator("#settings")).toBeVisible();
+});

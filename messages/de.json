@@ -53,6 +53,13 @@
     "demo": "Listenformular ausprobieren"
   },
   "pokemonDemo": {
+    "odds": {
+      "title": "Ziehchancen",
+      "pack": "Booster",
+      "description": "Chance pro Karte in einem Booster ihrer Region, normal oder schillernd. Die Booster-Chance enthält zufällige God Packs.",
+      "shiny": "Schillernd pro Karte ohne Garantien",
+      "natural": "Zufälliges God Pack"
+    },
     "special": {
       "mega": "Mega",
       "megaX": "Mega X",

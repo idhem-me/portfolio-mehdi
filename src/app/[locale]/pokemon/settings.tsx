@@ -9,13 +9,22 @@ import {
 } from "@/components/design-system/provider";
 import { isDesignSystem } from "@/components/design-system/registry";
 import { Choice } from "./choice";
-import { ImageIcon, Languages, Palette } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  ImageIcon,
+  Languages,
+  Palette,
+  ChartNoAxesColumn,
+  ChevronRight,
+} from "lucide-react";
 
 export function Settings({
   style,
   chooseStyle,
   count,
+  openOdds,
 }: {
+  openOdds: () => void;
   style: string;
   chooseStyle: (value: string) => void;
   count: number;
@@ -76,6 +85,15 @@ export function Settings({
           <Choice {...field} />
         </div>
       ))}
+      <Button
+        variant="outline"
+        className="min-h-12 w-full justify-start whitespace-normal text-start"
+        onClick={openOdds}
+      >
+        <ChartNoAxesColumn />
+        {t("pokemonDemo.odds.title")}
+        <ChevronRight className="ms-auto rtl:rotate-180" />
+      </Button>
     </section>
   );
 }

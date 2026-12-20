@@ -53,6 +53,13 @@
     "demo": "Prova il modulo della lista"
   },
   "pokemonDemo": {
+    "odds": {
+      "title": "Probabilità di ottenere le carte",
+      "pack": "Busta",
+      "description": "Probabilità di trovare ogni carta in una busta della sua regione, normale o cromatica. La colonna Busta include i God Pack casuali.",
+      "shiny": "Cromatica per carta, escluse le garanzie",
+      "natural": "God Pack casuale"
+    },
     "special": {
       "mega": "Mega",
       "megaX": "Mega X",

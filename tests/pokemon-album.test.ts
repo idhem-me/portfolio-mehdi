@@ -231,3 +231,28 @@ test("a Mega pull does not unlock the original card", (t) => {
   assert.equal(pack.cards[0].rank, 5);
   assert.equal(pack.album.counts["6"], undefined);
 });
+
+import { packOdds } from "../src/app/[locale]/pokemon/odds";
+test("odds account for six unique cards, natural God Packs and the Johto cap", () => {
+  const active = specialEntries(base, 2, (k) => k);
+  const odds = packOdds(active);
+  assert.equal(odds.size, 308);
+  for (const gen of [1, 2]) {
+    const region = active.filter((e) => e.generation === gen);
+    for (const key of ["pack", "god"] as const) {
+      const total = region.reduce((sum, e) => sum + odds.get(e.id)![key], 0);
+      assert.ok(Math.abs(total - 6) < 1e-10);
+    }
+  }
+  assert.equal(odds.get(6)?.god, 0);
+  assert.equal(odds.get(30034)?.god, 1 / 34);
+  assert.equal(odds.get(243)?.god, 1);
+  assert.ok(
+    Math.abs(odds.get(30034)!.pack - (0.999 * 0.02 + 0.001) / 34) < 1e-12,
+  );
+  assert.ok(
+    Math.abs(
+      odds.get(243)!.pack - ((0.999 * (0.1 - 0.01 ** 5 * 0.05)) / 5 + 0.001),
+    ) < 1e-14,
+  );
+});
