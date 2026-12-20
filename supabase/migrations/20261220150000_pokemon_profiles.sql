@@ -7,10 +7,10 @@ returns boolean language plpgsql set search_path='' as $$
 declare inventory jsonb;
 begin
   if nickname_input is null or char_length(btrim(nickname_input)) not between 2 and 24
-    or nickname_input ~ '[[:cntrl:]@]' then return false; end if;
+    or nickname_input ~ '[[:cntrl:]@<>]' then return false; end if;
   -- Serialize selection with sales and transfers, always locking the album first.
   select album->'counts' into inventory from public.pokemon_albums
-    where owner_id=actor and managed and revision=expected for update;
+    where owner_id=actor and revision=expected for update;
   if not found or (portrait is not null and
     (not public.pokemon_available_card(portrait) or
      coalesce((inventory->>portrait::text)::int,0)<1)) then return false; end if;
@@ -24,7 +24,7 @@ revoke all on function public.pokemon_save_profile(uuid,int,text,int) from publi
 grant execute on function public.pokemon_save_profile(uuid,int,text,int) to service_role;
 
 create function public.pokemon_clear_avatar() returns trigger
-language plpgsql set search_path='' as $$
+language plpgsql security definer set search_path='' as $$
 begin
   update public.pokemon_players set avatar=null where player=new.owner_id
     and avatar is not null and coalesce((new.album->'counts'->>avatar::text)::int,0)<1;
@@ -33,7 +33,7 @@ end
 $$;
 revoke all on function public.pokemon_clear_avatar() from public,anon,authenticated;
 create trigger pokemon_check_avatar after update of album on public.pokemon_albums
-  for each row when (new.managed and old.album->'counts' is distinct from new.album->'counts')
+  for each row when (old.album->'counts' is distinct from new.album->'counts')
   execute function public.pokemon_clear_avatar();
 
 create or replace function public.pokemon_inbox(actor uuid) returns jsonb language sql stable set search_path='' as $$
@@ -67,3 +67,38 @@ create or replace function public.pokemon_market(actor uuid) returns jsonb langu
         select 1 from public.pokemon_bids b where b.auction=a.id and b.bidder=actor)))
   ) row_data
 $$;
+
+-- A verified Google player may access only their own profile, even without trades.
+create schema pokemon_private;
+revoke all on schema pokemon_private from public,anon,authenticated;
+grant usage on schema pokemon_private to authenticated;
+create function pokemon_private.my_profile(expected int, editing boolean, nickname_input text, portrait int)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare
+  actor uuid := auth.uid();
+  claims jsonb := auth.jwt();
+  saved boolean := true;
+begin
+  if actor is null or (claims->>'is_anonymous') is distinct from 'false' or
+    not coalesce(claims#>>'{app_metadata,provider}'='google' or
+                 (claims#>'{app_metadata,providers}') ? 'google',false) then
+    return null;
+  end if;
+  if editing then
+    saved := public.pokemon_save_profile(actor,expected,nickname_input,portrait);
+  end if;
+  return (select jsonb_build_object('ok',saved,'album',a.album,'revision',a.revision,
+    'profile',case when p.player is not null then jsonb_build_object(
+      'name',p.nickname,'avatar',p.avatar,'code',p.code) end)
+    from public.pokemon_albums a left join public.pokemon_players p on p.player=a.owner_id
+    where a.owner_id=actor);
+end
+$$;
+revoke all on function pokemon_private.my_profile(int,boolean,text,int) from public,anon,authenticated;
+grant execute on function pokemon_private.my_profile(int,boolean,text,int) to authenticated;
+create function public.pokemon_my_profile(expected int, editing boolean, nickname_input text, portrait int)
+returns jsonb language sql security invoker set search_path='' as $$
+  select pokemon_private.my_profile(expected,editing,nickname_input,portrait)
+$$;
+revoke all on function public.pokemon_my_profile(int,boolean,text,int) from public,anon,authenticated;
+grant execute on function public.pokemon_my_profile(int,boolean,text,int) to authenticated;

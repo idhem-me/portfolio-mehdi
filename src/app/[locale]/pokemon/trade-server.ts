@@ -14,6 +14,21 @@ const nickname = z
   .min(2)
   .max(24)
   .regex(/^[\p{L}\p{M}\p{N} _.-]+$/u);
+export const profileRequest = z
+  .object({
+    owner: id,
+    revision: z.number().int().positive(),
+  })
+  .and(
+    z.discriminatedUnion("op", [
+      z.object({ op: z.literal("inbox") }),
+      z.object({
+        op: z.literal("profile"),
+        value: nickname,
+        avatar: card.nullable(),
+      }),
+    ]),
+  );
 const command = z.intersection(
   z.object({ owner: id, revision: z.number().int().positive() }),
   z.discriminatedUnion("op", [

@@ -1,4 +1,4 @@
-import { trade } from "@/app/[locale]/pokemon/trade-server";
+import { trade, profileRequest } from "@/app/[locale]/pokemon/trade-server";
 import { NextRequest, NextResponse } from "next/server";
 import { securityDb } from "@/lib/security/database";
 import {
@@ -70,7 +70,8 @@ async function handle(request: NextRequest, { params }: Context) {
     const { error } = await client.auth.signOut({ scope: "local" });
     return json({ ok: !error }, error ? 503 : 200);
   }
-  if (!["album", "play", "trade"].includes(action)) return json({}, 404);
+  if (!["album", "play", "trade", "profile"].includes(action))
+    return json({}, 404);
   const {
     data: { user },
   } = await client.auth.getUser();
@@ -78,6 +79,23 @@ async function handle(request: NextRequest, { params }: Context) {
     return json({ user: null }, request.method === "GET" ? 200 : 401);
   if (Number(request.headers.get("content-length")) > 65536)
     return json({}, 413);
+  if (action === "profile") {
+    if (request.method !== "POST") return json({}, 405);
+    const parsed = profileRequest.safeParse(
+      await request.json().catch(() => null),
+    );
+    if (!parsed.success || parsed.data.owner !== user.id) return json({}, 400);
+    const body = parsed.data;
+    const { data, error } = await client.rpc("pokemon_my_profile", {
+      expected: body.revision,
+      editing: body.op === "profile",
+      nickname_input: body.op === "profile" ? body.value : null,
+      portrait: body.op === "profile" ? body.avatar : null,
+    });
+    if (error || !data || !album.safeParse(data.album).success)
+      return json({}, 503);
+    return json({ ...data, links: [], offers: [] });
+  }
   if (action === "trade") {
     if (request.method !== "POST" || !tradesEnabled()) return json({}, 404);
     const result = await trade(user.id, await request.json().catch(() => null));

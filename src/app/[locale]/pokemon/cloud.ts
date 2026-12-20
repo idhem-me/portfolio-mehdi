@@ -40,9 +40,12 @@ export function cloudAlbum(
       revision = next;
       return true;
     },
-    async request<T>(action: "play" | "trade", payload: object): Promise<T> {
+    async request<T>(
+      action: "play" | "trade" | "profile",
+      payload: object,
+    ): Promise<T> {
       await pending;
-      if (failed || !managed) throw Error("album");
+      if (failed || (!managed && action !== "profile")) throw Error("album");
       const response = await fetch(accountPath + "/" + action, {
         method: "POST",
         headers: { "content-type": "application/json" },

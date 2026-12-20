@@ -532,7 +532,7 @@ export default function PokemonApp({
       change((current) =>
         location.hash === "#odds"
           ? 5
-          : location.hash === "#profile" && cloud.current?.trades
+          : location.hash === "#profile" && cloud.current
             ? 6
             : location.hash === "#settings"
               ? 4
@@ -770,7 +770,7 @@ export default function PokemonApp({
             byId={byId}
             avatar={inbox.box?.profile?.avatar}
             onProfile={
-              session?.trades
+              session
                 ? () => {
                     inbox.clear();
                     history.pushState(null, "", "#profile");
@@ -800,7 +800,7 @@ export default function PokemonApp({
             dismiss={() => setLoginOpen(false)}
           />
         )}
-        {tab === 6 && session?.trades && (
+        {tab === 6 && session && (
           <ProfilePage controller={inbox} cards={cards} byId={byId} />
         )}
         {tab === 4 && (

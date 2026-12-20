@@ -106,14 +106,17 @@ export function useInbox(
       } = { op: market ? "market" : "inbox" },
     ) => {
       const write = payload.op !== "inbox" && payload.op !== "market";
-      if (!session?.trades || sending.current) return false;
+      if (!session || sending.current) return false;
       const ticket = ++sequence.current;
       if (write) {
         sending.current = true;
         setBusy(true);
       }
       try {
-        const next = await session.request<Inbox>("trade", payload);
+        const next = await session.request<Inbox>(
+          session.trades ? "trade" : "profile",
+          payload,
+        );
         if (ticket !== sequence.current || !session.adopt(next.revision))
           return false;
         update(next.album);
@@ -133,7 +136,7 @@ export function useInbox(
     [session, update, market],
   );
   useEffect(() => {
-    if (!session?.trades) return;
+    if (!session) return;
     function refresh() {
       if (!document.hidden) void run();
     }

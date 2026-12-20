@@ -128,3 +128,36 @@ test("avatar is owner-bound, private and removed on the last exact copy", async 
   assert.equal(await save(-25, 3), false);
   assert.equal((await rpc("market", b)).lots[0].avatar, null);
 });
+
+test("profile without trades is scoped to the signed-in Google player", async (t) => {
+  const db = await setup(t);
+  await installMarket(db);
+  const [a, b] = ids;
+  const read = async (edit = false) =>
+    (
+      await db.query("select pokemon_my_profile(1,$1,'Alex',25) as item", [
+        edit,
+      ])
+    ).rows[0].item;
+  await db.exec("set role anon");
+  await assert.rejects(read());
+  await db.exec(
+    "reset role;update pokemon_albums set managed=false;set role authenticated;set test.uid='" +
+      a +
+      "'",
+  );
+  assert.equal(await read(), null);
+  await db.exec(
+    `reset role;create or replace function auth.jwt() returns jsonb language sql as $$select '{"is_anonymous":false,"app_metadata":{"provider":"google"}}'::jsonb$$;set role authenticated`,
+  );
+  assert.equal((await read(true)).profile.avatar, 25);
+  await db.exec("set test.uid='" + b + "'");
+  assert.equal((await read()).profile, null);
+  await db.exec(
+    "set test.uid='" +
+      a +
+      "';update pokemon_albums set album=album #- '{counts,25}',revision=2",
+  );
+  assert.equal((await read()).profile.avatar, null);
+  assert.equal((await read(true)).ok, false);
+});
