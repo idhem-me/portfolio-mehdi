@@ -218,7 +218,12 @@
       "line39": "Wobbuffet approva."
     },
     "collectionFilters": "Filtri",
-    "showMissing": "Mostra le carte mancanti",
+    "displayCards": "Mostra",
+    "ownedCards": "Carte ottenute",
+    "allSlots": "Tutte le carte",
+    "missingOnly": "Solo carte mancanti",
+    "formFilter": "Forme",
+    "otherForms": "Altre forme",
     "uncollected": "{name} da collezionare",
     "viewImages": "Immagini",
     "firstGen": "1ª generazione: Kanto",

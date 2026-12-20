@@ -218,7 +218,12 @@
       "line39": "ووبوفيت موافق."
     },
     "collectionFilters": "عوامل التصفية",
-    "showMissing": "عرض البطاقات الناقصة",
+    "displayCards": "العرض",
+    "ownedCards": "البطاقات التي جمعتها",
+    "allSlots": "كل البطاقات",
+    "missingOnly": "البطاقات الناقصة فقط",
+    "formFilter": "الأشكال",
+    "otherForms": "أشكال أخرى",
     "uncollected": "لم تجمع {name} بعد",
     "viewImages": "صور",
     "firstGen": "الجيل الأول: كانتو",

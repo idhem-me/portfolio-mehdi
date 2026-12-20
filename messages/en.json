@@ -218,7 +218,12 @@
       "line39": "Wobbuffet approves."
     },
     "collectionFilters": "Filters",
-    "showMissing": "Show missing cards",
+    "displayCards": "Display",
+    "ownedCards": "Collected cards",
+    "allSlots": "All cards",
+    "missingOnly": "Missing cards only",
+    "formFilter": "Forms",
+    "otherForms": "Other forms",
     "uncollected": "{name} not collected",
     "viewImages": "Images",
     "firstGen": "1st Generation: Kanto",

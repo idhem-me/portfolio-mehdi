@@ -14,7 +14,6 @@ import {
   List,
   Images,
   SlidersHorizontal,
-  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +22,8 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
-import { Switch } from "@/components/ui/switch";
+import { PokemonMenu } from "./pokemon-menu";
+import { specials } from "@/features/pokemon/appearances";
 import { Input } from "@/components/ui/input";
 import type { PokemonEntry } from "@/features/pokemon/data";
 import {
@@ -145,6 +145,19 @@ function save(value: Album) {
 function normalize(text: string) {
   return text.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 }
+function formGroup(id: number) {
+  const form = specials.get(id);
+  if (!form) return "";
+  if (form.label.startsWith("mega")) return "mega";
+  return form.label === "gmax" ? "gmax" : "other";
+}
+const emptyFilters = {
+  generation: "",
+  rarity: "",
+  type: "",
+  display: "",
+  form: "",
+};
 function Library({
   sell,
   cards,
@@ -177,61 +190,104 @@ function Library({
       /* Session only */
     }
   }
-  const [expanded, expand] = useState(false);
-  const [missing, showMissing] = useState(false);
   const [query, search] = useState("");
-  const [filters, set] = useState(["", "", "", ""]);
-  const [gen, rank, variant, type] = filters;
+  const [filters, set] = useState(emptyFilters);
   const types = p.raw("types") as string[];
-  // One slot per species. Prefer the regular card when both finishes are owned.
-  const owned = new Map<number, Card>();
-  for (const card of cards) {
-    if (variant && card.shiny !== (variant === "2")) continue;
-    if (!card.shiny || !owned.has(card.entry.id))
-      owned.set(card.entry.id, card);
-  }
   const images = view === "images";
-  const slots =
-    images && active
-      ? entries
-          .filter((entry) => missing || owned.has(entry.id))
-          .map(
-            (entry) =>
-              owned.get(entry.id) ?? {
-                ...describe(entry),
-                shiny: variant === "2",
-                copies: 0,
-              },
-          )
-      : cards;
-  const visible = slots.filter(
-    ({ entry, rank: r, shiny }) =>
-      (!gen || entry.generation === Number(gen)) &&
-      (!rank || r + 1 === Number(rank)) &&
-      (!variant || shiny === (variant === "2")) &&
-      (!type || entry.types.includes(Number(type))) &&
-      (normalize(entry.name).includes(normalize(query)) ||
-        String(entry.dexId ?? entry.id)
-          .padStart(4, "0")
-          .includes(query.trim().replace(/^#/, ""))),
-  );
-  const applied = filters.filter(Boolean).length + Number(!!query.trim());
-  const labels = [p("generation"), t("rarity"), t("variant"), p("type")];
-  const lists = [
-    series.map((item, i) =>
-      i === 0
-        ? t("firstGen")
-        : i === 1
-          ? t("secondGen")
-          : t("regions." + item.name),
-    ),
-    rarity.map((r) => t(r)),
-    [t("classics"), t("shiny")],
-    types,
+  const forms = [
+    ...new Set(cards.map((c) => formGroup(c.entry.id)).filter(Boolean)),
   ];
-  const count = images
-    ? owned.size
-    : new Set(cards.map((c) => c.entry.id)).size;
+  const form = forms.find((value) => value === filters.form) ?? "";
+  const shiny = filters.rarity === "shiny";
+  const owned = new Map<number, Card[]>();
+  for (const card of cards) {
+    if (filters.rarity && card.shiny !== shiny) continue;
+    const group = owned.get(card.entry.id) ?? [];
+    group.push(card);
+    owned.set(card.entry.id, group);
+  }
+  const normalized = normalize(query);
+  const visible = active
+    ? entries.flatMap((entry): Card[] => {
+        if (
+          (filters.generation &&
+            entry.generation !== Number(filters.generation)) ||
+          (filters.type && !entry.types.includes(Number(filters.type))) ||
+          (form && formGroup(entry.id) !== form) ||
+          (!normalize(entry.name).includes(normalized) &&
+            !String(entry.dexId ?? entry.id)
+              .padStart(4, "0")
+              .includes(query.trim().replace(/^#/, "")))
+        )
+          return [];
+        const matching = owned.get(entry.id);
+        const card = matching?.[0] ?? { ...describe(entry), shiny, copies: 0 };
+        if (filters.rarity && !shiny && rarity[card.rank] !== filters.rarity)
+          return [];
+        if (!matching) return filters.display ? [card] : [];
+        if (filters.display === "missing") return [];
+        return images ? [card] : matching;
+      })
+    : [];
+  const generations = series.map((item, i) =>
+    i === 0
+      ? t("firstGen")
+      : i === 1
+        ? t("secondGen")
+        : t("regions." + item.name),
+  );
+  const options = (labels: string[]) =>
+    labels.map((label, i) => ({ label, value: String(i + 1) }));
+  const all = { value: "", label: t("allCards") };
+  const fields: {
+    key: keyof typeof filters;
+    label: string;
+    options: { label: string; value: string }[];
+  }[] = [
+    {
+      key: "generation",
+      label: p("generation"),
+      options: [all, ...options(generations)],
+    },
+    {
+      key: "rarity",
+      label: t("rarity"),
+      options: [
+        all,
+        ...[...rarity, "shiny"].map((value) => ({ value, label: t(value) })),
+      ],
+    },
+    {
+      key: "type",
+      label: p("type"),
+      options: [{ value: "", label: p("allTypes") }, ...options(types)],
+    },
+    {
+      key: "display",
+      label: t("displayCards"),
+      options: [
+        { value: "", label: t("ownedCards") },
+        { value: "all", label: t("allSlots") },
+        { value: "missing", label: t("missingOnly") },
+      ],
+    },
+  ];
+  if (forms.length)
+    fields.push({
+      key: "form",
+      label: t("formFilter"),
+      options: [
+        all,
+        ...forms.map((value) => ({
+          value,
+          label: value === "other" ? t("otherForms") : t("special." + value),
+        })),
+      ],
+    });
+  const applied =
+    fields.filter(({ key }) => (key === "form" ? form : filters[key])).length +
+    Number(!!query.trim());
+  const count = owned.size;
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
@@ -266,91 +322,79 @@ function Library({
             );
           })}
         </div>
-        <button
-          type="button"
-          className={s.filterHead}
-          aria-expanded={expanded}
-          aria-controls="album-filters"
-          onClick={() => expand(!expanded)}
+        <PokemonMenu
+          panelId="album-filters"
+          compact
+          heading={
+            <>
+              {applied ? (
+                <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">
+                  {applied}
+                </span>
+              ) : (
+                <SlidersHorizontal aria-hidden size={18} />
+              )}
+              <span className="truncate">{t("collectionFilters")}</span>
+            </>
+          }
+          label={() =>
+            t("collectionFilters") + (applied ? " · " + applied : "")
+          }
         >
-          {!applied && <SlidersHorizontal aria-hidden size={18} />}
-          {t("collectionFilters")}
-          {applied > 0 && (
-            <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">
-              {applied}
-            </span>
-          )}
-          <ChevronDown
-            aria-hidden
-            size={18}
-            className={expanded ? "rotate-180" : ""}
-          />
-        </button>
-        {sell && cards.length > 0 && (
-          <Button className="min-h-11" variant="secondary" onClick={sell}>
-            {t("market.sell")}
-          </Button>
-        )}
-        {images && (
-          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
-            <Switch
-              checked={missing}
-              onCheckedChange={showMissing}
-              aria-label={t("showMissing")}
-            />
-            {t("showMissing")}
-          </label>
-        )}
+          {() => [
+            <Input
+              key="search"
+              className="mb-2 min-h-11"
+              type="search"
+              value={query}
+              aria-label={p("search")}
+              placeholder={p("search")}
+              onChange={(e) => search(e.target.value)}
+            />,
+            <div key="fields" className={s.filters}>
+              {fields.map(({ key, label, options }) => (
+                <div
+                  key={key}
+                  className={
+                    key === "rarity" || key === "type"
+                      ? "min-w-0 space-y-1"
+                      : "col-span-full min-w-0 space-y-1"
+                  }
+                >
+                  <div className="text-xs font-medium text-muted-foreground">
+                    {label}
+                  </div>
+                  <Choice
+                    label={label}
+                    value={key === "form" ? form : filters[key]}
+                    options={options}
+                    onChange={(next) =>
+                      set((current) => ({ ...current, [key]: next }))
+                    }
+                  />
+                </div>
+              ))}
+            </div>,
+            <Button
+              key="reset"
+              className="mt-1 min-h-11 w-full"
+              disabled={!applied}
+              variant="ghost"
+              onClick={() => {
+                search("");
+                set(emptyFilters);
+              }}
+            >
+              {p("resetFilters")}
+            </Button>,
+          ]}
+        </PokemonMenu>
       </div>
-      <div
-        id="album-filters"
-        hidden={!expanded}
-        className="space-y-2 rounded-2xl border bg-card p-3 text-card-foreground shadow-sm"
-      >
-        <div className={s.filters}>
-          <Input
-            className="col-span-full min-h-11"
-            type="search"
-            value={query}
-            aria-label={p("search")}
-            placeholder={p("search")}
-            onChange={(e) => search(e.target.value)}
-          />
-          {lists.map((list, i) => (
-            <div key={i} className="min-w-0 space-y-1">
-              <div className="text-xs font-medium text-muted-foreground">
-                {labels[i]}
-              </div>
-              <Choice
-                label={labels[i]}
-                value={filters[i]}
-                options={[
-                  {
-                    value: "",
-                    label: i === 3 ? p("allTypes") : t("allCards"),
-                  },
-                  ...list.map((label, j) => ({ value: String(j + 1), label })),
-                ]}
-                onChange={(next) =>
-                  set(filters.map((current, j) => (j === i ? next : current)))
-                }
-              />
-            </div>
-          ))}
-        </div>
-        {(query || filters.some(Boolean)) && (
-          <Button
-            className="min-h-11"
-            variant="ghost"
-            onClick={() => {
-              search("");
-              set(["", "", "", ""]);
-            }}
-          >
-            {p("resetFilters")}
-          </Button>
-        )}
-      </div>
+      {sell && cards.length > 0 && (
+        <Button className="min-h-11" variant="secondary" onClick={sell}>
+          {t("market.sell")}
+        </Button>
+      )}
       {visible.length ? (
         active &&
         (view === "images" ? (
@@ -370,7 +414,7 @@ function Library({
               return (
                 <AccordionItem key={item.id} value={item.id}>
                   <AccordionTrigger className="min-h-11 items-center gap-2 hover:no-underline">
-                    {lists[0][i]}
+                    {generations[i]}
                     <span className="text-xs tabular-nums text-muted-foreground">
                       {collected}/{region.length}
                     </span>

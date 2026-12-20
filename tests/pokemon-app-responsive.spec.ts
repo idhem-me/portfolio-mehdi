@@ -166,6 +166,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await page.getByRole("searchbox").fill("9999");
   await expect(images).toHaveCount(0);
   await page.getByText("Réinitialiser les filtres").click();
+  await page.keyboard.press("Escape");
   await expect(images).toHaveCount(6);
   await nav.nth(2).click();
   await expect(page.locator("#trade h1")).toHaveText("Échange");
@@ -222,17 +223,20 @@ test("album refill, filters and seal", async ({ page }) => {
   for (const [index, value, count] of [
     [0, "1ère Génération : Kanto", 1],
     [1, "Commune", 1],
-    [3, "Feu", 1],
-    [2, "Shiny", 0],
+    [2, "Feu", 1],
+    [1, "Shiny", 0],
   ] as const) {
     await filters.nth(index).click();
     await page.getByRole("radio", { name: value, exact: true }).click();
     await expect(images).toHaveCount(count);
-    if (index === 1) {
+    if (value === "Commune") {
+      await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Cartes", exact: true }).click();
       await expect(images).toHaveCount(count);
+      await page.locator("#collection [aria-controls=album-filters]").click();
     }
   }
+  await page.keyboard.press("Escape");
   await tabs.first().click();
   await page.getByRole("button", { name: "Johto", exact: true }).click();
   await page.locator('[data-collection="02"]').click();
@@ -667,14 +671,12 @@ test("five sprites per row, independent generations and shiny filter", async ({
   await page.locator("main nav button").nth(1).click();
   const collection = page.locator("#collection");
   const filters = collection.locator("[data-choice]");
-  const toggle = collection.getByRole("switch", {
-    name: "Afficher les cartes manquantes",
-  });
+  const display = collection.getByRole("button", { name: /^Affichage ·/ });
   const menu = collection.getByRole("button", { name: /^Filtres/ });
   await expect(
     collection.getByRole("button", { name: "Images", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(filters.first()).toBeHidden();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
   const triggers = collection.locator('[data-slot="accordion-trigger"]');
   await expect(triggers).toHaveCount(2);
   const imgs = collection.locator("img");
@@ -682,7 +684,20 @@ test("five sprites per row, independent generations and shiny filter", async ({
   await expect(triggers.first()).toContainText("6/151");
   await expect(triggers.last()).toContainText("2/100");
   await expect(collection.locator("[data-missing]")).toHaveCount(0);
-  await toggle.click();
+  await menu.click();
+  await expect(collection.getByText("Variante", { exact: true })).toHaveCount(
+    0,
+  );
+  await expect(collection.getByText("Formes", { exact: true })).toHaveCount(0);
+  await display.click();
+  await page
+    .getByRole("radio", { name: "Cartes manquantes uniquement" })
+    .click();
+  await expect(imgs).toHaveCount(0);
+  await expect(collection.locator("[data-missing]")).toHaveCount(243);
+  await display.click();
+  await page.getByRole("radio", { name: "Toutes les cartes" }).click();
+  await menu.click();
   const gaps = collection.locator("[data-missing]");
   await expect(gaps).toHaveCount(243);
   await expect(gaps.first()).toHaveText("#0007");
@@ -706,7 +721,7 @@ test("five sprites per row, independent generations and shiny filter", async ({
   await triggers.first().click();
   await menu.click();
   await expect(filters.first()).toHaveText("Toutes");
-  await filters.nth(2).click();
+  await filters.nth(1).click();
   await page.getByRole("radio", { name: "Shiny", exact: true }).click();
   await menu.click();
   await expect(imgs).toHaveCount(1);
@@ -774,11 +789,28 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
     "src",
     /shiny\/charizard-mega-x/,
   );
-  await collection.getByRole("switch").click();
+  const menu = collection.getByRole("button", { name: /^Filtres/ });
+  await menu.click();
+  const group = collection.getByRole("button", { name: /^Formes ·/ });
+  await expect(group).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: info.outputPath("filters.png"), scale: "css" });
+  await group.click();
+  await expect(page.getByRole("radio", { name: "Gigamax" })).toHaveCount(0);
+  await page.getByRole("radio", { name: "Méga", exact: true }).click();
+  await expect(collection.locator("img")).toHaveCount(1);
+  await collection.getByText("Réinitialiser les filtres").click();
+  await collection.getByRole("button", { name: /^Affichage ·/ }).click();
+  await page.getByRole("radio", { name: "Toutes les cartes" }).click();
+  await menu.click();
   await expect(collection.locator("[data-missing]")).toHaveCount(249);
   await expect(
     collection.locator('[src*="mega-y"],[src*="alola"]'),
   ).toHaveCount(0);
+  for (const name of ["Liste", "Cartes", "Images"]) {
+    await collection.getByRole("button", { name, exact: true }).click();
+    await expect(collection.locator("[data-missing]")).toHaveCount(249);
+  }
   await collection.locator("img").nth(1).click();
   await expect(page.getByRole("dialog")).toContainText("Dracaufeu · Méga X");
   await page.screenshot({ path: info.outputPath("mega.png"), scale: "css" });

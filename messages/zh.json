@@ -218,7 +218,12 @@
       "line39": "果然翁同意。"
     },
     "collectionFilters": "筛选",
-    "showMissing": "显示未收集的卡牌",
+    "displayCards": "显示",
+    "ownedCards": "已收集的卡牌",
+    "allSlots": "全部卡牌",
+    "missingOnly": "仅显示未收集的卡牌",
+    "formFilter": "形态",
+    "otherForms": "其他形态",
     "uncollected": "尚未收集{name}",
     "viewImages": "图片",
     "firstGen": "第一世代：关都",

@@ -371,12 +371,12 @@ export function Grid({
       }
     >
       {cards.map((card) =>
-        images && card.copies === 0 ? (
+        card.copies === 0 ? (
           <span
             key={card.entry.id}
             data-missing={card.entry.id}
             aria-label={t("uncollected", { name: card.entry.name })}
-            className="grid aspect-square place-items-center rounded-lg border border-dashed bg-muted/40 text-[clamp(0.625rem,3vw,0.875rem)] font-medium tabular-nums text-muted-foreground"
+            className={`grid ${list ? "min-h-16" : "aspect-square"} place-items-center rounded-lg border border-dashed bg-muted/40 text-[clamp(0.625rem,3vw,0.875rem)] font-medium tabular-nums text-muted-foreground`}
           >
             <bdi>
               #{String(card.entry.dexId ?? card.entry.id).padStart(4, "0")}

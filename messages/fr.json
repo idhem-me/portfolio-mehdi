@@ -218,7 +218,12 @@
       "line39": "Qulbutoké approuve."
     },
     "collectionFilters": "Filtres",
-    "showMissing": "Afficher les cartes manquantes",
+    "displayCards": "Affichage",
+    "ownedCards": "Cartes obtenues",
+    "allSlots": "Toutes les cartes",
+    "missingOnly": "Cartes manquantes uniquement",
+    "formFilter": "Formes",
+    "otherForms": "Autres formes",
     "uncollected": "{name} à collectionner",
     "viewImages": "Images",
     "firstGen": "1ère Génération : Kanto",
