@@ -11,10 +11,12 @@ export function Avatar({
   id,
   byId,
   large = false,
+  tile = false,
 }: {
   id?: number | null;
   byId: Catalogue;
   large?: boolean;
+  tile?: boolean;
 }) {
   const entry = id ? byId.get(Math.abs(id)) : undefined;
   const src = id && id < 0 ? entry?.shiny : entry?.sprite;
@@ -24,14 +26,18 @@ export function Avatar({
       : entry && describe(entry).rank >= 4
         ? "prism"
         : null;
-  const size = large ? 64 : 32;
+  const size = tile ? 96 : large ? 64 : 32;
   return (
     <span
       aria-hidden
       data-avatar={src ? id : "neutral"}
       className={
-        "relative isolate inline-grid [container-type:inline-size] shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-muted-foreground ring-1 ring-border " +
-        (large ? "size-16" : "size-8")
+        "relative isolate inline-grid [container-type:inline-size] shrink-0 place-items-center overflow-hidden bg-muted text-muted-foreground ring-1 ring-border " +
+        (tile
+          ? "size-full rounded-xl"
+          : large
+            ? "size-16 rounded-full"
+            : "size-8 rounded-full")
       }
     >
       {src && foil && <span className={styles.foil} data-still={foil} />}

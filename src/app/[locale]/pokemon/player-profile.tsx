@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Copy, Share2 } from "lucide-react";
+import { Copy, Share2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -218,9 +218,26 @@ function Editor({
       <Dialog open={open} onOpenChange={show}>
         <DialogContent
           aria-describedby={undefined}
-          className="flex max-h-[85dvh] flex-col overflow-hidden"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            document.getElementById("close-avatar")?.focus();
+          }}
+          className="flex h-[94dvh] w-[calc(100%-1rem)] max-w-4xl flex-col gap-3 overflow-hidden p-3 sm:p-5"
         >
-          <DialogTitle>{t("profile.choose")}</DialogTitle>
+          <div className="flex shrink-0 items-center justify-between">
+            <DialogTitle className="text-lg font-semibold">
+              {t("profile.choose")}
+            </DialogTitle>
+            <Button
+              id="close-avatar"
+              variant="ghost"
+              className="size-11"
+              aria-label={t("trading.cancel")}
+              onClick={() => show(false)}
+            >
+              <X />
+            </Button>
+          </div>
           <Input
             type="search"
             className="min-h-11"
@@ -229,7 +246,7 @@ function Editor({
             value={query}
             onChange={(e) => search(e.target.value)}
           />
-          <div className="grid min-h-0 grid-cols-2 gap-2 overflow-y-auto overscroll-contain p-1 sm:grid-cols-3">
+          <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-3 overflow-y-auto overscroll-contain p-1 min-[480px]:grid-cols-4 sm:grid-cols-5 md:grid-cols-6">
             {!matching.length && (
               <p role="status" className="col-span-full">
                 {t("profile.empty")}
@@ -241,14 +258,14 @@ function Editor({
                 <button
                   key={id}
                   type="button"
-                  className="min-h-11 rounded-xl border p-1 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary"
+                  className="aspect-square min-h-11 min-w-0 rounded-xl hover:ring-2 hover:ring-ring focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-2 aria-pressed:ring-offset-background"
                   aria-label={
                     c.entry.name + (c.shiny ? " · " + t("shiny") : "")
                   }
                   aria-pressed={id === avatar}
                   onClick={() => select(id)}
                 >
-                  <Preview id={id} byId={byId} />
+                  <Avatar tile id={id} byId={byId} />
                 </button>
               );
             })}

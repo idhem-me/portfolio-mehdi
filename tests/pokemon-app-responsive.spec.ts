@@ -952,7 +952,16 @@ test("profile with trading disabled and illustrated avatar", async ({
 }, info) => {
   test.skip(!process.env.POKEMON_DEMO);
   const user = { id: "10000000-0000-4000-8000-000000000000" };
-  const album = { counts: { "-25": 1, "150": 1 }, since: Date.now(), spent: 0 };
+  const album = {
+    counts: {
+      ...Object.fromEntries(Array.from({ length: 64 }, (_, i) => [i + 1, 1])),
+      "-25": 1,
+      "150": 1,
+      "30034": 1,
+    },
+    since: Date.now(),
+    spent: 0,
+  };
   let avatar = -25;
   await page.addInitScript(() =>
     localStorage.setItem("analytics_consent", "denied"),
@@ -985,6 +994,23 @@ test("profile with trading disabled and illustrated avatar", async ({
   await page.getByRole("button", { name: "Mon profil" }).click();
   await expect(page.getByLabel(/Pseudo public/)).toHaveValue("Alex");
   await page.getByRole("button", { name: "Changer de carte" }).click();
+  const tiles = page.getByRole("dialog").locator("button[aria-pressed]");
+  await expect(tiles).toHaveCount(67);
+  expect(
+    await tiles.evaluateAll((nodes) =>
+      nodes.every((node) => {
+        const rect = node.getBoundingClientRect();
+        return (
+          !node.textContent &&
+          !!node.querySelector("img") &&
+          rect.height >= 44 &&
+          Math.abs(rect.height - rect.width) < 1
+        );
+      }),
+    ),
+  ).toBe(true);
+  await page.screenshot({ path: info.outputPath("tiles.png"), scale: "css" });
+  await page.getByRole("dialog").getByRole("searchbox").fill("Mewtwo");
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Mewtwo" })
