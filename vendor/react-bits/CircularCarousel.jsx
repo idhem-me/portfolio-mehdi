@@ -327,6 +327,10 @@ const CircularCarousel = ({
 
       if (state.drag || state.intro) {
         state.velocity = state.drag ? state.velocity : 0;
+      } else if (state.target !== null && s.reduced) {
+        state.angle = state.target;
+        state.velocity = 0;
+        state.target = null;
       } else if (state.target !== null) {
         let remaining = dt;
         const damping = 2 * Math.sqrt(SPRING);
@@ -348,7 +352,8 @@ const CircularCarousel = ({
         state.velocity += (cruise - state.velocity) * (1 - Math.exp(-dt / tau));
         state.angle += state.velocity * dt;
         if (cruise === 0 && s.snap && Math.abs(state.velocity) < SETTLE_SPEED) {
-          state.target = nearest(state.angle);
+          const nearestAngle = nearest(state.angle);
+          if (nearestAngle !== state.angle) state.target = nearestAngle;
         }
         busy = busy || cruise !== 0 || Math.abs(state.velocity) > 0.01 || state.target !== null;
       }
@@ -616,7 +621,7 @@ const CircularCarousel = ({
     if (Math.abs(velocity) > 60) state.dir = Math.sign(velocity);
     const coasting = s.autoplay === 'drift' && !(s.pauseOnHover && state.hover && event.pointerType === 'mouse');
     if (s.snap && !coasting) {
-      const tau = 0.18 + s.momentum * 1.5;
+      const tau = s.reduced ? 0 : 0.18 + s.momentum * 1.5;
       state.target = Math.round((state.angle + velocity * tau * 0.55) / s.step) * s.step;
     }
     wakeRef.current();
