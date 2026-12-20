@@ -165,7 +165,9 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await page.locator("#collection [aria-controls=album-filters]").click();
   await page.getByRole("searchbox").fill("9999");
   await expect(images).toHaveCount(0);
-  await page.getByText("Réinitialiser les filtres").click();
+  await page
+    .getByRole("button", { name: "Réinitialiser les filtres", exact: true })
+    .click();
   await page.keyboard.press("Escape");
   await expect(images).toHaveCount(6);
   await nav.nth(2).click();
@@ -227,7 +229,17 @@ test("album refill, filters and seal", async ({ page }) => {
     [1, "Shiny", 0],
   ] as const) {
     await filters.nth(index).click();
-    await page.getByRole("radio", { name: value, exact: true }).click();
+    if (index === 0)
+      await page.getByRole("radio", { name: value, exact: true }).click();
+    else {
+      const modal = page.getByRole("dialog");
+      if (value === "Shiny")
+        await modal
+          .getByRole("button", { name: "Commune", exact: true })
+          .click();
+      await modal.getByRole("button", { name: value, exact: true }).click();
+      await modal.getByRole("button", { name: /Voir les résultats/ }).click();
+    }
     await expect(images).toHaveCount(count);
     if (value === "Commune") {
       await page.keyboard.press("Escape");
@@ -718,7 +730,22 @@ test("five sprites per row, independent generations and shiny filter", async ({
   await menu.click();
   await expect(filters.first()).toHaveText("Toutes");
   await filters.nth(1).click();
-  await page.getByRole("radio", { name: "Shiny", exact: true }).click();
+  const modal = page.getByRole("dialog");
+  const chip = (name: string) =>
+    modal.getByRole("button", { name, exact: true });
+  await chip("Shiny").click();
+  await chip("Commune").click();
+  await chip("Feu").click();
+  await chip("Plante").click();
+  await expect(modal.locator("[aria-pressed=true]")).toHaveCount(4);
+  await page.screenshot({ path: info.outputPath("many.png"), scale: "css" });
+  await modal.getByRole("button", { name: /Voir les résultats/ }).click();
+  await expect(imgs).toHaveCount(4);
+  await filters.nth(1).click();
+  await expect(modal.locator("[aria-pressed=true]")).toHaveCount(4);
+  await chip("Réinitialiser les filtres").click();
+  await chip("Shiny").click();
+  await modal.getByRole("button", { name: /Voir les résultats/ }).click();
   await menu.click();
   await expect(imgs).toHaveCount(1);
   await expect(triggers.first()).toContainText("1/151");
@@ -803,7 +830,9 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
   await expect(page.getByRole("radio", { name: "Gigamax" })).toHaveCount(0);
   await page.getByRole("radio", { name: "Méga", exact: true }).click();
   await expect(collection.locator("img")).toHaveCount(1);
-  await collection.getByText("Réinitialiser les filtres").click();
+  await collection
+    .getByRole("button", { name: "Réinitialiser les filtres", exact: true })
+    .click();
   await collection.getByRole("button", { name: /^Affichage ·/ }).click();
   await page.getByRole("radio", { name: "Toutes les cartes" }).click();
   await menu.click();

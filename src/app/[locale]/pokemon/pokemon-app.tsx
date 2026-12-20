@@ -1,7 +1,7 @@
 "use client";
 
 import { generationLimit } from "./rotation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Package,
@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/dialog";
 import { accountPath, cloudAlbum, loadCloud } from "./cloud";
 import { AccountMenu } from "./account-menu";
+import { CardFilters, none, type Selections } from "./card-filters";
 import { Choice } from "./choice";
 import { Launch } from "./launch";
 import { Market } from "./market";
@@ -153,8 +154,7 @@ function formGroup(id: number) {
 }
 const emptyFilters = {
   generation: "",
-  rarity: "",
-  type: "",
+
   display: "",
   form: "",
 };
@@ -192,43 +192,57 @@ function Library({
   }
   const [query, search] = useState("");
   const [filters, set] = useState(emptyFilters);
-  const types = p.raw("types") as string[];
+  const [selected, select] = useState(none);
   const images = view === "images";
   const forms = [
     ...new Set(cards.map((c) => formGroup(c.entry.id)).filter(Boolean)),
   ];
   const form = forms.find((value) => value === filters.form) ?? "";
-  const shiny = filters.rarity === "shiny";
-  const owned = new Map<number, Card[]>();
-  for (const card of cards) {
-    if (filters.rarity && card.shiny !== shiny) continue;
-    const group = owned.get(card.entry.id) ?? [];
-    group.push(card);
-    owned.set(card.entry.id, group);
-  }
   const normalized = normalize(query);
-  const visible = active
-    ? entries.flatMap((entry): Card[] => {
-        if (
-          (filters.generation &&
-            entry.generation !== Number(filters.generation)) ||
-          (filters.type && !entry.types.includes(Number(filters.type))) ||
-          (form && formGroup(entry.id) !== form) ||
-          (!normalize(entry.name).includes(normalized) &&
-            !String(entry.dexId ?? entry.id)
-              .padStart(4, "0")
-              .includes(query.trim().replace(/^#/, "")))
-        )
-          return [];
-        const matching = owned.get(entry.id);
-        const card = matching?.[0] ?? { ...describe(entry), shiny, copies: 0 };
-        if (filters.rarity && !shiny && rarity[card.rank] !== filters.rarity)
-          return [];
-        if (!matching) return filters.display ? [card] : [];
-        if (filters.display === "missing") return [];
-        return images ? [card] : matching;
-      })
-    : [];
+  function results({ rarity: ranks, type: types }: Selections) {
+    const owned = new Map<number, Card[]>();
+    const shiny = ranks.includes("shiny");
+    for (const card of cards) {
+      if (
+        ranks.length &&
+        !ranks.includes(card.shiny ? "shiny" : rarity[card.rank])
+      )
+        continue;
+      const group = owned.get(card.entry.id) ?? [];
+      group.push(card);
+      owned.set(card.entry.id, group);
+    }
+    const visible = active
+      ? entries.flatMap((entry): Card[] => {
+          if (
+            (filters.generation &&
+              entry.generation !== Number(filters.generation)) ||
+            (types.length &&
+              !entry.types.some((id) => types.includes(String(id)))) ||
+            (form && formGroup(entry.id) !== form) ||
+            (!normalize(entry.name).includes(normalized) &&
+              !String(entry.dexId ?? entry.id)
+                .padStart(4, "0")
+                .includes(query.trim().replace(/^#/, "")))
+          )
+            return [];
+          const group = owned.get(entry.id);
+          if (group)
+            return filters.display === "missing"
+              ? []
+              : images
+                ? [group[0]]
+                : group;
+          if (!filters.display) return [];
+          const card = describe(entry);
+          if (ranks.length && !shiny && !ranks.includes(rarity[card.rank]))
+            return [];
+          return [{ ...card, shiny, copies: 0 }];
+        })
+      : [];
+    return { owned, visible };
+  }
+  const { owned, visible } = results(selected);
   const generations = series.map((item, i) =>
     i === 0
       ? t("firstGen")
@@ -248,19 +262,6 @@ function Library({
       key: "generation",
       label: p("generation"),
       options: [all, ...options(generations)],
-    },
-    {
-      key: "rarity",
-      label: t("rarity"),
-      options: [
-        all,
-        ...[...rarity, "shiny"].map((value) => ({ value, label: t(value) })),
-      ],
-    },
-    {
-      key: "type",
-      label: p("type"),
-      options: [{ value: "", label: p("allTypes") }, ...options(types)],
     },
     {
       key: "display",
@@ -285,6 +286,8 @@ function Library({
       ],
     });
   const applied =
+    selected.rarity.length +
+    selected.type.length +
     fields.filter(({ key }) => (key === "form" ? form : filters[key])).length +
     Number(!!query.trim());
   const count = owned.size;
@@ -353,26 +356,28 @@ function Library({
             />,
             <div key="fields" className={s.filters}>
               {fields.map(({ key, label, options }) => (
-                <div
-                  key={key}
-                  className={
-                    key === "rarity" || key === "type"
-                      ? "min-w-0 space-y-1"
-                      : "col-span-full min-w-0 space-y-1"
-                  }
-                >
-                  <div className="text-xs font-medium text-muted-foreground">
-                    {label}
+                <Fragment key={key}>
+                  <div className="col-span-full min-w-0 space-y-1">
+                    <div className="text-xs font-medium text-muted-foreground">
+                      {label}
+                    </div>
+                    <Choice
+                      label={label}
+                      value={key === "form" ? form : filters[key]}
+                      options={options}
+                      onChange={(next) =>
+                        set((current) => ({ ...current, [key]: next }))
+                      }
+                    />
                   </div>
-                  <Choice
-                    label={label}
-                    value={key === "form" ? form : filters[key]}
-                    options={options}
-                    onChange={(next) =>
-                      set((current) => ({ ...current, [key]: next }))
-                    }
-                  />
-                </div>
+                  {key === "generation" && (
+                    <CardFilters
+                      value={selected}
+                      onApply={select}
+                      count={(draft) => results(draft).visible.length}
+                    />
+                  )}
+                </Fragment>
               ))}
             </div>,
             <Button
@@ -383,6 +388,7 @@ function Library({
               onClick={() => {
                 search("");
                 set(emptyFilters);
+                select(none);
               }}
             >
               {p("resetFilters")}
