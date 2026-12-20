@@ -613,7 +613,18 @@ test("five sprites per row, independent generations and shiny filter", async ({
   const triggers = collection.locator('[data-slot="accordion-trigger"]');
   await expect(triggers).toHaveCount(2);
   const imgs = collection.locator("img");
-  await expect(imgs).toHaveCount(9);
+  await expect(imgs).toHaveCount(251);
+  await expect(triggers.first()).toContainText("6/151");
+  await expect(triggers.last()).toContainText("2/100");
+  await expect(collection.locator("[data-missing]")).toHaveCount(243);
+  expect(
+    await imgs.evaluateAll((nodes) =>
+      nodes.map((n) =>
+        Number((n as HTMLImageElement).src.split("/").pop()!.split(".")[0]),
+      ),
+    ),
+  ).toEqual(Array.from({ length: 251 }, (_, i) => i + 1));
+  await expect(imgs.nth(6)).toHaveCSS("filter", /brightness\(0\)/);
   await expect
     .poll(() =>
       imgs.evaluateAll(
@@ -628,13 +639,16 @@ test("five sprites per row, independent generations and shiny filter", async ({
     .toBe(5);
   await page.screenshot({ path: info.outputPath("images.png"), scale: "css" });
   await triggers.first().click();
-  await expect(imgs).toHaveCount(2);
+  await expect(imgs).toHaveCount(100);
   await triggers.first().click();
   await filters.nth(2).click();
   await page.getByRole("radio", { name: "Shiny", exact: true }).click();
-  await expect(imgs).toHaveCount(1);
-  await expect(imgs).toHaveAttribute("src", /shiny\/6\./);
-  await imgs.click();
+  await expect(imgs).toHaveCount(251);
+  await expect(triggers.first()).toContainText("1/151");
+  await expect(triggers.last()).toContainText("0/100");
+  await expect(collection.locator("[data-missing]")).toHaveCount(250);
+  await expect(imgs.nth(5)).toHaveAttribute("src", /shiny\/6\./);
+  await imgs.nth(5).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("dialog").getByRole("switch")).toHaveCount(0);
   await page.keyboard.press("Escape");

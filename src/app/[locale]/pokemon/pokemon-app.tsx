@@ -144,12 +144,12 @@ function Library({
   sell,
   cards,
   active,
-  total,
+  entries,
 }: {
   cards: Card[];
   active: boolean;
   sell?: () => void;
-  total: number;
+  entries: PokemonEntry[];
 }) {
   const t = useTranslations("pokemonDemo"),
     p = useTranslations("pokemon");
@@ -176,7 +176,26 @@ function Library({
   const [filters, set] = useState(["", "", "", ""]);
   const [gen, rank, variant, type] = filters;
   const types = p.raw("types") as string[];
-  const visible = cards.filter(
+  // One slot per species. Prefer the regular card when both finishes are owned.
+  const owned = new Map<number, Card>();
+  for (const card of cards) {
+    if (variant && card.shiny !== (variant === "2")) continue;
+    if (!card.shiny || !owned.has(card.entry.id))
+      owned.set(card.entry.id, card);
+  }
+  const images = view === "images";
+  const slots =
+    images && active
+      ? entries.map(
+          (entry) =>
+            owned.get(entry.id) ?? {
+              ...describe(entry),
+              shiny: variant === "2",
+              copies: 0,
+            },
+        )
+      : cards;
+  const visible = slots.filter(
     ({ entry, rank: r, shiny }) =>
       (!gen || entry.generation === Number(gen)) &&
       (!rank || r + 1 === Number(rank)) &&
@@ -194,13 +213,15 @@ function Library({
     [t("classics"), t("shiny")],
     types,
   ];
-  const count = new Set(cards.map((c) => c.entry.id)).size;
+  const count = images
+    ? owned.size
+    : new Set(cards.map((c) => c.entry.id)).size;
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">{t("collection")}</h1>
         <span className="tabular-nums text-muted-foreground">
-          {count} / {total}
+          {count} / {entries.length}
         </span>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -292,12 +313,18 @@ function Library({
             {series.map((item, i) => {
               const group = visible.filter((c) => c.entry.generation === i + 1);
               if (!group.length) return null;
+              const region = entries.filter(
+                (entry) => entry.generation === i + 1,
+              );
+              const collected = region.filter((entry) =>
+                owned.has(entry.id),
+              ).length;
               return (
                 <AccordionItem key={item.id} value={item.id}>
                   <AccordionTrigger className="min-h-11 items-center gap-2">
                     {lists[0][i]}
                     <span className="text-xs tabular-nums text-muted-foreground">
-                      {group.length}
+                      {collected}/{region.length}
                     </span>
                   </AccordionTrigger>
                   <AccordionContent>
@@ -312,7 +339,7 @@ function Library({
         ))
       ) : (
         <p className="py-12 text-center text-muted-foreground">
-          {cards.length ? p("noResults") : t("empty")}
+          {images || cards.length ? p("noResults") : t("empty")}
         </p>
       )}
     </div>
@@ -727,7 +754,7 @@ export default function PokemonApp({
                     }
                   : undefined
               }
-              total={entries.length}
+              entries={entries}
               cards={cards}
               active={tab === 1}
             />

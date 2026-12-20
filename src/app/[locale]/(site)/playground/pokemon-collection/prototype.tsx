@@ -349,65 +349,83 @@ export function Grid({
             : "grid grid-cols-2 gap-3 sm:grid-cols-3"
       }
     >
-      {cards.map((card) => (
-        <Dialog key={card.entry.id + String(card.shiny)}>
-          <DialogTrigger
-            aria-label={
-              images
-                ? card.entry.name + " · " + t(card.shiny ? "shiny" : "normal")
-                : undefined
-            }
-            className={
-              images
-                ? "grid aspect-square min-h-11 w-full place-items-center rounded-lg hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&_img]:w-full [&_img]:[image-rendering:pixelated]"
-                : list
-                  ? "flex w-full items-center gap-3 px-3 py-2 text-start hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-                  : s.tile
-            }
+      {cards.map((card) =>
+        images && card.copies === 0 ? (
+          <span
+            key={card.entry.id}
+            data-missing={card.entry.id}
+            className="grid aspect-square place-items-center"
           >
-            {images ? (
-              <Illustration {...card} />
-            ) : list ? (
-              <>
-                <Illustration {...card} small />
-                <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center">
-                  <span className="flex flex-1 flex-wrap items-baseline gap-x-2">
-                    <bdi className="text-xs tabular-nums text-muted-foreground">
-                      #
-                      {String(card.entry.dexId ?? card.entry.id).padStart(
-                        4,
-                        "0",
+            <Image
+              unoptimized
+              draggable={false}
+              width={96}
+              height={96}
+              src={artSource(card.entry, false, false)}
+              alt={t("uncollected", { name: card.entry.name })}
+              className="w-full opacity-35 brightness-0 [image-rendering:pixelated] dark:invert"
+            />
+          </span>
+        ) : (
+          <Dialog key={card.entry.id + String(card.shiny)}>
+            <DialogTrigger
+              aria-label={
+                images
+                  ? card.entry.name + " · " + t(card.shiny ? "shiny" : "normal")
+                  : undefined
+              }
+              className={
+                images
+                  ? "grid aspect-square min-h-11 w-full place-items-center rounded-lg hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&_img]:w-full [&_img]:[image-rendering:pixelated]"
+                  : list
+                    ? "flex w-full items-center gap-3 px-3 py-2 text-start hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                    : s.tile
+              }
+            >
+              {images ? (
+                <Illustration {...card} />
+              ) : list ? (
+                <>
+                  <Illustration {...card} small />
+                  <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center">
+                    <span className="flex flex-1 flex-wrap items-baseline gap-x-2">
+                      <bdi className="text-xs tabular-nums text-muted-foreground">
+                        #
+                        {String(card.entry.dexId ?? card.entry.id).padStart(
+                          4,
+                          "0",
+                        )}
+                      </bdi>
+                      <span className="font-semibold">{card.entry.name}</span>
+                      {card.shiny && (
+                        <span className="text-xs text-muted-foreground">
+                          ✦ {t("shiny")}
+                        </span>
                       )}
-                    </bdi>
-                    <span className="font-semibold">{card.entry.name}</span>
-                    {card.shiny && (
-                      <span className="text-xs text-muted-foreground">
-                        ✦ {t("shiny")}
-                      </span>
-                    )}
+                    </span>
+                    <span className="text-xs sm:w-48">
+                      <PokemonTypes ids={card.entry.types} labels={types} />
+                    </span>
                   </span>
-                  <span className="text-xs sm:w-48">
-                    <PokemonTypes ids={card.entry.types} labels={types} />
-                  </span>
-                </span>
-                <bdi className="text-sm font-medium tabular-nums">
-                  ×{(card.copies ?? 1) - (reserveOne ? 1 : 0)}
-                </bdi>
-              </>
-            ) : (
-              <Face {...card} />
-            )}
-          </DialogTrigger>
-          <DialogContent
-            data-slot="pokemon-card-preview"
-            aria-describedby={undefined}
-            className="w-[min(90vw,85dvh,24rem)] border-0 bg-transparent p-0 shadow-none"
-          >
-            <Inspection {...card} filterShiny={filterShiny} />
-            <DialogClose className="sr-only">{t("close")}</DialogClose>
-          </DialogContent>
-        </Dialog>
-      ))}
+                  <bdi className="text-sm font-medium tabular-nums">
+                    ×{(card.copies ?? 1) - (reserveOne ? 1 : 0)}
+                  </bdi>
+                </>
+              ) : (
+                <Face {...card} />
+              )}
+            </DialogTrigger>
+            <DialogContent
+              data-slot="pokemon-card-preview"
+              aria-describedby={undefined}
+              className="w-[min(90vw,85dvh,24rem)] border-0 bg-transparent p-0 shadow-none"
+            >
+              <Inspection {...card} filterShiny={filterShiny} />
+              <DialogClose className="sr-only">{t("close")}</DialogClose>
+            </DialogContent>
+          </Dialog>
+        ),
+      )}
     </div>
   );
 }
