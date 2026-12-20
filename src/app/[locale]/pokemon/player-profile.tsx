@@ -161,39 +161,44 @@ function Editor({
         )}
         <fieldset className="space-y-3" disabled={busy}>
           <legend className="font-medium">{t("profile.avatar")}</legend>
-          {avatar !== null && <Preview id={avatar} byId={byId} />}
-          <div className="flex flex-wrap justify-center gap-2">
-            <Button
-              type="button"
-              className="min-h-11"
-              variant="secondary"
-              disabled={!cards.length}
-              onClick={() => {
-                search("");
-                show(true);
-              }}
-            >
-              {t(
-                !cards.length
-                  ? "profile.empty"
-                  : avatar
-                    ? "profile.change"
-                    : "profile.choose",
-              )}
-            </Button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
             {avatar !== null && (
+              <div className="w-28">
+                <Preview id={avatar} byId={byId} />
+              </div>
+            )}
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
               <Button
                 type="button"
-                className="min-h-11"
-                variant="ghost"
-                onClick={() => select(null)}
+                className="min-h-11 h-auto whitespace-normal"
+                variant="secondary"
+                disabled={!cards.length}
+                onClick={() => {
+                  search("");
+                  show(true);
+                }}
               >
-                {t("profile.remove")}
+                {t(
+                  !cards.length
+                    ? "profile.empty"
+                    : avatar
+                      ? "profile.change"
+                      : "profile.choose",
+                )}
               </Button>
-            )}
+              {avatar !== null && (
+                <Button
+                  type="button"
+                  className="min-h-11 h-auto whitespace-normal"
+                  variant="ghost"
+                  onClick={() => select(null)}
+                >
+                  {t("profile.remove")}
+                </Button>
+              )}
+            </div>
           </div>
         </fieldset>
-        <p className="text-sm text-muted-foreground">{t("profile.info")}</p>
         <Button
           type="submit"
           className="min-h-11 w-full"
@@ -207,6 +212,7 @@ function Editor({
           </p>
         )}
         {saved && <p role="status">{t("profile.saved")}</p>}
+        <p className="text-sm text-muted-foreground">{t("profile.info")}</p>
       </form>
       {profile && <FriendCode code={profile.code} />}
       <Dialog open={open} onOpenChange={show}>
