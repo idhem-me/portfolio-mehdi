@@ -36,7 +36,10 @@ import {
 } from "../(site)/playground/pokemon-collection/prototype";
 import { series as allSeries } from "../(site)/playground/pokemon-collection/pack";
 import { Carousel, Hold, Navigation } from "./controls";
-import { collectionHost } from "@/features/pokemon/domain";
+import {
+  collectionHost,
+  localCollectionOrigin,
+} from "@/features/pokemon/domain";
 import {
   Dialog,
   DialogContent,
@@ -555,14 +558,20 @@ export default function PokemonApp({
     }
     let cancelled = false;
     async function init() {
+      const localLogin =
+        process.env.NODE_ENV === "development" &&
+        location.origin === localCollectionOrigin;
       if (
+        localLogin ||
         location.host === collectionHost ||
         (trading && process.env.NODE_ENV === "development")
       ) {
         try {
           const data = await loadCloud();
           if (cancelled) return;
-          enableAccounts(location.host === collectionHost || !!data.user);
+          enableAccounts(
+            localLogin || location.host === collectionHost || !!data.user,
+          );
           if (new URLSearchParams(location.search).get("auth") === "error")
             reportError(true);
           if (data.user) {

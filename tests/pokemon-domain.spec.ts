@@ -36,3 +36,43 @@ test("collection production domain and account boundary", async ({
     ).status(),
   ).toBe(403);
 });
+
+test("local Pokémon Google callback stays scoped to localhost and rejects foreign writes", async ({
+  request,
+}) => {
+  test.skip(!process.env.POKEMON_LOCAL_AUTH_TEST);
+  const root = "http://localhost:3000/api/pokemon/account";
+  const login = await request.get(root + "/login", { maxRedirects: 0 });
+  expect(login.status()).toBe(303);
+  const url = new URL(login.headers().location);
+  expect(url.searchParams.get("provider")).toBe("google");
+  expect(url.searchParams.get("redirect_to")).toBe(root + "/callback");
+  expect(login.headers()["set-cookie"]).toContain("Path=/api/pokemon/account");
+  const callback = await request.get(root + "/callback", { maxRedirects: 0 });
+  expect(callback.headers().location).toBe(
+    "http://localhost:3000/pokemon?auth=error",
+  );
+  for (const origin of [
+    "http://localhost:3001",
+    "https://pokemon.mtmd.fr",
+    "http://127.0.0.1:3000",
+  ]) {
+    expect(
+      (await request.post(root + "/trade", { headers: { origin } })).status(),
+    ).toBe(403);
+  }
+  expect(
+    (
+      await request.post(root + "/trade", {
+        headers: { origin: "http://localhost:3000" },
+      })
+    ).status(),
+  ).toBe(401);
+  expect(
+    (
+      await request.get(root + "/album", {
+        headers: { host: "localhost:3001" },
+      })
+    ).status(),
+  ).toBe(404);
+});

@@ -7,11 +7,14 @@ import {
   tradesEnabled,
 } from "@/app/[locale]/pokemon/inventory-server";
 import { z } from "zod";
-import { collectionHost, collectionOrigin } from "@/features/pokemon/domain";
-import { authClient, supabaseConfigured } from "@/features/tetris/server/auth";
+import { isLocalGamePreview } from "@/lib/game-publication";
 import {
-  googleIdentity,
-} from "@/features/tetris/auth/identity";
+  collectionHost,
+  collectionOrigin,
+  localCollectionOrigin,
+} from "@/features/pokemon/domain";
+import { authClient, supabaseConfigured } from "@/features/tetris/server/auth";
+import { googleIdentity } from "@/features/tetris/auth/identity";
 
 const endpoint = "/api/pokemon/account";
 const payload = z.object({
@@ -21,12 +24,15 @@ const payload = z.object({
 });
 type Context = { params: Promise<{ action: string }> };
 async function handle(request: NextRequest, { params }: Context) {
-  if (request.headers.get("host") !== collectionHost)
+  const host = request.headers.get("host");
+  const local =
+    isLocalGamePreview &&
+    host === "localhost:3000" &&
+    request.nextUrl.protocol === "http:";
+  const origin = local ? localCollectionOrigin : collectionOrigin;
+  if (!local && host !== collectionHost)
     return new NextResponse(null, { status: 404 });
-  if (
-    request.method === "POST" &&
-    request.headers.get("origin") !== collectionOrigin
-  )
+  if (request.method === "POST" && request.headers.get("origin") !== origin)
     return new NextResponse(null, { status: 403 });
   if (!supabaseConfigured())
     return NextResponse.json({ error: true }, { status: 503 });
@@ -37,7 +43,7 @@ async function handle(request: NextRequest, { params }: Context) {
   const home = (error = false) =>
     apply(
       NextResponse.redirect(
-        collectionOrigin + "/" + (error ? "?auth=error" : ""),
+        origin + (local ? "/pokemon" : "/") + (error ? "?auth=error" : ""),
         303,
       ),
     );
@@ -46,7 +52,7 @@ async function handle(request: NextRequest, { params }: Context) {
       const { data, error } = await client.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: collectionOrigin + endpoint + "/callback",
+          redirectTo: origin + endpoint + "/callback",
           skipBrowserRedirect: true,
         },
       });
