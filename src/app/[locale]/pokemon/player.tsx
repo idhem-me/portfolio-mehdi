@@ -1,3 +1,5 @@
+import { describe } from "./album";
+import styles from "../(site)/playground/pokemon-collection/prototype.module.css";
 import Image from "next/image";
 import { UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -16,16 +18,23 @@ export function Avatar({
 }) {
   const entry = id ? byId.get(Math.abs(id)) : undefined;
   const src = id && id < 0 ? entry?.shiny : entry?.sprite;
+  const foil =
+    id && id < 0
+      ? "vortex"
+      : entry && describe(entry).rank >= 4
+        ? "prism"
+        : null;
   const size = large ? 64 : 32;
   return (
     <span
       aria-hidden
       data-avatar={src ? id : "neutral"}
       className={
-        "inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-muted-foreground ring-1 ring-border " +
+        "relative isolate inline-grid [container-type:inline-size] shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-muted-foreground ring-1 ring-border " +
         (large ? "size-16" : "size-8")
       }
     >
+      {src && foil && <span className={styles.foil} data-still={foil} />}
       {src ? (
         <Image
           alt=""

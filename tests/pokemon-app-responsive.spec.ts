@@ -946,3 +946,53 @@ test("collection menu covers filters and market stays available to guests", asyn
     page.getByRole("button", { name: "Continuer en invité" }),
   ).toBeVisible();
 });
+
+test("profile with trading disabled and illustrated avatar", async ({
+  page,
+}, info) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  const user = { id: "10000000-0000-4000-8000-000000000000" };
+  const album = { counts: { "-25": 1, "150": 1 }, since: Date.now(), spent: 0 };
+  let avatar = -25;
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  await page.route("**/api/pokemon/account/*", async (route) => {
+    if (route.request().url().endsWith("/album"))
+      return route.fulfill({
+        json: { user, managed: false, trades: false, album, revision: 1 },
+      });
+    expect(route.request().url()).toMatch(/account\/profile$/);
+    const body = route.request().postDataJSON();
+    if (body.op === "profile") avatar = body.avatar;
+    await route.fulfill({
+      json: {
+        profile: { name: "Alex", code: "0123456789AB", avatar },
+        links: [],
+        offers: [],
+        ok: true,
+        album,
+        revision: 1,
+      },
+    });
+  });
+  await page.goto("/pokemon");
+  const header = page.locator("main header");
+  await expect(
+    header.locator('[data-avatar] [data-still="vortex"]'),
+  ).toBeVisible({ timeout: 30000 });
+  await header.locator("button[aria-expanded]").click();
+  await page.getByRole("button", { name: "Mon profil" }).click();
+  await expect(page.getByLabel(/Pseudo public/)).toHaveValue("Alex");
+  await page.getByRole("button", { name: "Changer de carte" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Mewtwo" })
+    .click();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(
+    header.locator('[data-avatar] [data-still="prism"]'),
+  ).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: info.outputPath("avatar.png"), scale: "css" });
+});
