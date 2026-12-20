@@ -237,7 +237,7 @@ function Library({
               : images
                 ? [group[0]]
                 : group;
-          if (!filters.display) return [];
+          if (filters.display === "owned") return [];
           const card = describe(entry);
           if (ranks.length && !shiny && !ranks.includes(rarity[card.rank]))
             return [];
@@ -271,8 +271,8 @@ function Library({
       key: "display",
       label: t("displayCards"),
       options: [
-        { value: "", label: t("ownedCards") },
-        { value: "all", label: t("allSlots") },
+        { value: "", label: t("allSlots") },
+        { value: "owned", label: t("ownedCards") },
         { value: "missing", label: t("missingOnly") },
       ],
     },

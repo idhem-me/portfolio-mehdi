@@ -714,8 +714,20 @@ test("five sprites per row, independent generations and shiny filter", async ({
   await expect(imgs).toHaveCount(8);
   await expect(triggers.first()).toContainText("6/151");
   await expect(triggers.last()).toContainText("2/100");
-  await expect(collection.locator("[data-missing]")).toHaveCount(0);
+  await expect(collection.locator("[data-missing]")).toHaveCount(243);
   await menu.click();
+  await expect(display).toContainText("Toutes les cartes");
+  const reset = collection.getByRole("button", {
+    name: "Réinitialiser les filtres",
+    exact: true,
+  });
+  await expect(reset).toBeDisabled();
+  await display.click();
+  await page.getByRole("radio", { name: "Cartes obtenues" }).click();
+  await expect(collection.locator("[data-missing]")).toHaveCount(0);
+  await reset.click();
+  await expect(display).toContainText("Toutes les cartes");
+  await expect(collection.locator("[data-missing]")).toHaveCount(243);
   await expect(collection.getByText("Variante", { exact: true })).toHaveCount(
     0,
   );
@@ -856,8 +868,9 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
   await collection
     .getByRole("button", { name: "Réinitialiser les filtres", exact: true })
     .click();
-  await collection.getByRole("button", { name: /^Affichage ·/ }).click();
-  await page.getByRole("radio", { name: "Toutes les cartes" }).click();
+  await expect(
+    collection.getByRole("button", { name: /^Affichage ·/ }),
+  ).toContainText("Toutes les cartes");
   await menu.click();
   await expect(collection.locator("[data-missing]")).toHaveCount(249);
   await expect(
