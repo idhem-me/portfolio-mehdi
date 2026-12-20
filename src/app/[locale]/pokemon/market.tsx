@@ -263,22 +263,14 @@ export function Market({
                         key={signed(c)}
                         onClick={() => pick(signed(c))}
                       >
-                        <Preview
-                          id={signed(c)}
-                          byId={byId}
-                          title={c.entry.name}
-                        />
+                        <Preview id={signed(c)} byId={byId} />
                       </button>
                     ))}
                 </div>
               </>
             ) : (
               <>
-                <Preview
-                  id={picked}
-                  title={byId.get(Math.abs(picked))!.name}
-                  byId={byId}
-                />
+                <Preview id={picked} byId={byId} />
                 <label className="block text-sm">
                   {t("price")} · PokéCoins
                   <Input

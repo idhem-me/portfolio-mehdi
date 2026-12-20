@@ -162,15 +162,19 @@ export function Preview({
 }: {
   id: number;
   byId: Props["byId"];
-  title: string;
+  title?: string;
 }) {
   const labels = useTranslations("pokemonDemo");
   const entry = byId.get(Math.abs(id));
   const card = entry && describe(entry);
   return (
     <div className="min-w-0 space-y-1 text-center">
-      <p className="text-xs font-medium text-muted-foreground">
-        {title}
+      <p
+        className={
+          title ? "text-xs font-medium text-muted-foreground" : "sr-only"
+        }
+      >
+        {title ?? entry?.name}
         {card && " · " + labels(id < 0 ? "shiny" : rarity[card.rank])}
       </p>
       {card ? (
