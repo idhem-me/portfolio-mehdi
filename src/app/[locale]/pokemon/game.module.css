@@ -470,6 +470,7 @@
   z-index: 30;
 }
 .menuSlot[data-compact] {
+  z-index: 25;
   width: 136px;
   margin-inline-start: auto;
 }

@@ -907,3 +907,31 @@ test("opening odds list released cards independently of the album", async ({
   ).toHaveCount(0);
   await expect(page.locator("#settings")).toBeVisible();
 });
+
+test("collection menu covers filters and market stays available to guests", async ({
+  page,
+}) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  await page.goto("/pokemon");
+  await page.locator("main nav button").nth(1).click();
+  const header = page.locator("main header button[aria-expanded]");
+  await header.click();
+  await expect(
+    page.getByRole("button", { name: "Se connecter", exact: true }),
+  ).toBeVisible();
+  const filters = page.locator("#collection [aria-controls=album-filters]");
+  await expect
+    .poll(() =>
+      filters.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return !!document
+          .elementFromPoint(rect.right - 30, rect.top + rect.height / 2)
+          ?.closest("header");
+      }),
+    )
+    .toBe(true);
+  await header.click();
+});
