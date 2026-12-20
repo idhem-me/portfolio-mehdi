@@ -208,6 +208,9 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
 
 test("album refill, filters and seal", async ({ page }) => {
   test.skip(!process.env.POKEMON_DEMO);
+  await page.route("**/api/pokemon/account/album", (route) =>
+    route.fulfill({ json: { user: null, revision: 0 } }),
+  );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     localStorage.setItem("analytics_consent", "denied");
@@ -305,7 +308,9 @@ test("album refill, filters and seal", async ({ page }) => {
   ).toBe(1);
   const prompt = page.getByRole("dialog", { name: "Sauvegarde ta collection" });
   await expect(prompt).toBeVisible();
-  await expect(prompt.getByText("Continuer avec Google")).toBeDisabled();
+  await expect(prompt.getByText("Continuer avec Google")).toBeEnabled({
+    enabled: new URL(page.url()).origin === "http://localhost:3000",
+  });
   await prompt.getByText("Continuer en invité").click();
   await expect(prompt).toHaveCount(0);
   await expect(page.locator("[data-hand-card]")).toHaveCount(6);
