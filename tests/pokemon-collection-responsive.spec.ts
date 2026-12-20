@@ -5,7 +5,7 @@ test("local Pokémon collection", async ({ page, isMobile }, testInfo) => {
     localStorage.setItem("analytics_consent", "denied"),
   );
   await page.goto("/playground/pokemon-collection");
-  const grid = page.locator("#collection button");
+  const grid = page.locator("#collection button:has(img)");
   await expect(grid).toHaveCount(12);
   await expect(page.locator("#collection canvas[data-rendered]")).toHaveCount(
     8,
@@ -99,15 +99,32 @@ test("local Pokémon collection", async ({ page, isMobile }, testInfo) => {
       "data-rarity",
       ["epic", "legend", "ultra", "epic"][i - 2],
     );
+    if (i === 4) {
+      // Capture the transient palette even if WebKit takes longer than the wave to paint.
+      await page.locator("#opening").evaluate((root) => {
+        const html = document.documentElement;
+        const dark = html.classList.contains("dark");
+        const observer = new MutationObserver(() => {
+          const scene = root.querySelector("[data-shiny-scene]");
+          if (!scene || html.classList.contains("dark") === dark) return;
+          root.setAttribute(
+            "data-wave-base",
+            getComputedStyle(scene).getPropertyValue("--reveal-base"),
+          );
+          observer.disconnect();
+        });
+        observer.observe(html, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+      });
+    }
     if (i === 5) {
       const scene = page.locator("#opening [data-shiny-scene]");
       await expect(scene).toBeVisible();
-      await expect(page.locator("html")).toHaveClass(
-        wasDark ? /light/ : /dark/,
-      );
-      const wave = await scene.evaluate((el) =>
-        getComputedStyle(el).getPropertyValue("--reveal-base"),
-      );
+      const opening = page.locator("#opening");
+      await expect(opening).toHaveAttribute("data-wave-base", /\S/);
+      const wave = await opening.getAttribute("data-wave-base");
       await expect(page.locator("html")).toHaveClass(
         wasDark ? /dark/ : /light/,
       );
@@ -307,7 +324,7 @@ test("collection themes and reduced motion", async ({ page, isMobile }) => {
         ds,
       );
       await expect(page.locator("html")).toHaveClass(new RegExp(mode));
-      const first = page.locator("#collection button").first();
+      const first = page.locator("#collection button:has(img)").first();
       await page.locator("[data-collection]").click();
       await page.locator("[data-picker] button").first().click();
       await page.getByRole("button", { name: "Ouvrir le booster" }).click();
