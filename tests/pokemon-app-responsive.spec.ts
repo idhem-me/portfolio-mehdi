@@ -791,8 +791,19 @@ test("opening odds list released cards independently of the album", async ({
   await page.addInitScript(() =>
     localStorage.setItem("analytics_consent", "denied"),
   );
-  await page.goto("/pokemon#settings");
-  await page.getByRole("button", { name: "Probabilités d’obtention" }).click();
+  await page.goto("/pokemon");
+  const header = page.locator("main header");
+  const menu = header.locator("button[aria-expanded]");
+  await menu.click();
+  await expect(
+    header.getByRole("button", { name: "Paramètres" }),
+  ).toBeVisible();
+  await header
+    .getByRole("button", { name: "Probabilités d’obtention" })
+    .click();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page).toHaveURL(/#odds$/);
+  await page.reload();
   const panel = page.locator("#odds");
   const rows = panel.locator("tbody tr");
   await expect(rows).toHaveCount(308);
@@ -819,6 +830,15 @@ test("opening odds list released cards independently of the album", async ({
   expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
   );
-  await panel.getByRole("button", { name: "Paramètres" }).click();
+  await expect(panel.getByRole("button", { name: "Paramètres" })).toHaveCount(
+    0,
+  );
+  await menu.click();
+  await header.getByRole("button", { name: "Paramètres" }).click();
+  await expect(
+    page
+      .locator("#settings")
+      .getByRole("button", { name: "Probabilités d’obtention" }),
+  ).toHaveCount(0);
   await expect(page.locator("#settings")).toBeVisible();
 });

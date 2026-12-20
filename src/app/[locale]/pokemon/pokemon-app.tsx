@@ -706,6 +706,11 @@ export default function PokemonApp({
             logout={() => {
               void cloud.current?.logout().catch(() => reportError(true));
             }}
+            onOdds={() => {
+              history.pushState(null, "", "#odds");
+              change(5);
+              window.scrollTo(0, 0);
+            }}
             onSettings={() => {
               history.pushState(null, "", "#settings");
               change(4);
@@ -721,26 +726,12 @@ export default function PokemonApp({
         )}
         {tab === 4 && (
           <Settings
-            openOdds={() => {
-              history.pushState(null, "", "#odds");
-              change(5);
-              window.scrollTo(0, 0);
-            }}
             style={style}
             chooseStyle={chooseStyle}
             count={animations.length}
           />
         )}
-        {tab === 5 && (
-          <OddsPage
-            entries={entries}
-            back={() => {
-              history.replaceState(null, "", "#settings");
-              change(4);
-              window.scrollTo(0, 0);
-            }}
-          />
-        )}
+        {tab === 5 && <OddsPage entries={entries} />}
         {cloudError && <p role="alert">{t("cloudError")}</p>}
         {volatile && <p role="alert">{t("volatile")}</p>}
         <section hidden={tab !== 0} className={s.opening} id="opening">

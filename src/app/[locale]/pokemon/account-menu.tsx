@@ -10,7 +10,14 @@ import {
 import { Switch } from "radix-ui";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
-import { Settings, UserRound, LogIn, LogOut, Moon } from "lucide-react";
+import {
+  ChartNoAxesColumn,
+  Settings,
+  UserRound,
+  LogIn,
+  LogOut,
+  Moon,
+} from "lucide-react";
 import s from "./game.module.css";
 
 function ThemeSwitch() {
@@ -61,11 +68,13 @@ function ThemeSwitch() {
 
 export function AccountMenu({
   onSettings,
+  onOdds,
   login,
   name,
   logout,
 }: {
   onSettings: () => void;
+  onOdds: () => void;
   login: () => void;
   name?: string;
   logout: () => void;
@@ -110,7 +119,7 @@ export function AccountMenu({
         initial={false}
         animate={{
           width: open ? 300 : 150,
-          height: open ? (name ? 258 : 210) : 52,
+          height: open ? "auto" : 52,
         }}
         transition={{ width: spring(320, 26), height: spring(240, 22) }}
       >
@@ -158,6 +167,17 @@ export function AccountMenu({
               {t("settings")}
             </button>,
             <button
+              key="odds"
+              className={s.menuRow}
+              onClick={() => {
+                setOpen(false);
+                onOdds();
+              }}
+            >
+              <ChartNoAxesColumn size={19} className="shrink-0" aria-hidden />
+              {t("odds.title")}
+            </button>,
+            <button
               key="session"
               className={s.menuRow}
               onClick={() => {
@@ -169,7 +189,7 @@ export function AccountMenu({
               {name ? <LogOut size={19} /> : <LogIn size={19} />}
               {t(name ? "signOut" : "signIn")}
             </button>,
-          ].map((item, i) => (
+          ].map((item, i, items) => (
             <motion.div
               key={item.key}
               initial={false}
@@ -177,7 +197,7 @@ export function AccountMenu({
               transition={spring(
                 260,
                 22,
-                open ? 0.08 + i * 0.05 : (3 - i) * 0.03,
+                open ? 0.08 + i * 0.05 : (items.length - 1 - i) * 0.03,
               )}
             >
               {item}

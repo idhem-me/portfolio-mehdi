@@ -2,8 +2,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, Sparkles, Package } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Sparkles, Package } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import type { PokemonEntry } from "@/features/pokemon/data";
 import { rarity } from "../(site)/playground/pokemon-collection/prototype";
@@ -13,13 +12,7 @@ import { describe, godChance, shinyDenominator } from "./album";
 import { packOdds } from "./odds";
 import { generationLimit } from "./rotation";
 
-export function OddsPage({
-  entries,
-  back,
-}: {
-  entries: PokemonEntry[];
-  back: () => void;
-}) {
+export function OddsPage({ entries }: { entries: PokemonEntry[] }) {
   const t = useTranslations("pokemonDemo"),
     p = useTranslations("pokemon");
   const locale = useLocale();
@@ -52,10 +45,6 @@ export function OddsPage({
   );
   return (
     <section id="odds" className="mx-auto max-w-xl space-y-4">
-      <Button variant="ghost" className="min-h-11" onClick={back}>
-        <ArrowLeft className="rtl:rotate-180" />
-        {t("settings")}
-      </Button>
       <h1 className="text-2xl font-semibold tracking-tight">
         {t("odds.title")}
       </h1>
