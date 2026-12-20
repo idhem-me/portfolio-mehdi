@@ -323,17 +323,9 @@ for (const [id, region, total] of [["02", "Johto", 100]] as const) {
       await expect(page.locator("[data-stock]")).toHaveText("19");
       await page.reload();
       await dot.click();
-      const extra = await page.evaluate(
-        () =>
-          Object.keys(
-            JSON.parse(localStorage.getItem("pokemon-collection-v1")!).counts,
-          ).filter((k) => Math.abs(Number(k)) > 30000).length,
-      );
-      await expect(progress).toHaveText("6/" + (total + extra));
+      await expect(progress).toHaveText("6/" + total);
       await page.locator("main nav button").nth(1).click();
-      await expect(page.locator("#collection")).toContainText(
-        "8 / " + (251 + extra),
-      );
+      await expect(page.locator("#collection")).toContainText("8 / 251");
       await page.locator("#collection [aria-controls=album-filters]").click();
       await page.locator("#collection [data-choice]").first().click();
       await page
@@ -808,7 +800,7 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
   await page.goto("/pokemon");
   await page.locator("main nav button").nth(1).click();
   const collection = page.locator("#collection");
-  await expect(collection).toContainText("3 / 252");
+  await expect(collection).toContainText("3 / 251");
   for (const node of [collection, page.locator("main header")]) {
     expect(
       await node.evaluate((el) => {
@@ -848,6 +840,7 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
   }
   await collection.locator("img").nth(1).click();
   await expect(page.getByRole("dialog")).toContainText("Dracaufeu · Méga X");
+  await expect(page.getByRole("dialog").locator("[data-secret]").first()).toContainText("Secrète");
   await page.screenshot({ path: info.outputPath("mega.png"), scale: "css" });
 });
 

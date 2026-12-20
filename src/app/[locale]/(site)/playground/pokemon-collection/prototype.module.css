@@ -300,3 +300,42 @@
 .foil[data-still="vortex"] {
   scale: 1.2;
 }
+
+.secretFoil {
+  --secret-core: #71ecd4;
+  --secret-edge: #352175;
+  --secret-flare: #c5a5ff;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    repeating-radial-gradient(
+      ellipse at 32% 40%,
+      transparent 0 4%,
+      color-mix(in srgb, var(--secret-core) 45%, transparent) 4.2% 4.6%
+    ),
+    conic-gradient(
+      from 25deg,
+      var(--secret-edge),
+      var(--secret-core),
+      var(--secret-edge),
+      var(--secret-flare),
+      var(--secret-edge)
+    );
+}
+.secretFoil[data-shiny="true"] {
+  --secret-core: #fff39c;
+  --secret-flare: #ff83ac;
+}
+.secretBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-lg);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 800;
+  min-width: 1.55em;
+  padding-inline: 0.3em;
+}

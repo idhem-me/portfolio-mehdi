@@ -130,7 +130,7 @@ export function OddsPage({ entries }: { entries: PokemonEntry[] }) {
                     </span>
                     <span>{entry.name}</span>
                     <span className="block text-xs font-normal text-muted-foreground">
-                      {t(rarity[rank])}
+                      {entry.dexId ? <>S · {t("secret")}</> : t(rarity[rank])}
                     </span>
                   </div>
                 </div>

@@ -40,7 +40,11 @@ export function Avatar({
             : "size-8 rounded-full")
       }
     >
-      {src && foil && <span className={styles.foil} data-still={foil} />}
+      {src && entry?.dexId ? (
+        <span className={styles.secretFoil} data-shiny={Number(id) < 0} />
+      ) : (
+        src && foil && <span className={styles.foil} data-still={foil} />
+      )}
       {src ? (
         <Image
           alt=""

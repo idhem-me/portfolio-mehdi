@@ -300,7 +300,7 @@ function Library({
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">{t("collection")}</h1>
         <span className="tabular-nums text-muted-foreground">
-          {count} / {entries.length}
+          {count} / {entries.filter((e) => !e.dexId).length}
         </span>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -421,7 +421,7 @@ function Library({
                   <AccordionTrigger className="min-h-11 items-center gap-2 hover:no-underline">
                     {generations[i]}
                     <span className="text-xs tabular-nums text-muted-foreground">
-                      {collected}/{region.length}
+                      {collected}/{region.filter((e) => !e.dexId).length}
                     </span>
                   </AccordionTrigger>
                   <AccordionContent>
@@ -642,7 +642,7 @@ export default function PokemonApp({
   const progress = series.map(() => ({ owned: 0, total: 0 }));
   for (const entry of discovered) {
     const group = progress[entry.generation - 1];
-    group.total++;
+    if (!entry.dexId) group.total++;
     if (owned.has(entry.id)) group.owned++;
   }
   function commit(next: Album) {

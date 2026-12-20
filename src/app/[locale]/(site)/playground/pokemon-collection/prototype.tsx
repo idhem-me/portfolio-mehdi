@@ -135,15 +135,22 @@ function Identity({ entry, rank, shiny }: Card) {
           #{String(entry.dexId ?? entry.id).padStart(4, "0")}
         </small>
       </span>
-      <span className={shiny ? s.star : s.dot} title={t(rarity[rank])}>
-        {shiny && (
-          <>
-            <span aria-hidden>✦</span>
-            <span className="sr-only">{t("shiny")}</span>
-          </>
-        )}
-        <span className="sr-only">{t(rarity[rank])}</span>
-      </span>
+      {entry.dexId ? (
+        <span className={s.secretBadge} title={t("secret")}>
+          S<span className="sr-only">{t("secret")}</span>
+          {shiny && <span aria-label={t("shiny")}>✦</span>}
+        </span>
+      ) : (
+        <span className={shiny ? s.star : s.dot} title={t(rarity[rank])}>
+          {shiny && (
+            <>
+              <span aria-hidden>✦</span>
+              <span className="sr-only">{t("shiny")}</span>
+            </>
+          )}
+          <span className="sr-only">{t(rarity[rank])}</span>
+        </span>
+      )}
     </span>
   );
 }
@@ -159,9 +166,21 @@ export function Face({
       className={s.card}
       data-rank={rank}
       data-shiny={shiny}
-      data-foil={shiny ? "gold" : rank >= 4 ? "prism" : undefined}
+      data-secret={entry.dexId ? true : undefined}
+      data-foil={
+        entry.dexId
+          ? "secret"
+          : shiny
+            ? "gold"
+            : rank >= 4
+              ? "prism"
+              : undefined
+      }
     >
-      {(shiny || rank >= 4) &&
+      {entry.dexId ? (
+        <span aria-hidden className={s.secretFoil} data-shiny={shiny} />
+      ) : (
+        (shiny || rank >= 4) &&
         (still ? (
           <span
             aria-hidden
@@ -170,7 +189,8 @@ export function Face({
           />
         ) : (
           <Foil material={shiny ? "vortex" : "prism"} />
-        ))}
+        ))
+      )}
       <span className={s.art}>
         <Illustration entry={entry} shiny={shiny} eager={eager} />
       </span>
@@ -219,8 +239,14 @@ function Inspection({
             [
               t("rarity"),
               <span key="rarity" className="flex items-center gap-2">
-                <span className={s.dot} />
-                {t(rarity[rank])}
+                {entry.dexId ? (
+                  <>S · {t("secret")}</>
+                ) : (
+                  <>
+                    <span className={s.dot} />
+                    {t(rarity[rank])}
+                  </>
+                )}
               </span>,
             ],
             [
@@ -413,6 +439,7 @@ export function Grid({
                         )}
                       </bdi>
                       <span className="font-semibold">{card.entry.name}</span>
+                      {card.entry.dexId && <span title={t("secret")}>S</span>}
                       {card.shiny && (
                         <span className="text-xs text-muted-foreground">
                           ✦ {t("shiny")}
@@ -693,7 +720,8 @@ export function Booster({
                 {index + 1} / {cards.length}
                 <span className="sr-only">
                   {current.fresh !== false && t("new")} {current.entry.name}{" "}
-                  {t(rarity[current.rank])} {current.shiny && t("shiny")}
+                  {t(current.entry.dexId ? "secret" : rarity[current.rank])}{" "}
+                  {current.shiny && t("shiny")}
                 </span>
               </>
             ) : (
