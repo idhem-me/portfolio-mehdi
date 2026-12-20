@@ -58,7 +58,7 @@
   border-radius: var(--radius-xl);
   background: var(--card);
   color: var(--card-foreground);
-  border: 1px solid var(--border);
+  border: clamp(3px, 1.35cqw, 4px) solid var(--border);
   backface-visibility: hidden;
   box-shadow: 0 3px 8px #0001;
 }
@@ -79,15 +79,15 @@
 }
 :is(.card, .back)[data-rank="3"] {
   --badge: #984de9;
-  border: 4px double var(--badge);
+  border-color: var(--badge);
 }
 :is(.card, .back)[data-rank="4"] {
   --badge: #ff8724;
-  border: 3px solid #111;
+  border-color: var(--badge);
 }
 :is(.card, .back)[data-rank="5"] {
   --badge: #edba32;
-  border: 4px double #c99314;
+  border-color: var(--badge);
 }
 .art {
   position: relative;
@@ -338,4 +338,37 @@
   font-weight: 800;
   min-width: 1.55em;
   padding-inline: 0.3em;
+}
+
+/* Keep the moving foil visible through the tint, including on avatars. */
+:is(.card, .avatar)[data-rank="4"]:not([data-secret]) {
+  --foil-start: #9b520c;
+  --foil-light: #fff0ac;
+  --foil-end: #f4ad21;
+}
+:is(.card, .avatar)[data-rank="5"]:not([data-secret]) {
+  --foil-start: #501694;
+  --foil-light: #99f2ed;
+  --foil-end: #c67dff;
+}
+:is(.card, .avatar):is([data-rank="4"], [data-rank="5"]):not(
+    [data-secret]
+  )::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    var(--foil-start),
+    var(--foil-end) 28%,
+    var(--foil-light) 48%,
+    var(--foil-end) 66%,
+    var(--foil-start)
+  );
+  opacity: 0.72;
+}
+:is(.card, .avatar)[data-shiny="true"]::after {
+  opacity: 0.42;
 }

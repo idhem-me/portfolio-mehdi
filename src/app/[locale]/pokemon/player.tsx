@@ -20,19 +20,19 @@ export function Avatar({
 }) {
   const entry = id ? byId.get(Math.abs(id)) : undefined;
   const src = id && id < 0 ? entry?.shiny : entry?.sprite;
-  const foil =
-    id && id < 0
-      ? "vortex"
-      : entry && describe(entry).rank >= 4
-        ? "prism"
-        : null;
+  const rank = entry && describe(entry).rank;
+  const foil = id && id < 0 ? "vortex" : rank && rank >= 4 ? "prism" : null;
   const size = tile ? 96 : large ? 64 : 32;
   return (
     <span
       aria-hidden
       data-avatar={src ? id : "neutral"}
+      data-rank={rank}
+      data-secret={entry?.dexId || undefined}
+      data-shiny={Number(id) < 0}
       className={
-        "relative isolate inline-grid [container-type:inline-size] shrink-0 place-items-center overflow-hidden bg-muted text-muted-foreground ring-1 ring-border " +
+        styles.avatar +
+        " relative isolate inline-grid [container-type:inline-size] shrink-0 place-items-center overflow-hidden bg-muted text-muted-foreground ring-1 ring-border " +
         (tile
           ? "size-full rounded-xl"
           : large

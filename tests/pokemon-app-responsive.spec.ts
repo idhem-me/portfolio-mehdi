@@ -19,6 +19,14 @@ async function checkPreview(tile: Locator) {
   await tile.click();
   const preview = page.locator("[data-front-preview]");
   await expect(preview.locator("[data-rank]")).toHaveCount(1);
+  await expect(preview.locator("[data-rank]")).toHaveCSS(
+    "border-top-style",
+    "solid",
+  );
+  await expect(preview.locator("[data-rank]")).toHaveCSS(
+    "border-top-width",
+    "4px",
+  );
   await expect(preview.locator("img")).toHaveAttribute(
     "src",
     (await tile.locator("img").getAttribute("src"))!,
