@@ -198,6 +198,12 @@ export function ticket(el: HTMLElement, onTap?: () => void) {
     const f = flip.advance(target, 170, 15, dt),
       s = scale.advance(pressed ? 0.97 : 1, 300, 18, dt);
 
+    // Explicit face selection prevents WebKit compositing the mirrored back.
+    if (back) {
+      const reversed = (dt ? b + f : target) > 90;
+      back.style.opacity = reversed ? "1" : "0";
+      el.style.opacity = reversed ? "0" : "1";
+    }
     panel.style.transform = dt
       ? "rotateX(" + a + "deg) rotateY(" + (b + f) + "deg) scale(" + s + ")"
       : "rotateY(" + target + "deg)";

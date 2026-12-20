@@ -182,6 +182,7 @@
   pointer-events: none;
 }
 .back {
+  opacity: 0;
   transform: rotateY(180deg) translateZ(1px);
   padding: 4cqw 5cqw;
   justify-content: space-between;
