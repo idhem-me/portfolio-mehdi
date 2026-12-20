@@ -277,6 +277,7 @@
     "seeCollection": "查看收藏",
     "pause": "暂停",
     "resume": "继续",
+    "nextPack": "下一包",
     "seeSummary": "查看汇总",
     "packNumber": "第 {number} 包",
     "hold": "按住开启",

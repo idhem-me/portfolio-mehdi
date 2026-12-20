@@ -192,6 +192,7 @@ export function Batch({
       </div>
     );
   const revealed = phase === "show" || phase === "exit";
+  const nextLabel = index === total - 1 ? t("seeSummary") : t("nextPack");
   const progress = revealed ? index : packet;
   return (
     <div className={s.batch} data-batch={index + 1}>
@@ -208,9 +209,7 @@ export function Batch({
         className={s.round}
         role={revealed ? "group" : "button"}
         tabIndex={revealed ? undefined : 0}
-        aria-label={
-          phase === "show" && index === total - 1 ? t("seeSummary") : t("open")
-        }
+        aria-label={revealed ? nextLabel : t("open")}
         onClick={revealed ? undefined : advance}
         onKeyDown={(e) => {
           if (revealed) return;
@@ -229,7 +228,8 @@ export function Batch({
               data-advance
               className="col-start-1 row-start-1 size-full cursor-pointer"
               disabled={phase !== "show"}
-              aria-label={index === total - 1 ? t("seeSummary") : t("open")}
+              aria-hidden="true"
+              tabIndex={-1}
               onClick={advance}
             />
             {best && (
@@ -275,10 +275,19 @@ export function Batch({
             </div>
           ))}
       </div>
-      <div key="transport" className={s.transport}>
+      <div key="transport" className={s.transport} data-pack-footer>
+        {revealed && (
+          <Button
+            className="min-h-11 max-w-[calc(100%-7rem)] whitespace-normal"
+            disabled={phase !== "show"}
+            onClick={advance}
+          >
+            {nextLabel}
+          </Button>
+        )}
         <Button
           variant="secondary"
-          className="size-11"
+          className="absolute right-0 size-11"
           aria-label={t("seeSummary")}
           onClick={async () => {
             if (cards.length || (await open())) setIndex(total);

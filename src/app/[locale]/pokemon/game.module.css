@@ -559,10 +559,17 @@
   }
 }
 
+.batch {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-inline: max(
+    1rem,
+    env(safe-area-inset-left),
+    env(safe-area-inset-right)
+  );
+}
 .transport {
-  position: fixed;
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  right: max(1rem, env(safe-area-inset-right));
+  position: relative;
+  min-height: 2.75rem;
   z-index: 20;
 }
 .round {

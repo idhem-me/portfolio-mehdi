@@ -515,7 +515,27 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
       await checkPreview(recap.locator("[data-pull]").first());
       await expect(recap).toBeVisible();
     }
-    await recap.locator("[data-advance]").click({ position: { x: 2, y: 2 } });
+    const next = page
+      .locator("[data-pack-footer]")
+      .getByText(n === 10 ? "Voir le récap" : "Booster suivant", {
+        exact: true,
+      });
+    await expect(next).toBeVisible();
+    if (n === 1) {
+      const bounds = (await next.boundingBox())!;
+      expect(
+        Math.abs(bounds.x + bounds.width / 2 - page.viewportSize()!.width / 2),
+      ).toBeLessThan(2);
+      expect(bounds.y).toBeGreaterThan(
+        await recap
+          .locator("[data-pull]")
+          .last()
+          .evaluate((el) => el.getBoundingClientRect().bottom),
+      );
+    }
+    if (n === 3)
+      await recap.locator("[data-advance]").click({ position: { x: 2, y: 2 } });
+    else await next.click();
   }
   if (testInfo.project.name !== "chromium") {
     await expect(page.locator('[data-batch="2"]')).toBeVisible();
