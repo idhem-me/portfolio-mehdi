@@ -43,8 +43,12 @@ Les tests SQL utilisent PGlite et exécutent directement la fonction de clôture
 
 ## Profil joueur
 
-La page `#profile` est réservée aux comptes Google connectés disposant des échanges. Le menu invité n’affiche ni avatar ni accès au profil. Le pseudo modifiable et le code ami restent dans `pokemon_players`. Le code est conservé à la modification du profil. Le partage natif transmet seulement ce code et se replie sur la copie lorsque le navigateur ne propose pas de partage.
+La page `#profile` est réservée aux comptes Google connectés, même si les échanges sont désactivés. Le menu invité n’affiche ni avatar ni accès au profil. Le pseudo modifiable et le code ami restent dans `pokemon_players`. Le code est conservé à la modification du profil. Le partage natif transmet seulement ce code et se replie sur la copie lorsque le navigateur ne propose pas de partage.
 
-La migration `20261220150000_pokemon_profiles.sql` devra précéder toute publication de l’interface. Elle reste locale jusqu’à validation. L’action `profile` de la route des échanges utilise l’identité vérifiée de la session et contrôle la révision, la rotation et le stock sous verrou. Le retrait du dernier exemplaire exact, y compris en mise en vente, efface le choix. Une carte rendue ne réactive pas automatiquement l’avatar. Seuls le pseudo public et la clé de carte sont montrés aux autres joueurs, sans identité Google, code ami ni contact privé.
+La migration `20261220150000_pokemon_profiles.sql` est appliquée sur Supabase. Quand les échanges sont désactivés, la route de profil vérifie la session Google et la procédure privée déduit le propriétaire de la session. L’action `profile` de la route des échanges utilise l’identité vérifiée de la session et contrôle la révision, la rotation et le stock sous verrou. Le retrait du dernier exemplaire exact, y compris en mise en vente, efface le choix. Une carte rendue ne réactive pas automatiquement l’avatar. Seuls le pseudo public et la clé de carte sont montrés aux autres joueurs, sans identité Google, code ami ni contact privé.
 
 Les tests de `tests/pokemon-trades-responsive.spec.mjs` simulent deux sessions et appliquent les migrations sur PostgreSQL local. Ils couvrent le profil, la déconnexion, la reconnexion, les invitations, un échange shiny, les restrictions de rareté, la vente et le règlement. Pour vérifier le callback sans authentification personnelle, exécuter `POKEMON_LOCAL_AUTH_TEST=1 npx playwright test tests/pokemon-domain.spec.ts --project chromium` sur localhost au port 3000.
+
+## À propos
+
+La page `#about` est accessible aux invités et aux comptes connectés depuis le menu de la collection. Elle reprend la mention de projet de fan fournie par le propriétaire, les crédits, la visibilité des données et le lien vers le portfolio. Les avatars utilisent les fonds fixes des cartes sans charger de moteur 3D supplémentaire.

@@ -94,6 +94,15 @@
     "guestContinue": "以访客身份继续",
     "localLogin": "本地环境不支持 Google 登录。",
     "signIn": "登录",
+    "about": {
+      "title": "关于",
+      "intro": "HoloPocket 是由爱好者制作的免费非官方项目。",
+      "legal": "法律声明",
+      "notice": "本项目独立运营，与权利人无关联，亦未获得其认可。商标和插图归各自的所有者所有。",
+      "privacy": "个人数据",
+      "data": "访客的相册仅保存在本设备上。使用 Google 登录后，相册会保存到你的账号中。你的昵称和头像会显示在交换和市场中。",
+      "portfolio": "Mehdi 的作品集"
+    },
     "profile": {
       "menu": "菜单",
       "title": "我的个人资料",

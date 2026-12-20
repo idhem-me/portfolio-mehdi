@@ -48,6 +48,7 @@ import {
 } from "@/components/ui/dialog";
 import { accountPath, cloudAlbum, loadCloud } from "./cloud";
 import { AccountMenu } from "./account-menu";
+import { AboutPage } from "./about-page";
 import { ProfilePage } from "./player-profile";
 import { GooMenu } from "./goo-menu";
 import { CardFilters, none, type Selections } from "./card-filters";
@@ -529,17 +530,13 @@ export default function PokemonApp({
       }
     }
     function syncPage() {
-      change((current) =>
-        location.hash === "#odds"
-          ? 5
-          : location.hash === "#profile" && cloud.current
-            ? 6
-            : location.hash === "#settings"
-              ? 4
-              : current >= 4
-                ? 0
-                : current,
-      );
+      const pages: Record<string, number> = {
+        "#about": 7,
+        "#odds": 5,
+        "#settings": 4,
+      };
+      if (cloud.current) pages["#profile"] = 6;
+      change((current) => pages[location.hash] ?? (current >= 4 ? 0 : current));
     }
     syncPage();
     window.addEventListener("hashchange", syncPage);
@@ -782,6 +779,11 @@ export default function PokemonApp({
             logout={() => {
               void cloud.current?.logout().catch(() => reportError(true));
             }}
+            onAbout={() => {
+              history.pushState(null, "", "#about");
+              change(7);
+              window.scrollTo(0, 0);
+            }}
             onOdds={() => {
               history.pushState(null, "", "#odds");
               change(5);
@@ -810,6 +812,7 @@ export default function PokemonApp({
             count={animations.length}
           />
         )}
+        {tab === 7 && <AboutPage />}
         {tab === 5 && <OddsPage entries={entries} />}
         {cloudError && <p role="alert">{t("cloudError")}</p>}
         {volatile && <p role="alert">{t("volatile")}</p>}

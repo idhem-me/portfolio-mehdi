@@ -14,6 +14,7 @@ import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
 import {
   ChartNoAxesColumn,
+  Info,
   Settings,
   UserRound,
   LogIn,
@@ -70,6 +71,7 @@ function ThemeSwitch() {
 
 export function AccountMenu({
   onSettings,
+  onAbout,
   onOdds,
   login,
   connected,
@@ -79,6 +81,7 @@ export function AccountMenu({
   logout,
 }: {
   onSettings: () => void;
+  onAbout: () => void;
   onOdds: () => void;
   login: () => void;
   connected: boolean;
@@ -137,6 +140,17 @@ export function AccountMenu({
         >
           <ChartNoAxesColumn size={19} className="shrink-0" aria-hidden />
           {t("odds.title")}
+        </button>,
+        <button
+          key="about"
+          className={s.menuRow}
+          onClick={() => {
+            close();
+            onAbout();
+          }}
+        >
+          <Info size={19} aria-hidden />
+          {t("about.title")}
         </button>,
         <button
           key="session"

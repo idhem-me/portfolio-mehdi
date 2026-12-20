@@ -94,6 +94,15 @@
     "guestContinue": "Continue as guest",
     "localLogin": "Google sign-in is unavailable locally.",
     "signIn": "Sign in",
+    "about": {
+      "title": "About",
+      "intro": "HoloPocket is a free, unofficial fan project.",
+      "legal": "Legal notice",
+      "notice": "This independent project is not affiliated with or endorsed by the rights holders. Trademarks and illustrations belong to their respective owners.",
+      "privacy": "Personal data",
+      "data": "As a guest, your album stays on this device. With Google, it is saved to your account. Your nickname and avatar appear in trades and the market.",
+      "portfolio": "Mehdi’s portfolio"
+    },
     "profile": {
       "menu": "Menu",
       "title": "My profile",

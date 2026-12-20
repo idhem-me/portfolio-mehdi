@@ -94,6 +94,15 @@
     "guestContinue": "Als Gast fortfahren",
     "localLogin": "Die Google-Anmeldung ist lokal nicht verfügbar.",
     "signIn": "Anmelden",
+    "about": {
+      "title": "Über das Projekt",
+      "intro": "HoloPocket ist ein kostenloses, inoffizielles Fanprojekt.",
+      "legal": "Rechtliche Hinweise",
+      "notice": "Dieses unabhängige Projekt ist weder mit den Rechteinhabern verbunden noch von ihnen autorisiert. Marken und Illustrationen gehören ihren jeweiligen Eigentümern.",
+      "privacy": "Persönliche Daten",
+      "data": "Als Gast bleibt dein Album auf diesem Gerät. Mit Google wird es in deinem Konto gespeichert. Spitzname und Avatar sind beim Tausch und auf dem Markt sichtbar.",
+      "portfolio": "Mehdis Portfolio"
+    },
     "profile": {
       "menu": "Menü",
       "title": "Mein Profil",

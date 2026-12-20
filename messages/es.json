@@ -94,6 +94,15 @@
     "guestContinue": "Continuar como invitado",
     "localLogin": "El acceso con Google no está disponible en local.",
     "signIn": "Iniciar sesión",
+    "about": {
+      "title": "Acerca de",
+      "intro": "HoloPocket es un proyecto de fans gratuito y no oficial.",
+      "legal": "Aviso legal",
+      "notice": "Este proyecto independiente no está afiliado a los titulares de los derechos ni cuenta con su aprobación. Las marcas e ilustraciones pertenecen a sus respectivos propietarios.",
+      "privacy": "Datos personales",
+      "data": "Como invitado, tu álbum se queda en este dispositivo. Con Google se guarda en tu cuenta. Tu apodo y avatar aparecen en los intercambios y en el mercado.",
+      "portfolio": "Portfolio de Mehdi"
+    },
     "profile": {
       "menu": "Menú",
       "title": "Mi perfil",

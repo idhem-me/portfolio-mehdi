@@ -996,3 +996,32 @@ test("profile with trading disabled and illustrated avatar", async ({
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: info.outputPath("avatar.png"), scale: "css" });
 });
+
+test("about page opens from Menu and survives reload", async ({
+  page,
+}, info) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  await page.goto("/pokemon");
+  await page.locator("main header button[aria-expanded]").click();
+  await page.getByRole("button", { name: "À propos" }).click();
+  await expect(page).toHaveURL(/#about$/);
+  const about = page.locator("#about");
+  await expect(about).toContainText(
+    "HoloPocket, projet de fan gratuit et non officiel.",
+  );
+  await expect(about).toContainText(
+    "Pokémon © Nintendo, Creatures, GAME FREAK, The Pokémon Company.",
+  );
+  await expect(about.getByRole("link")).toHaveAttribute(
+    "href",
+    "https://portfolio.mtmd.fr/",
+  );
+  await page.reload();
+  await expect(about).toBeVisible({ timeout: 30000 });
+  await page.screenshot({ path: info.outputPath("about.png"), scale: "css" });
+  await page.locator("main nav button").first().click();
+  await expect(about).toHaveCount(0);
+});
