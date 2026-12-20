@@ -857,7 +857,7 @@ export default function PokemonApp({
           <Collection.Provider value={cards}>
             <Library entries={discovered} cards={cards} active={tab === 1} />
           </Collection.Provider>
-          {tab === 1 && trading && (
+          {tab === 1 && (
             <GooMenu
               onAction={(mode) => {
                 if (!session?.trades) {

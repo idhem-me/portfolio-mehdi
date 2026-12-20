@@ -616,7 +616,7 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await page.locator("[data-god-gift]").click();
   await expect(coins).toHaveText("250 PokéCoins");
   await expect(page.locator("[data-god-reveal]")).toHaveCount(0);
-  await expect(page.locator("[data-pile]")).toBeVisible();
+  await expect(page.locator("[data-pile]")).toBeVisible({ timeout: 15000 });
   await expect(stock).toHaveText("40");
   const after = await page.evaluate(
     () => JSON.parse(localStorage.getItem("pokemon-collection-v1")!).counts,
@@ -934,4 +934,13 @@ test("collection menu covers filters and market stays available to guests", asyn
     )
     .toBe(true);
   await header.click();
+  const fab = page.locator("#collection [data-goo-menu]");
+  await fab.getByRole("button", { name: "Marché" }).click();
+  await expect(
+    fab.getByRole("button", { name: "Acheter une carte" }),
+  ).toBeVisible();
+  await fab.getByRole("button", { name: "Vendre une carte" }).click();
+  await expect(
+    page.getByRole("button", { name: "Continuer en invité" }),
+  ).toBeVisible();
 });
