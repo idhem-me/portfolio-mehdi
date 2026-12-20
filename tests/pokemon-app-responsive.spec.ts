@@ -1066,7 +1066,18 @@ test("profile with trading disabled and illustrated avatar", async ({
   await header.locator("button[aria-expanded]").click();
   await page.getByRole("button", { name: "Mon profil" }).click();
   await expect(page.getByLabel(/Pseudo public/)).toHaveValue("Alex");
-  await page.getByRole("button", { name: "Changer de carte" }).click();
+  const change = page.getByRole("button", { name: "Changer de carte" });
+  const remove = page.getByRole("button", { name: "Retirer l’avatar" });
+  await expect(page.locator("fieldset [data-rank]")).toHaveCount(0);
+  await expect(remove).toBeVisible();
+  expect((await change.boundingBox())!.y).toBeCloseTo(
+    (await remove.boundingBox())!.y,
+    0,
+  );
+  await page.screenshot({ path: info.outputPath("profile.png"), scale: "css" });
+  await remove.click();
+  await expect(remove).toHaveCount(0);
+  await page.getByRole("button", { name: "Choisir une carte" }).click();
   const tiles = page.getByRole("dialog").locator("button[aria-pressed]");
   await expect(tiles).toHaveCount(67);
   expect(

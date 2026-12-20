@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Avatar, type Catalogue } from "./player";
-import { Preview, type Controller } from "./trades";
+import { type Controller } from "./trades";
 import type { Card } from "../(site)/playground/pokemon-collection/prototype";
 
 type Props = { controller: Controller; cards: Card[]; byId: Catalogue };
@@ -161,42 +161,35 @@ function Editor({
         )}
         <fieldset className="space-y-3" disabled={busy}>
           <legend className="font-medium">{t("profile.avatar")}</legend>
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className={avatar === null ? "grid" : "grid grid-cols-2 gap-2"}>
+            <Button
+              type="button"
+              className="min-h-11 h-auto min-w-0 px-2 whitespace-normal wrap-anywhere"
+              variant="secondary"
+              disabled={!cards.length}
+              onClick={() => {
+                search("");
+                show(true);
+              }}
+            >
+              {t(
+                !cards.length
+                  ? "profile.empty"
+                  : avatar
+                    ? "profile.change"
+                    : "profile.choose",
+              )}
+            </Button>
             {avatar !== null && (
-              <div className="w-28">
-                <Preview id={avatar} byId={byId} />
-              </div>
-            )}
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
               <Button
                 type="button"
-                className="min-h-11 h-auto whitespace-normal"
-                variant="secondary"
-                disabled={!cards.length}
-                onClick={() => {
-                  search("");
-                  show(true);
-                }}
+                className="min-h-11 h-auto min-w-0 px-2 whitespace-normal wrap-anywhere"
+                variant="ghost"
+                onClick={() => select(null)}
               >
-                {t(
-                  !cards.length
-                    ? "profile.empty"
-                    : avatar
-                      ? "profile.change"
-                      : "profile.choose",
-                )}
+                {t("profile.remove")}
               </Button>
-              {avatar !== null && (
-                <Button
-                  type="button"
-                  className="min-h-11 h-auto whitespace-normal"
-                  variant="ghost"
-                  onClick={() => select(null)}
-                >
-                  {t("profile.remove")}
-                </Button>
-              )}
-            </div>
+            )}
           </div>
         </fieldset>
         <Button
