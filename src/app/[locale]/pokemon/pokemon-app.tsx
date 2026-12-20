@@ -13,6 +13,8 @@ import {
   LayoutGrid,
   List,
   Images,
+  SlidersHorizontal,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +23,7 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
+import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import type { PokemonEntry } from "@/features/pokemon/data";
 import {
@@ -160,9 +163,9 @@ function Library({
   const [view, setView] = useState<Mode>(() => {
     try {
       const saved = localStorage.getItem(viewKey);
-      return saved === "images" || saved === "list" ? saved : "cards";
+      return saved === "cards" || saved === "list" ? saved : "images";
     } catch {
-      return "cards";
+      return "images";
     }
   });
   function changeView(next: Mode) {
@@ -173,6 +176,8 @@ function Library({
       /* Session only */
     }
   }
+  const [expanded, expand] = useState(false);
+  const [missing, showMissing] = useState(false);
   const [query, search] = useState("");
   const [filters, set] = useState(["", "", "", ""]);
   const [gen, rank, variant, type] = filters;
@@ -187,14 +192,16 @@ function Library({
   const images = view === "images";
   const slots =
     images && active
-      ? entries.map(
-          (entry) =>
-            owned.get(entry.id) ?? {
-              ...describe(entry),
-              shiny: variant === "2",
-              copies: 0,
-            },
-        )
+      ? entries
+          .filter((entry) => missing || owned.has(entry.id))
+          .map(
+            (entry) =>
+              owned.get(entry.id) ?? {
+                ...describe(entry),
+                shiny: variant === "2",
+                copies: 0,
+              },
+          )
       : cards;
   const visible = slots.filter(
     ({ entry, rank: r, shiny }) =>
@@ -207,6 +214,7 @@ function Library({
           .padStart(4, "0")
           .includes(query.trim().replace(/^#/, ""))),
   );
+  const applied = filters.filter(Boolean).length + Number(!!query.trim());
   const labels = [p("generation"), t("rarity"), t("variant"), p("type")];
   const lists = [
     [t("firstGen"), t("secondGen")],
@@ -246,64 +254,96 @@ function Library({
                 className="min-h-11 min-w-11 px-3 aria-pressed:bg-background aria-pressed:shadow-sm"
               >
                 <Icon aria-hidden />
-                <span
-                  className={mode === view && !sell ? "" : "hidden sm:inline"}
-                >
-                  {label}
-                </span>
+                <span className="hidden sm:inline">{label}</span>
               </Button>
             );
           })}
         </div>
+        <button
+          type="button"
+          className={s.filterHead}
+          aria-expanded={expanded}
+          aria-controls="album-filters"
+          onClick={() => expand(!expanded)}
+        >
+          {!applied && <SlidersHorizontal aria-hidden size={18} />}
+          {t("collectionFilters")}
+          {applied > 0 && (
+            <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">
+              {applied}
+            </span>
+          )}
+          <ChevronDown
+            aria-hidden
+            size={18}
+            className={expanded ? "rotate-180" : ""}
+          />
+        </button>
         {sell && cards.length > 0 && (
           <Button className="min-h-11" variant="secondary" onClick={sell}>
             {t("market.sell")}
           </Button>
         )}
-      </div>
-      <div className={s.filters}>
-        <Input
-          className="col-span-full min-h-11"
-          type="search"
-          value={query}
-          aria-label={p("search")}
-          placeholder={p("search")}
-          onChange={(e) => search(e.target.value)}
-        />
-        {lists.map((list, i) => (
-          <div key={i} className="min-w-0 space-y-1">
-            <div className="text-xs font-medium text-muted-foreground">
-              {labels[i]}
-            </div>
-            <Choice
-              label={labels[i]}
-              value={filters[i]}
-              options={[
-                {
-                  value: "",
-                  label: i === 3 ? p("allTypes") : t("allCards"),
-                },
-                ...list.map((label, j) => ({ value: String(j + 1), label })),
-              ]}
-              onChange={(next) =>
-                set(filters.map((current, j) => (j === i ? next : current)))
-              }
+        {images && (
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+            <Switch
+              checked={missing}
+              onCheckedChange={showMissing}
+              aria-label={t("showMissing")}
             />
-          </div>
-        ))}
+            {t("showMissing")}
+          </label>
+        )}
       </div>
-      {(query || filters.some(Boolean)) && (
-        <Button
-          className="min-h-11"
-          variant="ghost"
-          onClick={() => {
-            search("");
-            set(["", "", "", ""]);
-          }}
-        >
-          {p("resetFilters")}
-        </Button>
-      )}
+      <div
+        id="album-filters"
+        hidden={!expanded}
+        className="space-y-2 rounded-2xl border bg-card p-3 text-card-foreground shadow-sm"
+      >
+        <div className={s.filters}>
+          <Input
+            className="col-span-full min-h-11"
+            type="search"
+            value={query}
+            aria-label={p("search")}
+            placeholder={p("search")}
+            onChange={(e) => search(e.target.value)}
+          />
+          {lists.map((list, i) => (
+            <div key={i} className="min-w-0 space-y-1">
+              <div className="text-xs font-medium text-muted-foreground">
+                {labels[i]}
+              </div>
+              <Choice
+                label={labels[i]}
+                value={filters[i]}
+                options={[
+                  {
+                    value: "",
+                    label: i === 3 ? p("allTypes") : t("allCards"),
+                  },
+                  ...list.map((label, j) => ({ value: String(j + 1), label })),
+                ]}
+                onChange={(next) =>
+                  set(filters.map((current, j) => (j === i ? next : current)))
+                }
+              />
+            </div>
+          ))}
+        </div>
+        {(query || filters.some(Boolean)) && (
+          <Button
+            className="min-h-11"
+            variant="ghost"
+            onClick={() => {
+              search("");
+              set(["", "", "", ""]);
+            }}
+          >
+            {p("resetFilters")}
+          </Button>
+        )}
+      </div>
       {visible.length ? (
         active &&
         (view === "images" ? (
@@ -322,7 +362,7 @@ function Library({
               ).length;
               return (
                 <AccordionItem key={item.id} value={item.id}>
-                  <AccordionTrigger className="min-h-11 items-center gap-2">
+                  <AccordionTrigger className="min-h-11 items-center gap-2 hover:no-underline">
                     {lists[0][i]}
                     <span className="text-xs tabular-nums text-muted-foreground">
                       {collected}/{region.length}
@@ -340,7 +380,7 @@ function Library({
         ))
       ) : (
         <p className="py-12 text-center text-muted-foreground">
-          {images || cards.length ? p("noResults") : t("empty")}
+          {applied || cards.length ? p("noResults") : t("empty")}
         </p>
       )}
     </div>

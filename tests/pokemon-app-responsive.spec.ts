@@ -151,6 +151,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
     ),
   ).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("album.png") });
+  await page.locator("#collection [aria-controls=album-filters]").click();
   await page.getByRole("searchbox").fill("9999");
   await expect(images).toHaveCount(0);
   await page.getByText("Réinitialiser les filtres").click();
@@ -206,6 +207,7 @@ test("album refill, filters and seal", async ({ page }) => {
   await images.first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
+  await page.locator("#collection [aria-controls=album-filters]").click();
   for (const [index, value, count] of [
     [0, "1ère Génération : Kanto", 1],
     [1, "Commune", 1],
@@ -297,6 +299,7 @@ for (const [id, region, total, start] of [["02", "Johto", 100, 152]] as const) {
       await expect(progress).toHaveText("6/" + total);
       await page.locator("main nav button").nth(1).click();
       await expect(page.locator("#collection")).toContainText("8 / 251");
+      await page.locator("#collection [aria-controls=album-filters]").click();
       await page.locator("#collection [data-choice]").first().click();
       await page
         .getByRole("radio", {
@@ -645,23 +648,27 @@ test("five sprites per row, independent generations and shiny filter", async ({
   await page.locator("main nav button").nth(1).click();
   const collection = page.locator("#collection");
   const filters = collection.locator("[data-choice]");
-  await expect(filters.first()).toHaveText("Toutes");
-  await collection.getByRole("button", { name: "Images", exact: true }).click();
+  const toggle = collection.getByRole("switch", {
+    name: "Afficher les cartes manquantes",
+  });
+  const menu = collection.getByRole("button", { name: /^Filtres/ });
+  await expect(
+    collection.getByRole("button", { name: "Images", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(filters.first()).toBeHidden();
   const triggers = collection.locator('[data-slot="accordion-trigger"]');
   await expect(triggers).toHaveCount(2);
   const imgs = collection.locator("img");
-  await expect(imgs).toHaveCount(251);
+  await expect(imgs).toHaveCount(8);
   await expect(triggers.first()).toContainText("6/151");
   await expect(triggers.last()).toContainText("2/100");
-  await expect(collection.locator("[data-missing]")).toHaveCount(243);
-  expect(
-    await imgs.evaluateAll((nodes) =>
-      nodes.map((n) =>
-        Number((n as HTMLImageElement).src.split("/").pop()!.split(".")[0]),
-      ),
-    ),
-  ).toEqual(Array.from({ length: 251 }, (_, i) => i + 1));
-  await expect(imgs.nth(6)).toHaveCSS("filter", /brightness\(0\)/);
+  await expect(collection.locator("[data-missing]")).toHaveCount(0);
+  await toggle.click();
+  const gaps = collection.locator("[data-missing]");
+  await expect(gaps).toHaveCount(243);
+  await expect(gaps.first()).toHaveText("#0007");
+  await expect(gaps.last()).toHaveText("#0251");
+  await expect(gaps.locator("img")).toHaveCount(0);
   await expect
     .poll(() =>
       imgs.evaluateAll(
@@ -676,18 +683,26 @@ test("five sprites per row, independent generations and shiny filter", async ({
     .toBe(5);
   await page.screenshot({ path: info.outputPath("images.png"), scale: "css" });
   await triggers.first().click();
-  await expect(imgs).toHaveCount(100);
+  await expect(imgs).toHaveCount(2);
   await triggers.first().click();
+  await menu.click();
+  await expect(filters.first()).toHaveText("Toutes");
   await filters.nth(2).click();
   await page.getByRole("radio", { name: "Shiny", exact: true }).click();
-  await expect(imgs).toHaveCount(251);
+  await menu.click();
+  await expect(imgs).toHaveCount(1);
   await expect(triggers.first()).toContainText("1/151");
   await expect(triggers.last()).toContainText("0/100");
   await expect(collection.locator("[data-missing]")).toHaveCount(250);
-  await expect(imgs.nth(5)).toHaveAttribute("src", /shiny\/6\./);
-  await imgs.nth(5).click();
+  await expect(imgs.first()).toHaveAttribute("src", /shiny\/6\./);
+  await imgs.first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("dialog").getByRole("switch")).toHaveCount(0);
+  await page.locator('button:has(img[src*="charizard-mega-x"])').click();
+  await expect(imgs.first()).toHaveAttribute(
+    "src",
+    /appearances\/shiny\/charizard-mega-x/,
+  );
   await page.keyboard.press("Escape");
   await page.reload();
   await page.locator("main nav button").nth(1).click();

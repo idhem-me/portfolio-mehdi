@@ -36,3 +36,7 @@ Dans le menu Pokémon, le sélecteur d’illustrations mémorise le choix sur ce
 - Collection Pokémon · Bascule Cartes / Liste et fiches partagées dans `/playground/pokemon-collection#collection` (développement local). La préférence est mémorisée dans le jeu.
 
 Les [fonds de révélation](/playground/pokemon-collection#pokemon-backgrounds) montrent les six raretés et le rendu shiny. Dans `pack.module.css`, les tokens locaux `--reveal-base`, `--reveal-glow`, `--reveal-reflection`, `--reveal-grain` et `--reveal-veil` pilotent le fond, les deux halos, le grain et le voile irisé en clair et sombre. Une seule vague part de la carte shiny la plus rare du lot. La réduction des animations préserve les couleurs sans vague ni mouvement.
+
+Dans le jeu, la vue Images affiche cinq espèces par ligne dans l’ordre du Pokédex. Les accordéons indiquent la progression par région. Le bouton Filtres reprend l’en-tête du menu Pokémon et regroupe la recherche et les quatre sélecteurs. Le Switch du design system affiche les emplacements manquants numérotés. La préférence de vue reste locale.
+
+La fiche propose les apparences disponibles sous forme de boutons de 48 px. Les variantes statiques de Kanto et Johto sont répertoriées dans `src/features/pokemon/appearances.json`. Le choix local `pokemon-appearances-v1` est commun aux versions normale et shiny. Il ne modifie ni l'identifiant de la carte, ni son type, sa rareté ou sa valeur d’échange. Le premier bouton rétablit le rendu habituel.

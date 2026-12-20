@@ -392,17 +392,12 @@ export function Grid({
           <span
             key={card.entry.id}
             data-missing={card.entry.id}
-            className="grid aspect-square place-items-center"
+            aria-label={t("uncollected", { name: card.entry.name })}
+            className="grid aspect-square place-items-center rounded-lg border border-dashed bg-muted/40 text-[clamp(0.625rem,3vw,0.875rem)] font-medium tabular-nums text-muted-foreground"
           >
-            <Image
-              unoptimized
-              draggable={false}
-              width={96}
-              height={96}
-              src={artSource(card.entry, false, false)}
-              alt={t("uncollected", { name: card.entry.name })}
-              className="w-full opacity-35 brightness-0 [image-rendering:pixelated] dark:invert"
-            />
+            <bdi>
+              #{String(card.entry.dexId ?? card.entry.id).padStart(4, "0")}
+            </bdi>
           </span>
         ) : (
           <Dialog key={card.entry.id + String(card.shiny)}>

@@ -184,6 +184,8 @@
       "line38": "كان ميو هنا، حقًا!",
       "line39": "ووبوفيت موافق."
     },
+    "collectionFilters": "عوامل التصفية",
+    "showMissing": "عرض البطاقات الناقصة",
     "uncollected": "لم تجمع {name} بعد",
     "viewImages": "صور",
     "firstGen": "الجيل الأول: كانتو",

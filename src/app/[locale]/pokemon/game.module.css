@@ -213,6 +213,12 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
+@media (max-width: 360px) {
+  .filters [data-choice] {
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+  }
+}
 @media (min-width: 640px) {
   .filters {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -483,6 +489,7 @@
     var(--shadow-lg);
 }
 .menuHead,
+.filterHead,
 .menuRow {
   display: flex;
   align-items: center;
@@ -493,6 +500,23 @@
   font-weight: 500;
   cursor: pointer;
   border-radius: var(--radius-lg);
+}
+.filterHead {
+  gap: 0.4rem;
+  width: fit-content;
+  border-radius: var(--radius-2xl, var(--radius-xl));
+  color: var(--card-foreground);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+  font-weight: 700;
+}
+.filterHead[aria-expanded="true"] {
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow-lg);
+}
+.filterHead svg:last-child {
+  transition: transform 180ms ease;
 }
 .menuHead {
   height: 52px;

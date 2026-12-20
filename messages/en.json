@@ -184,6 +184,8 @@
       "line38": "Mew was here. Really!",
       "line39": "Wobbuffet approves."
     },
+    "collectionFilters": "Filters",
+    "showMissing": "Show missing cards",
     "uncollected": "{name} not collected",
     "viewImages": "Images",
     "firstGen": "1st Generation: Kanto",
