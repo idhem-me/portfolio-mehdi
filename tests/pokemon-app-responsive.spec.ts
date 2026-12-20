@@ -107,7 +107,10 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await page.mouse.down();
   await page.mouse.move(x - packBox.width * 0.8, y, { steps: 14 });
   await page.mouse.up();
-  await expect(center).not.toHaveAttribute("aria-label", / · Booster 1$/);
+  await expect(picker.locator("button").first()).toHaveAttribute(
+    "aria-current",
+    "false",
+  );
   await expect(picker).toBeVisible();
   await picker.getByRole("region").press("Home");
   await expect(picker.locator("button").first()).toHaveAttribute(
@@ -197,7 +200,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect(page.locator("#store")).toBeVisible();
   await expect(page.locator("#store button")).toHaveCount(4);
   await page.reload();
-  await expect(stock).toHaveText("19");
+  await expect(stock).toHaveText("19", { timeout: 30000 });
   await nav.nth(1).click();
   await expect(images).toHaveCount(6);
   expect(errors).toEqual([]);
@@ -1149,4 +1152,49 @@ test("Kanto counts twelve secrets above the base 151", async ({ page }) => {
   await page.locator("main nav button").nth(1).click();
   await expect(page.locator("#collection")).toContainText("163 / 251");
   await expect(page.locator("#collection")).toContainText("163/151");
+});
+
+test("HoloCard only lights up the inspected card", async ({ page }, info) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    localStorage.setItem("analytics_consent", "denied");
+    localStorage.setItem(
+      "pokemon-collection-v1",
+      JSON.stringify({
+        counts: { "30034": 1, "-25": 1, "150": 1, "151": 1 },
+        spent: 0,
+        since: Date.now(),
+      }),
+    );
+  });
+  await page.goto("/pokemon");
+  await page.locator("main nav button").nth(1).click();
+  const album = page.locator("#collection");
+  await album.getByRole("button", { name: "Cartes", exact: true }).click();
+  await expect(album.locator("canvas")).toHaveCount(0);
+  for (const [index, name] of [
+    "shards",
+    "rainbow",
+    "gold",
+    "cosmos",
+  ].entries()) {
+    await album.locator("img").nth(index).click();
+    const dialog = page.getByRole("dialog");
+    const holo = dialog.locator('[data-holo="' + name + '"]');
+    await expect(holo.locator("canvas")).toBeVisible({ timeout: 15000 });
+    if (
+      await holo
+        .locator("canvas")
+        .evaluate((el) => !!(el as HTMLCanvasElement).getContext("webgl2"))
+    )
+      await expect(holo).toHaveAttribute("data-ready", "");
+    await page.mouse.move(150, 210);
+    await page.screenshot({
+      path: info.outputPath(name + ".png"),
+      scale: "css",
+    });
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  }
 });

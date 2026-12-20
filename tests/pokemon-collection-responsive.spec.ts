@@ -7,10 +7,7 @@ test("local Pokémon collection", async ({ page, isMobile }, testInfo) => {
   await page.goto("/playground/pokemon-collection");
   const grid = page.locator("#collection button:has(img)");
   await expect(grid).toHaveCount(12);
-  await expect(page.locator("#collection canvas[data-rendered]")).toHaveCount(
-    8,
-    { timeout: 90000 },
-  );
+  await expect(page.locator("#collection canvas")).toHaveCount(0);
   const series = page.locator("[data-collection='01']");
   await expect(series).toContainText("Kanto");
   await page

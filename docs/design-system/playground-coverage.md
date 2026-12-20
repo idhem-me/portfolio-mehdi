@@ -345,3 +345,5 @@ La démo locale /pokemon présente le menu extensible, le commutateur de mode so
 Le [nuancier des ouvertures Pokémon](/playground/pokemon-collection#pokemon-backgrounds) couvre les sept fonds locaux dans les deux modes, avec et sans mouvement.
 
 - Pokémon, ancre locale `#pokemon-motion` — Heatwave, Grainient, Aurora et Line Spiral. Boutons clavier de 44 px minimum, palettes clair/sombre et repli fixe avec mouvement réduit ou sans WebGL 2.
+
+- Pokémon, démo locale `#opening` et `#collection` — CircularCarousel au clavier et au toucher, HoloCard en grand format. La grille de choix à défilement infini est remplacée par un anneau horizontal.

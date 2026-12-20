@@ -267,8 +267,7 @@
 
 /* Holospot studio captures at rest. The same inverse projection as foil-engine,
    with perspective relative to the width of the card. */
-.foil[data-still],
-.foil[data-finish]:not([data-rendered="prism"], [data-rendered="vortex"]) {
+.foil[data-still] {
   background-size: 100% 100%;
   transform: perspective(100cqw)
     matrix3d(
@@ -290,17 +289,14 @@
       1
     );
 }
-.foil[data-still="prism"],
-.foil[data-finish="prism"]:not([data-rendered="prism"]) {
+.foil[data-still="prism"] {
   background-image: url("/vendor/holospot/prism.webp");
 }
-.foil[data-still="vortex"],
-.foil[data-finish="vortex"]:not([data-rendered="vortex"]) {
+.foil[data-still="vortex"] {
   background-image: url("/vendor/holospot/vortex.webp");
 }
 
 /* Keep the white studio backdrop outside the card after perspective correction. */
-.foil[data-finish="vortex"],
 .foil[data-still="vortex"] {
   scale: 1.2;
 }
@@ -378,4 +374,23 @@
 }
 :is(.card, .avatar)[data-shiny="true"]::after {
   opacity: 0.42;
+}
+
+.card .holo {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  max-width: none;
+  height: 110%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.8;
+  mix-blend-mode: screen;
+}
+.card:has(.holo[data-ready]) .foil,
+.card:has(.holo[data-ready]) .secretFoil {
+  filter: brightness(0.78);
+}
+.card:has(.holo[data-ready])::after {
+  opacity: 0.33;
 }

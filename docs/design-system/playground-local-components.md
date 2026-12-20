@@ -47,3 +47,9 @@ Les cartes spéciales ont leur propre identifiant et leur propre rareté. La col
 Dans le Playground local, `/playground/pokemon-collection#pokemon-motion` permet de comparer quatre effets React Bits avec un seul canevas actif pour cette démo. Les variables locales `--motion-base`, `--motion-mid`, `--motion-peak`, `--motion-glow` et `--motion-edge` fournissent les couleurs par effet et par thème. Les trois premières composent aussi le dégradé de secours.
 
 Les quatre effets se limitent aux 38 % supérieurs de la scène, avec un masque progressif. Les gestes sont reçus par les écouteurs React Bits sans intercepter les contrôles du jeu. La collection de démonstration montre les cadres simples de 3 à 4 px et les reflets dorés des légendaires et violets des fabuleux.
+
+### Sélection des boosters et reflets
+
+Dans la démo locale `/playground/pokemon-collection#opening`, la sélection utilise CircularCarousel de React Bits avec dix sachets React, sans images distantes. Glisser, cliquer sur un sachet latéral ou utiliser les flèches pour le centrer. Un clic au centre ou Entrée confirme. La sélection porte sur un seul sachet et ne modifie pas les tirages.
+
+Dans `#collection`, ouvrir une carte rare éligible pour essayer HoloCard. Les miniatures restent statiques. Priorité aux shiny (Rainbow), puis aux secrètes (Shards), aux fabuleux (Cosmos) et aux légendaires (Gold). Le rendu conserve les sprites, le nom et les indicateurs natifs du jeu. Sans WebGL 2 ou avec réduction des mouvements, la finition statique reste visible.

@@ -1,32 +1,31 @@
-import { useEffect, useRef } from "react";
+"use client";
+import dynamic from "next/dynamic";
+import { useReducedMotion } from "motion/react";
 import s from "./prototype.module.css";
 
-export function Foil({ material }: { material: "prism" | "vortex" }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current!;
-    let release: (() => void) | undefined;
-    let active = true;
-    import("./foil-engine")
-      .then((engine) => {
-        if (active) release = engine.mount(canvas, material);
-      })
-      .catch(() => {
-        if (active) canvas.dataset.rendered = "unavailable";
-      });
-    return () => {
-      active = false;
-      release?.();
-    };
-  }, [material]);
+const HoloCard = dynamic(
+  () => import("../../../../../../vendor/react-bits/HoloCard"),
+  { ssr: false },
+);
+
+export function Foil({
+  preset,
+}: {
+  preset: "gold" | "cosmos" | "shards" | "rainbow";
+}) {
+  const reduced = useReducedMotion();
+  if (reduced) return null;
   return (
-    <canvas
-      aria-hidden
-      data-finish={material}
-      className={s.foil}
-      width={512}
-      height={512}
-      ref={ref}
+    <HoloCard
+      preset={preset}
+      className={s.holo}
+      frame={0}
+      radius={0}
+      shadow={false}
+      tiltMax={15}
+      glare={0.35}
+      hoverScale={1.04}
+      intensity={1}
     />
   );
 }

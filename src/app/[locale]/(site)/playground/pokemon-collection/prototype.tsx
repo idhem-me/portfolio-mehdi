@@ -199,16 +199,26 @@ export function Face({
       {entry.dexId ? (
         <span aria-hidden className={s.secretFoil} data-shiny={shiny} />
       ) : (
-        (shiny || rank >= 4) &&
-        (still ? (
+        (shiny || rank >= 4) && (
           <span
             aria-hidden
             className={s.foil}
             data-still={shiny ? "vortex" : "prism"}
           />
-        ) : (
-          <Foil material={shiny ? "vortex" : "prism"} />
-        ))
+        )
+      )}
+      {!still && (entry.dexId || shiny || rank >= 4) && (
+        <Foil
+          preset={
+            shiny
+              ? "rainbow"
+              : entry.dexId
+                ? "shards"
+                : rank === 5
+                  ? "cosmos"
+                  : "gold"
+          }
+        />
       )}
       <span className={s.art}>
         <Illustration entry={entry} shiny={shiny} eager={eager} />
@@ -377,7 +387,7 @@ function Recap({ cards }: { cards: Card[] }) {
             {card.fresh !== false && (
               <span className={sPack.newBadge}>{t("new")}</span>
             )}
-            <Face {...card} eager />
+            <Face {...card} eager still />
           </button>
         );
         const key = card.entry.id + String(card.shiny);
@@ -520,7 +530,7 @@ export function Grid({
                   </bdi>
                 </>
               ) : (
-                <Face {...card} />
+                <Face {...card} still />
               )}
             </DialogTrigger>
             <DialogContent
