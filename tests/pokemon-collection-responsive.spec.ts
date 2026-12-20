@@ -402,3 +402,30 @@ test("seven distinct opening palettes in both modes with motion reduced", async 
   }
   expect(palettes.size).toBe(14);
 });
+
+test("Goo menu opens and closes without a transaction", async ({ page }) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  await page.goto("/playground/pokemon-collection#pokemon-goo");
+  const menu = page.locator("#pokemon-goo");
+  const toggle = menu.getByRole("button", { name: "Marché" });
+  await toggle.click();
+  const buy = menu.getByRole("button", { name: "Acheter une carte" });
+  await expect(buy).toBeVisible();
+  await expect(
+    menu.getByRole("button", { name: "Vendre une carte" }),
+  ).toBeVisible();
+  await page.waitForTimeout(800);
+  await menu.screenshot({
+    path: test.info().outputPath("goo.png"),
+    scale: "css",
+  });
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await buy.click();
+  await expect(toggle).toContainText("Acheter une carte");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});

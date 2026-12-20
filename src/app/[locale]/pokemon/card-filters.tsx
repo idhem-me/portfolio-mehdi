@@ -3,7 +3,14 @@ import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { rarity } from "../(site)/playground/pokemon-collection/prototype";
+export const rarity = [
+  "common",
+  "uncommon",
+  "rare",
+  "epic",
+  "legend",
+  "ultra",
+] as const;
 
 export type Selections = { rarity: string[]; type: string[] };
 export const none: Selections = { rarity: [], type: [] };

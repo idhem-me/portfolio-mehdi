@@ -1,0 +1,87 @@
+.root {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(6rem + env(safe-area-inset-bottom));
+  width: 64px;
+  height: 64px;
+  z-index: 24;
+  pointer-events: none;
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+@media (max-width: 32rem) {
+  :global(body:has(nextjs-portal)) .root:not([data-demo]) {
+    bottom: calc(8.5rem + env(safe-area-inset-bottom));
+  }
+}
+.root[data-demo] {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 1;
+}
+.liquid {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 17rem;
+  height: 15rem;
+}
+.main,
+.drop {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+.main {
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  overflow: hidden;
+}
+.drop {
+  right: 8px;
+  bottom: 8px;
+  width: 48px;
+  height: 48px;
+}
+.liquid span {
+  background: var(--primary);
+}
+.root button {
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+}
+.root button:enabled {
+  pointer-events: auto;
+}
+.root button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.message {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.tip {
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: var(--radius-xl);
+  padding: 0.5rem 0.75rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-md);
+  max-width: calc(100vw - 12rem);
+  width: max-content;
+  line-height: 1.2;
+}

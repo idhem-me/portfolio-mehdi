@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/dialog";
 import { accountPath, cloudAlbum, loadCloud } from "./cloud";
 import { AccountMenu } from "./account-menu";
+import { GooMenu } from "./goo-menu";
 import { CardFilters, none, type Selections } from "./card-filters";
 import { Choice } from "./choice";
 import { Launch } from "./launch";
@@ -159,14 +160,12 @@ const emptyFilters = {
   form: "",
 };
 function Library({
-  sell,
   cards,
   active,
   entries,
 }: {
   cards: Card[];
   active: boolean;
-  sell?: () => void;
   entries: PokemonEntry[];
 }) {
   const t = useTranslations("pokemonDemo"),
@@ -396,11 +395,6 @@ function Library({
           ]}
         </PokemonMenu>
       </div>
-      {sell && cards.length > 0 && (
-        <Button className="min-h-11" variant="secondary" onClick={sell}>
-          {t("market.sell")}
-        </Button>
-      )}
       {visible.length ? (
         active &&
         (view === "images" ? (
@@ -862,20 +856,22 @@ export default function PokemonApp({
         </section>
         <section hidden={tab !== 1} id="collection">
           <Collection.Provider value={cards}>
-            <Library
-              sell={
-                session?.trades
-                  ? () => {
-                      setMarket("sell");
-                      change(2);
-                    }
-                  : undefined
-              }
-              entries={discovered}
-              cards={cards}
-              active={tab === 1}
-            />
+            <Library entries={discovered} cards={cards} active={tab === 1} />
           </Collection.Provider>
+          {tab === 1 && trading && (
+            <GooMenu
+              onAction={(mode) => {
+                if (!session?.trades) {
+                  setLoginOpen(true);
+                  return;
+                }
+                inbox.clear();
+                setMarket(mode);
+                change(2);
+                window.scrollTo(0, 0);
+              }}
+            />
+          )}
         </section>
         {tab === 2 && (
           <section id="trade" className="space-y-5">

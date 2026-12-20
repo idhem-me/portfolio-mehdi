@@ -31,7 +31,8 @@ Les lots de dix utilisent les rendus au repos Prism Rainbow et Gilded Vortex exp
 
 Dans le menu Pokémon, le sélecteur d’illustrations mémorise le choix sur cet appareil. Le mode automatique utilise les GIF fournis au projet dans public/pokemon/animated/normal et public/pokemon/animated/shiny, nommés par numéro national sans zéro initial. Chaque variante absente ou illisible reprend sa propre image fixe. Le nombre indiqué correspond aux fichiers locaux détectés, sur 2 050 variantes possibles. Le mode fixe et la préférence système de réduction des animations privilégient les illustrations statiques.
 
-- Pokémon · Sélecteur centré dans `/playground/pokemon-collection#pokemon-choice` (développement local). Paramètres et filtres de collection, cibles de 44 px, clavier et défilement interne.
+- Pokémon · Sélecteur centré dans `/playground/pokemon-collection#pokemon-choice` (développement local). Génération et affichage, cibles de 44 px, clavier et défilement interne.
+- Pokémon · Dans le prototype local `/playground/pokemon-collection`, `#pokemon-filters` combine raretés et types avec un aperçu du total. La fenêtre occupe tout l’écran sur mobile. Le menu flottant `#pokemon-goo` simule achat et vente sans transaction, avec fermeture par Échap et prise en charge du mouvement réduit.
 
 - Collection Pokémon · Bascule Cartes / Liste et fiches partagées dans `/playground/pokemon-collection#collection` (développement local). La préférence est mémorisée dans le jeu.
 

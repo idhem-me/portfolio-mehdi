@@ -1,5 +1,12 @@
 "use client";
 import { LayoutGrid, List } from "lucide-react";
+import {
+  CardFilters,
+  none,
+  rarity,
+  type Selections,
+} from "../../../pokemon/card-filters";
+import { GooMenu } from "../../../pokemon/goo-menu";
 import { Choice } from "../../../pokemon/choice";
 import { PokemonTypes } from "@/features/pokemon/pokemon-types";
 import { Foil } from "./foil";
@@ -31,14 +38,7 @@ import type { PokemonEntry } from "@/features/pokemon/data";
 import { deck, ticket, fan } from "./motion";
 import s from "./prototype.module.css";
 
-export const rarity = [
-  "common",
-  "uncommon",
-  "rare",
-  "epic",
-  "legend",
-  "ultra",
-] as const;
+export { rarity };
 export function RevealScene({
   kind,
   shiny,
@@ -725,10 +725,18 @@ export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
   const t = useTranslations("pokemonDemo"),
     p = useTranslations("pokemon");
   const [list, setList] = useState(false);
+  const [filters, apply] = useState(none);
   const [demo, setDemo] = useState("normal");
   const cards = [false, true].flatMap((shiny) =>
     entries.map((entry, rank) => ({ entry, rank, shiny })),
   );
+  function matches({ rarity: ranks, type }: Selections) {
+    return cards.filter(
+      ({ rank, shiny, entry }) =>
+        (!ranks.length || ranks.includes(shiny ? "shiny" : rarity[rank])) &&
+        (!type.length || entry.types.some((id) => type.includes(String(id)))),
+    );
+  }
   return (
     <Collection.Provider value={cards}>
       <section className="mx-auto w-full max-w-3xl space-y-8 overflow-clip px-4 py-8 sm:px-6">
@@ -770,6 +778,20 @@ export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
             onChange={setDemo}
           />
         </div>
+        <section
+          id="pokemon-goo"
+          className="relative min-h-64 rounded-2xl border p-4"
+        >
+          <h2 className="text-lg font-semibold">{t("market.title")}</h2>
+          <GooMenu demo />
+        </section>
+        <section id="pokemon-filters" className="grid grid-cols-2 gap-3">
+          <CardFilters
+            value={filters}
+            onApply={apply}
+            count={(draft) => matches(draft).length}
+          />
+        </section>
         <section id="collection" className="space-y-4">
           <ViewSwitch list={list} change={setList} />
           <h2 className="text-xl font-semibold">{t("collection")}</h2>
@@ -778,7 +800,12 @@ export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
               <h3 className="mb-3 text-sm font-medium">
                 {t(i ? "shiny" : "normal")}
               </h3>
-              <Grid list={list} cards={cards.slice(i, i + 6)} />
+              <Grid
+                list={list}
+                cards={matches(filters).filter(
+                  (card) => card.shiny === Boolean(i),
+                )}
+              />
             </div>
           ))}
         </section>

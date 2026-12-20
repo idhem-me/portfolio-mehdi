@@ -95,6 +95,7 @@
     "localLogin": "本地环境不支持 Google 登录。",
     "signIn": "登录",
     "market": {
+      "buy": "购买卡牌",
       "title": "市场",
       "contacts": "联系人",
       "sell": "出售卡牌",

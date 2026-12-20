@@ -95,6 +95,7 @@
     "localLogin": "Connexion Google indisponible en local.",
     "signIn": "Se connecter",
     "market": {
+      "buy": "Acheter une carte",
       "title": "Marché",
       "contacts": "Contacts",
       "sell": "Vendre une carte",

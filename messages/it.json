@@ -95,6 +95,7 @@
     "localLogin": "L’accesso con Google non è disponibile in locale.",
     "signIn": "Accedi",
     "market": {
+      "buy": "Acquista una carta",
       "title": "Mercato",
       "contacts": "Contatti",
       "sell": "Vendi una carta",

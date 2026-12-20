@@ -95,6 +95,7 @@
     "localLogin": "Google sign-in is unavailable locally.",
     "signIn": "Sign in",
     "market": {
+      "buy": "Buy a card",
       "title": "Market",
       "contacts": "Contacts",
       "sell": "Sell a card",

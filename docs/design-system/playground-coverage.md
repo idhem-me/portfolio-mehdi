@@ -337,7 +337,8 @@ Sur /pokemon, le choix du paquet, la déchirure et la révélation occupent la p
 
 La démo locale /pokemon présente le menu extensible, le commutateur de mode sombre et les deux actions de boutique. Le test « account menu, theme and shop gifts » couvre le clavier, la persistance du thème, le crédit de stock et le tirage shiny dans la région active sur ordinateur et mobile.
 
-- Pokémon · Sélecteur centré dans `/playground/pokemon-collection#pokemon-choice` (développement local). Paramètres et filtres de collection, cibles de 44 px, clavier et défilement interne.
+- Pokémon · Sélecteur centré dans `/playground/pokemon-collection#pokemon-choice` (développement local). Génération et affichage, cibles de 44 px, clavier et défilement interne.
+- Pokémon · Dans le prototype local `/playground/pokemon-collection`, `#pokemon-filters` combine raretés et types avec un aperçu du total. La fenêtre occupe tout l’écran sur mobile. Le menu flottant `#pokemon-goo` simule achat et vente sans transaction, avec fermeture par Échap et prise en charge du mouvement réduit.
 
 - Collection Pokémon · Bascule Cartes / Liste et fiches partagées dans `/playground/pokemon-collection#collection` (développement local). La préférence est mémorisée dans le jeu.
 
