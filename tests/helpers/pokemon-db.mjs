@@ -30,3 +30,15 @@ export async function setup(t) {
   );
   return db;
 }
+
+// PGlite does not include pg_cron. Invoke the same settlement function explicitly.
+export async function installMarket(db) {
+  const sql = await readFile(
+    new URL(
+      "../../supabase/migrations/20261219235632_pokemon_market.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  await db.exec(sql.split("create extension if not exists pg_cron;")[0]);
+}

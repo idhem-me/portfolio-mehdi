@@ -12,6 +12,18 @@ const command = z.intersection(
   z.object({ owner: id, revision: z.number().int().positive() }),
   z.discriminatedUnion("op", [
     z.object({ op: z.literal("inbox") }),
+    z.object({ op: z.literal("market") }),
+    z.object({
+      op: z.literal("sell"),
+      card,
+      ack,
+      amount: z.number().int().min(1).max(1000000),
+    }),
+    z.object({
+      op: z.literal("bid"),
+      ref: id,
+      amount: z.number().int().min(1).max(2147483647),
+    }),
     z.object({
       op: z.literal("join"),
       value: z
@@ -57,6 +69,22 @@ export async function trade(actor: string, input: unknown) {
   }
   async function execute() {
     switch (body.op) {
+      case "sell":
+        return db.rpc("pokemon_list_card", {
+          actor,
+          expected,
+          item: body.card,
+          amount: body.amount,
+          ack: body.ack,
+        });
+      case "bid":
+        return db.rpc("pokemon_bid", {
+          actor,
+          expected,
+          ref: body.ref,
+          amount: body.amount,
+        });
+      case "market":
       case "inbox":
         return { data: true, error: null };
       case "confirm":
@@ -89,7 +117,11 @@ export async function trade(actor: string, input: unknown) {
   }
   const result = await execute();
   if (result.error) return null;
-  const { data, error } = await db.rpc("pokemon_inbox", { actor });
+  const market = op === "sell" || op === "bid" || op === "market";
+  const { data, error } = await db.rpc(
+    market ? "pokemon_market" : "pokemon_inbox",
+    { actor },
+  );
   if (error || !data) return null;
   const offers = data.offers?.filter(
     (item: { offered: number; requested: number | null }) =>
