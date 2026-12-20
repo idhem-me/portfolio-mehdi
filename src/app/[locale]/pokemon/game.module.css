@@ -417,9 +417,6 @@
   margin-bottom: 2rem;
 }
 @media (max-width: 760px) and (orientation: portrait) {
-  .pull {
-    width: 31.5%;
-  }
   .row {
     column-gap: 2.5%;
   }
@@ -782,5 +779,24 @@
     min-height: 9rem;
     padding: 1rem 0.5rem;
     text-wrap: balance;
+  }
+}
+
+@media (max-width: 32rem) and (orientation: portrait) {
+  .row,
+  .opening [data-hand] {
+    gap: clamp(1.5rem, 4dvh, 2rem) 3%;
+  }
+  .pull {
+    width: 48.5%;
+  }
+  /* Reserve room for progress, badges and the bottom controls. */
+  .round .row {
+    max-width: max(11rem, 66dvh - 10.5rem);
+  }
+  .app[data-full] .opening [data-hand] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, max(11rem, 66dvh - 12rem));
+    height: auto;
   }
 }

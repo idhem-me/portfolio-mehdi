@@ -1,4 +1,18 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
+
+async function checkRows(cards: Locator) {
+  const { width, height } = cards.page().viewportSize()!;
+  const rows = await cards.evaluateAll((nodes) => {
+    const counts = new Map<number, number>();
+    for (const card of nodes) {
+      const y = Math.round(card.getBoundingClientRect().top);
+      counts.set(y, (counts.get(y) ?? 0) + 1);
+    }
+    return [...counts.values()];
+  });
+  expect(rows).toEqual(width <= 512 && height >= width ? [2, 2, 2] : [3, 3]);
+}
+
 test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   test.skip(!process.env.POKEMON_DEMO);
   const errors: string[] = [];
@@ -117,6 +131,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   });
   await expect(title).toBeVisible();
   expect((await title.boundingBox())!.y).toBeLessThan(48);
+  await checkRows(page.locator("[data-hand-card]"));
   const bottomGap = await page
     .locator("[data-recap-actions]")
     .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
@@ -412,7 +427,8 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
       );
     }),
   ).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath("six.png") });
+  await checkRows(page.locator("[data-pull]"));
+  await page.screenshot({ path: testInfo.outputPath("six.png"), scale: "css" });
   for (let n = 1; n <= (testInfo.project.name === "chromium" ? 10 : 1); n++) {
     const recap = page.locator(`[data-batch="${n}"] [data-phase="show"]`);
     await expect(recap).toBeVisible();
