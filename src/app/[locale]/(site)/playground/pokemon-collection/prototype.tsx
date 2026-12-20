@@ -143,12 +143,24 @@ function Identity({ entry, rank, shiny }: Card) {
         </small>
       </span>
       {entry.dexId ? (
-        <span className={s.secretBadge} title={t("secret")}>
-          S<span className="sr-only">{t("secret")}</span>
-          {shiny && <span aria-label={t("shiny")}>✦</span>}
+        <span className="inline-flex shrink-0 items-center gap-1">
+          <span className={s.secretBadge} title={t("secret")} data-secret-badge>
+            <span aria-hidden>S</span>
+            <span className="sr-only">{t("secret")}</span>
+          </span>
+          {shiny && (
+            <span className={s.star} data-shiny-star>
+              <span aria-hidden>✦</span>
+              <span className="sr-only">{t("shiny")}</span>
+            </span>
+          )}
         </span>
       ) : (
-        <span className={shiny ? s.star : s.dot} title={t(rarity[rank])}>
+        <span
+          data-rarity-dot={!shiny || undefined}
+          className={shiny ? s.star : s.dot}
+          title={t(rarity[rank])}
+        >
           {shiny && (
             <>
               <span aria-hidden>✦</span>
@@ -479,10 +491,23 @@ export function Grid({
                         )}
                       </bdi>
                       <span className="font-semibold">{card.entry.name}</span>
-                      {card.entry.dexId && <span title={t("secret")}>S</span>}
+                      {card.entry.dexId && (
+                        <span
+                          className={s.secretBadge + " " + s.listMark}
+                          title={t("secret")}
+                        >
+                          S
+                        </span>
+                      )}
                       {card.shiny && (
                         <span className="text-xs text-muted-foreground">
-                          ✦ {t("shiny")}
+                          <span
+                            aria-hidden
+                            className={s.star + " " + s.listMark}
+                          >
+                            ✦
+                          </span>{" "}
+                          {t("shiny")}
                         </span>
                       )}
                     </span>

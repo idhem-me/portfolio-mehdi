@@ -904,6 +904,17 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
   for (const name of ["Liste", "Cartes", "Images"]) {
     await collection.getByRole("button", { name, exact: true }).click();
     await expect(collection.locator("[data-missing]")).toHaveCount(249);
+    if (name === "Cartes") {
+      const badge = collection.locator("[data-secret-badge]");
+      const dot = collection.locator("[data-rarity-dot]").first();
+      const bounds = (await badge.boundingBox())!;
+      expect(bounds.width).toBeCloseTo(bounds.height, 1);
+      expect(bounds.width).toBeCloseTo((await dot.boundingBox())!.width, 1);
+      await expect(badge).toHaveCSS("border-radius", "50%");
+      await expect(
+        collection.locator("[data-secret] [data-shiny-star]"),
+      ).toBeVisible();
+    }
   }
   await collection.locator("img").nth(1).click();
   await expect(page.getByRole("dialog")).toContainText("Dracaufeu · Méga X");

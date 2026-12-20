@@ -159,10 +159,14 @@
   display: block;
   font: normal clamp(0.7rem, 5cqw, 0.95rem)/1.5 var(--font-mono);
 }
-.dot {
-  width: 8cqw;
+.dot,
+.secretBadge {
+  flex-shrink: 0;
+  width: var(--marker-size, 8cqw);
   aspect-ratio: 1;
   border-radius: 50%;
+}
+.dot {
   background: var(--badge);
   border: 1px solid #0006;
   box-shadow: 0 0 0 1px #fff6;
@@ -331,13 +335,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  border-radius: var(--radius-lg);
   background: var(--primary);
   color: var(--primary-foreground);
   font-weight: 800;
-  min-width: 1.55em;
-  padding-inline: 0.3em;
+  line-height: 1;
+  font-size: calc(var(--marker-size, 8cqw) * 0.72);
+}
+.listMark {
+  --marker-size: 1rem;
+  display: inline-flex;
+  font-size: 0.75rem;
 }
 
 /* Keep the moving foil visible through the tint, including on avatars. */
