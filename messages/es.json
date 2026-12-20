@@ -94,6 +94,22 @@
     "guestContinue": "Continuar como invitado",
     "localLogin": "El acceso con Google no está disponible en local.",
     "signIn": "Iniciar sesión",
+    "profile": {
+      "menu": "Menú",
+      "title": "Mi perfil",
+      "player": "Jugador",
+      "avatar": "Avatar",
+      "choose": "Elegir una carta",
+      "change": "Cambiar de carta",
+      "remove": "Quitar avatar",
+      "save": "Guardar",
+      "saved": "Perfil guardado",
+      "share": "Compartir código",
+      "info": "Tu apodo y avatar aparecen en los intercambios y en el mercado. Si pierdes la última copia de esta versión, se quitará tu avatar.",
+      "hint": "Usa letras, números, espacios o los signos . _ -",
+      "empty": "No hay cartas disponibles",
+      "saving": "Guardando…"
+    },
     "market": {
       "buy": "Comprar una carta",
       "title": "Mercado",

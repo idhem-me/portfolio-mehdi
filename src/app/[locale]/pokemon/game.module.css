@@ -15,20 +15,6 @@
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
-.mark {
-  width: 1.55rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 3px solid currentColor;
-  background:
-    radial-gradient(
-      circle,
-      var(--background) 18%,
-      currentColor 20% 36%,
-      transparent 38%
-    ),
-    linear-gradient(transparent 42%, currentColor 42% 58%, transparent 58%);
-}
 .opening {
   position: relative;
   isolation: isolate;
@@ -519,11 +505,6 @@
   height: 52px;
   font-weight: 700;
   gap: 0.45rem;
-}
-.menuHead .mark {
-  width: 1.25rem;
-  border-width: 2px;
-  flex-shrink: 0;
 }
 .lines {
   width: 18px;

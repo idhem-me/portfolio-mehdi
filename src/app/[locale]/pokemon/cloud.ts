@@ -1,7 +1,7 @@
 import type { Album } from "./album";
 
 export const accountPath = "/api/pokemon/account";
-type Profile = { id: string; name: string };
+type Profile = { id: string };
 
 export async function loadCloud() {
   const response = await fetch(accountPath + "/album", {

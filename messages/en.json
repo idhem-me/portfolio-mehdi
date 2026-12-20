@@ -94,6 +94,22 @@
     "guestContinue": "Continue as guest",
     "localLogin": "Google sign-in is unavailable locally.",
     "signIn": "Sign in",
+    "profile": {
+      "menu": "Menu",
+      "title": "My profile",
+      "player": "Player",
+      "avatar": "Avatar",
+      "choose": "Choose a card",
+      "change": "Change card",
+      "remove": "Remove avatar",
+      "save": "Save",
+      "saved": "Profile saved",
+      "share": "Share code",
+      "info": "Your nickname and avatar appear in trades and the market. If the last copy of this version leaves your album, your avatar will be removed.",
+      "hint": "Use letters, numbers, spaces or the symbols . _ -",
+      "empty": "No cards available",
+      "saving": "Saving…"
+    },
     "market": {
       "buy": "Buy a card",
       "title": "Market",

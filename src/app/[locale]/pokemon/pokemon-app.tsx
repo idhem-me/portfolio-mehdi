@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/dialog";
 import { accountPath, cloudAlbum, loadCloud } from "./cloud";
 import { AccountMenu } from "./account-menu";
+import { ProfilePage } from "./player-profile";
 import { GooMenu } from "./goo-menu";
 import { CardFilters, none, type Selections } from "./card-filters";
 import { Choice } from "./choice";
@@ -483,8 +484,12 @@ export default function PokemonApp({
     null,
   );
   const [market, setMarket] = useState<"browse" | "sell" | null>(null);
-  const inbox = useInbox(session, tab === 2, setAlbum, tab === 2 && !!market);
-  const [playerName, setPlayerName] = useState<string>();
+  const inbox = useInbox(
+    session,
+    tab === 2 || tab === 6,
+    setAlbum,
+    tab === 2 && !!market,
+  );
   const singles = useRef(0);
   const [loginOpen, setLoginOpen] = useState(false);
   const [invite, setInvite] = useState(false);
@@ -524,11 +529,13 @@ export default function PokemonApp({
       change((current) =>
         location.hash === "#odds"
           ? 5
-          : location.hash === "#settings"
-            ? 4
-            : current >= 4
-              ? 0
-              : current,
+          : location.hash === "#profile" && cloud.current?.trades
+            ? 6
+            : location.hash === "#settings"
+              ? 4
+              : current >= 4
+                ? 0
+                : current,
       );
     }
     syncPage();
@@ -561,7 +568,6 @@ export default function PokemonApp({
           if (data.user) {
             const current = data.album ??
               readAlbum() ?? { since: Date.now(), spent: 0, counts: {} };
-            setPlayerName(data.user.name);
             cloud.current = cloudAlbum(
               data.user,
               data.revision,
@@ -573,6 +579,7 @@ export default function PokemonApp({
             tick(Date.now());
             if (!data.album) cloud.current.save(current);
             setSession(cloud.current);
+            syncPage();
             return;
           }
         } catch {
@@ -750,7 +757,19 @@ export default function PokemonApp({
           </div>
           <AccountMenu
             login={() => setLoginOpen(true)}
-            name={playerName}
+            connected={!!session}
+            byId={byId}
+            avatar={inbox.box?.profile?.avatar}
+            onProfile={
+              session?.trades
+                ? () => {
+                    inbox.clear();
+                    history.pushState(null, "", "#profile");
+                    change(6);
+                    window.scrollTo(0, 0);
+                  }
+                : undefined
+            }
             logout={() => {
               void cloud.current?.logout().catch(() => reportError(true));
             }}
@@ -771,6 +790,9 @@ export default function PokemonApp({
             accounts={accounts}
             dismiss={() => setLoginOpen(false)}
           />
+        )}
+        {tab === 6 && session?.trades && (
+          <ProfilePage controller={inbox} cards={cards} byId={byId} />
         )}
         {tab === 4 && (
           <Settings

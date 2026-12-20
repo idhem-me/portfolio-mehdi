@@ -94,6 +94,22 @@
     "guestContinue": "Als Gast fortfahren",
     "localLogin": "Die Google-Anmeldung ist lokal nicht verfügbar.",
     "signIn": "Anmelden",
+    "profile": {
+      "menu": "Menü",
+      "title": "Mein Profil",
+      "player": "Spieler",
+      "avatar": "Avatar",
+      "choose": "Karte wählen",
+      "change": "Karte wechseln",
+      "remove": "Avatar entfernen",
+      "save": "Speichern",
+      "saved": "Profil gespeichert",
+      "share": "Code teilen",
+      "info": "Spitzname und Avatar sind beim Tausch und auf dem Markt sichtbar. Verlässt das letzte Exemplar dieser Version dein Album, wird dein Avatar entfernt.",
+      "hint": "Verwende Buchstaben, Zahlen, Leerzeichen oder die Zeichen . _ -",
+      "empty": "Keine Karten verfügbar",
+      "saving": "Speichern…"
+    },
     "market": {
       "buy": "Karte kaufen",
       "title": "Markt",

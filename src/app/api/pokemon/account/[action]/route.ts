@@ -10,7 +10,6 @@ import { z } from "zod";
 import { collectionHost, collectionOrigin } from "@/features/pokemon/domain";
 import { authClient, supabaseConfigured } from "@/features/tetris/server/auth";
 import {
-  googleDisplayName,
   googleIdentity,
 } from "@/features/tetris/auth/identity";
 
@@ -106,7 +105,7 @@ async function handle(request: NextRequest, { params }: Context) {
     return json({
       trades: enabled,
       managed: enabled || !!data?.managed,
-      user: { id: user.id, name: googleDisplayName(user.user_metadata) },
+      user: { id: user.id },
       album: data?.album,
       revision: data?.revision ?? 0,
     });

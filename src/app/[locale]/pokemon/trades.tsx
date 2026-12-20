@@ -59,7 +59,7 @@ export type Lot = {
 type Inbox = {
   lots?: Lot[];
   ok: boolean;
-  profile: { name: string; code: string } | null;
+  profile: { name: string; code: string; avatar: number | null } | null;
   links: Link[];
   offers: Offer[];
   album: Album;
@@ -98,6 +98,7 @@ export function useInbox(
         card?: number;
         ack?: string;
         amount?: number;
+        avatar?: number | null;
       } = { op: market ? "market" : "inbox" },
     ) => {
       const write = payload.op !== "inbox" && payload.op !== "market";

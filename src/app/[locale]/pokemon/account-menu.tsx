@@ -1,4 +1,5 @@
 "use client";
+import { Avatar, type Catalogue } from "./player";
 import { PokemonMenu } from "./pokemon-menu";
 import { useEffect } from "react";
 import {
@@ -71,13 +72,19 @@ export function AccountMenu({
   onSettings,
   onOdds,
   login,
-  name,
+  connected,
+  avatar,
+  byId,
+  onProfile,
   logout,
 }: {
   onSettings: () => void;
   onOdds: () => void;
   login: () => void;
-  name?: string;
+  connected: boolean;
+  avatar?: number | null;
+  byId: Catalogue;
+  onProfile?: () => void;
   logout: () => void;
 }) {
   const t = useTranslations("pokemonDemo"),
@@ -86,19 +93,26 @@ export function AccountMenu({
     <PokemonMenu
       heading={
         <>
-          <span className={s.mark} aria-hidden />
-          Pokémon
+          {connected && <Avatar id={avatar} byId={byId} />}
+          {t("profile.menu")}
         </>
       }
       label={(open) => nav(open ? "closeMenu" : "openMenu")}
     >
       {(close) => [
-        ...(name
+        ...(onProfile
           ? [
-              <div key="account" className={s.menuRow}>
+              <button
+                key="account"
+                className={s.menuRow}
+                onClick={() => {
+                  close();
+                  onProfile();
+                }}
+              >
                 <UserRound size={19} />
-                <span className="truncate">{name}</span>
-              </div>,
+                {t("profile.title")}
+              </button>,
             ]
           : []),
         <ThemeSwitch key="theme" />,
@@ -129,12 +143,12 @@ export function AccountMenu({
           className={s.menuRow}
           onClick={() => {
             close();
-            if (name) logout();
+            if (connected) logout();
             else login();
           }}
         >
-          {name ? <LogOut size={19} /> : <LogIn size={19} />}
-          {t(name ? "signOut" : "signIn")}
+          {connected ? <LogOut size={19} /> : <LogIn size={19} />}
+          {t(connected ? "signOut" : "signIn")}
         </button>,
       ]}
     </PokemonMenu>

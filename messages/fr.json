@@ -94,6 +94,22 @@
     "guestContinue": "Continuer en invité",
     "localLogin": "Connexion Google indisponible en local.",
     "signIn": "Se connecter",
+    "profile": {
+      "menu": "Menu",
+      "title": "Mon profil",
+      "player": "Joueur",
+      "avatar": "Avatar",
+      "choose": "Choisir une carte",
+      "change": "Changer de carte",
+      "remove": "Retirer l’avatar",
+      "save": "Enregistrer",
+      "saved": "Profil enregistré",
+      "share": "Partager le code",
+      "info": "Ton pseudo et ton avatar sont visibles dans les échanges et le marché. Si la dernière carte de cette version quitte ton album, ton avatar sera retiré.",
+      "hint": "Utilise des lettres, des chiffres, des espaces ou les signes . _ -",
+      "empty": "Aucune carte disponible",
+      "saving": "Enregistrement…"
+    },
     "market": {
       "buy": "Acheter une carte",
       "title": "Marché",

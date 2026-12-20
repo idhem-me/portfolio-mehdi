@@ -94,6 +94,22 @@
     "guestContinue": "Continua come ospite",
     "localLogin": "L’accesso con Google non è disponibile in locale.",
     "signIn": "Accedi",
+    "profile": {
+      "menu": "Menu",
+      "title": "Il mio profilo",
+      "player": "Giocatore",
+      "avatar": "Avatar",
+      "choose": "Scegli una carta",
+      "change": "Cambia carta",
+      "remove": "Rimuovi avatar",
+      "save": "Salva",
+      "saved": "Profilo salvato",
+      "share": "Condividi codice",
+      "info": "Il tuo soprannome e il tuo avatar sono visibili negli scambi e nel mercato. Se perdi l’ultima copia di questa versione, l’avatar verrà rimosso.",
+      "hint": "Usa lettere, numeri, spazi o i simboli . _ -",
+      "empty": "Nessuna carta disponibile",
+      "saving": "Salvataggio…"
+    },
     "market": {
       "buy": "Acquista una carta",
       "title": "Mercato",

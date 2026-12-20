@@ -94,6 +94,22 @@
     "guestContinue": "以访客身份继续",
     "localLogin": "本地环境不支持 Google 登录。",
     "signIn": "登录",
+    "profile": {
+      "menu": "菜单",
+      "title": "我的个人资料",
+      "player": "玩家",
+      "avatar": "头像",
+      "choose": "选择卡牌",
+      "change": "更换卡牌",
+      "remove": "移除头像",
+      "save": "保存",
+      "saved": "个人资料已保存",
+      "share": "分享好友码",
+      "info": "你的昵称和头像会显示在交换和市场中。如果相册中该版本的最后一张卡牌被移出，头像将被移除。",
+      "hint": "请使用字母、数字、空格或符号 . _ -",
+      "empty": "暂无可用卡牌",
+      "saving": "正在保存…"
+    },
     "market": {
       "buy": "购买卡牌",
       "title": "市场",
