@@ -192,7 +192,7 @@ test("album refill, filters and seal", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   for (const [index, value, count] of [
-    [0, "Kanto", 1],
+    [0, "1ère Génération : Kanto", 1],
     [1, "Commune", 1],
     [3, "Feu", 1],
     [2, "Shiny", 0],
@@ -283,7 +283,12 @@ for (const [id, region, total, start] of [["02", "Johto", 100, 152]] as const) {
       await page.locator("main nav button").nth(1).click();
       await expect(page.locator("#collection")).toContainText("8 / 251");
       await page.locator("#collection [data-choice]").first().click();
-      await page.getByRole("radio", { name: region, exact: true }).click();
+      await page
+        .getByRole("radio", {
+          name: "2ème Génération : " + region,
+          exact: true,
+        })
+        .click();
       const images = page.locator("#collection img");
       await expect(images).toHaveCount(6);
       for (const src of await images.evaluateAll((nodes) =>
@@ -572,4 +577,70 @@ test("settings language", async ({ page }) => {
   await expect(page.locator("#settings [data-choice]").nth(1)).toHaveText(
     "English",
   );
+});
+
+test("five sprites per row, independent generations and shiny filter", async ({
+  page,
+}, info) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.addInitScript(() => {
+    localStorage.setItem("analytics_consent", "denied");
+    localStorage.setItem(
+      "pokemon-collection-v1",
+      JSON.stringify({
+        since: Date.now(),
+        spent: 0,
+        counts: {
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "-6": 1,
+          "152": 1,
+          "153": 1,
+        },
+      }),
+    );
+  });
+  await page.goto("/pokemon");
+  await page.locator("main nav button").nth(1).click();
+  const collection = page.locator("#collection");
+  const filters = collection.locator("[data-choice]");
+  await expect(filters.first()).toHaveText("Toutes");
+  await collection.getByRole("button", { name: "Images", exact: true }).click();
+  const triggers = collection.locator('[data-slot="accordion-trigger"]');
+  await expect(triggers).toHaveCount(2);
+  const imgs = collection.locator("img");
+  await expect(imgs).toHaveCount(9);
+  await expect
+    .poll(() =>
+      imgs.evaluateAll(
+        (nodes) =>
+          nodes.filter(
+            (n) =>
+              n.getBoundingClientRect().top ===
+              nodes[0].getBoundingClientRect().top,
+          ).length,
+      ),
+    )
+    .toBe(5);
+  await page.screenshot({ path: info.outputPath("images.png"), scale: "css" });
+  await triggers.first().click();
+  await expect(imgs).toHaveCount(2);
+  await triggers.first().click();
+  await filters.nth(2).click();
+  await page.getByRole("radio", { name: "Shiny", exact: true }).click();
+  await expect(imgs).toHaveCount(1);
+  await expect(imgs).toHaveAttribute("src", /shiny\/6\./);
+  await imgs.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("switch")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await page.locator("main nav button").nth(1).click();
+  await expect(
+    collection.getByRole("button", { name: "Images", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
 });

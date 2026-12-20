@@ -9,15 +9,23 @@ import {
   PackagePlus,
   Sparkles,
   Crown,
+  LayoutGrid,
+  List,
+  Images,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import type { PokemonEntry } from "@/features/pokemon/data";
 import {
   Animations,
   Booster,
   Grid,
-  ViewSwitch,
   Collection,
   rarity,
   type Card,
@@ -145,17 +153,20 @@ function Library({
   const t = useTranslations("pokemonDemo"),
     p = useTranslations("pokemon");
   const viewKey = "pokemon-collection-view";
-  const [list, setList] = useState(() => {
+  const modes = ["cards", "list", "images"] as const;
+  type Mode = (typeof modes)[number];
+  const [view, setView] = useState<Mode>(() => {
     try {
-      return localStorage.getItem(viewKey) === "list";
+      const saved = localStorage.getItem(viewKey);
+      return saved === "images" || saved === "list" ? saved : "cards";
     } catch {
-      return false;
+      return "cards";
     }
   });
-  function changeView(next: boolean) {
-    setList(next);
+  function changeView(next: Mode) {
+    setView(next);
     try {
-      localStorage.setItem(viewKey, next ? "list" : "cards");
+      localStorage.setItem(viewKey, next);
     } catch {
       /* Session only */
     }
@@ -177,9 +188,9 @@ function Library({
   );
   const labels = [p("generation"), t("rarity"), t("variant"), p("type")];
   const lists = [
-    series.map((item) => t("regions." + item.name)),
+    [t("firstGen"), t("secondGen")],
     rarity.map((r) => t(r)),
-    [t("normal"), t("shiny")],
+    [t("classics"), t("shiny")],
     types,
   ];
   const count = new Set(cards.map((c) => c.entry.id)).size;
@@ -191,8 +202,36 @@ function Library({
           {count} / {total}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <ViewSwitch list={list} change={changeView} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="group"
+          aria-label={t("collection")}
+          className="inline-flex max-w-full rounded-xl bg-muted p-1"
+        >
+          {modes.map((mode, i) => {
+            const Icon = [LayoutGrid, List, Images][i];
+            const label = t(
+              (["viewCards", "viewList", "viewImages"] as const)[i],
+            );
+            return (
+              <Button
+                key={mode}
+                aria-label={label}
+                aria-pressed={mode === view}
+                variant={mode === view ? "secondary" : "ghost"}
+                onClick={() => changeView(mode)}
+                className="min-h-11 min-w-11 px-3 aria-pressed:bg-background aria-pressed:shadow-sm"
+              >
+                <Icon aria-hidden />
+                <span
+                  className={mode === view && !sell ? "" : "hidden sm:inline"}
+                >
+                  {label}
+                </span>
+              </Button>
+            );
+          })}
+        </div>
         {sell && cards.length > 0 && (
           <Button className="min-h-11" variant="secondary" onClick={sell}>
             {t("market.sell")}
@@ -209,18 +248,25 @@ function Library({
           onChange={(e) => search(e.target.value)}
         />
         {lists.map((list, i) => (
-          <Choice
-            key={i}
-            label={labels[i]}
-            value={filters[i]}
-            options={[
-              { value: "", label: labels[i] },
-              ...list.map((label, j) => ({ value: String(j + 1), label })),
-            ]}
-            onChange={(next) =>
-              set(filters.map((current, j) => (j === i ? next : current)))
-            }
-          />
+          <div key={i} className="min-w-0 space-y-1">
+            <div className="text-xs font-medium text-muted-foreground">
+              {labels[i]}
+            </div>
+            <Choice
+              label={labels[i]}
+              value={filters[i]}
+              options={[
+                {
+                  value: "",
+                  label: i === 3 ? p("allTypes") : t("allCards"),
+                },
+                ...list.map((label, j) => ({ value: String(j + 1), label })),
+              ]}
+              onChange={(next) =>
+                set(filters.map((current, j) => (j === i ? next : current)))
+              }
+            />
+          </div>
         ))}
       </div>
       {(query || filters.some(Boolean)) && (
@@ -236,7 +282,33 @@ function Library({
         </Button>
       )}
       {visible.length ? (
-        active && <Grid list={list} cards={visible} />
+        active &&
+        (view === "images" ? (
+          <Accordion
+            type="multiple"
+            defaultValue={series.map((item) => item.id)}
+          >
+            {series.map((item, i) => {
+              const group = visible.filter((c) => c.entry.generation === i + 1);
+              if (!group.length) return null;
+              return (
+                <AccordionItem key={item.id} value={item.id}>
+                  <AccordionTrigger className="min-h-11 items-center gap-2">
+                    {lists[0][i]}
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      {group.length}
+                    </span>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <Grid images filterShiny cards={group} />
+                  </AccordionContent>
+                </AccordionItem>
+              );
+            })}
+          </Accordion>
+        ) : (
+          <Grid filterShiny list={view === "list"} cards={visible} />
+        ))
       ) : (
         <p className="py-12 text-center text-muted-foreground">
           {cards.length ? p("noResults") : t("empty")}

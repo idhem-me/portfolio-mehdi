@@ -157,7 +157,10 @@ export function Face({
     </span>
   );
 }
-function Inspection(initial: Card) {
+function Inspection({
+  filterShiny,
+  ...initial
+}: Card & { filterShiny?: boolean }) {
   const collection = useContext(Collection);
   const [{ entry, rank, shiny, copies, family }, select] = useState(initial);
   const t = useTranslations("pokemonDemo"),
@@ -212,25 +215,27 @@ function Inspection(initial: Card) {
               <b>{value}</b>
             </span>
           ))}
-          <div className="flex items-center justify-between">
-            {t("shiny")}
-            <div className="flex items-center gap-2">
-              <b>
-                {shiny
-                  ? (copies ?? 1)
-                  : (alternate?.copies ?? (alternate ? 1 : 0))}
-              </b>
-              {alternate && (
-                <Switch
-                  dir="ltr"
-                  className="pointer-events-auto min-h-11"
-                  aria-label={t("shiny")}
-                  checked={shiny}
-                  onCheckedChange={() => select(alternate)}
-                />
-              )}
+          {!filterShiny && (
+            <div className="flex items-center justify-between">
+              {t("shiny")}
+              <div className="flex items-center gap-2">
+                <b>
+                  {shiny
+                    ? (copies ?? 1)
+                    : (alternate?.copies ?? (alternate ? 1 : 0))}
+                </b>
+                {alternate && (
+                  <Switch
+                    dir="ltr"
+                    className="pointer-events-auto min-h-11"
+                    aria-label={t("shiny")}
+                    checked={shiny}
+                    onCheckedChange={() => select(alternate)}
+                  />
+                )}
+              </div>
             </div>
-          </div>
+          )}
           <div className={s.family} role="group" aria-label={t("family")}>
             <span>{t("family")}</span>
             <div className="flex items-center justify-center gap-1">
@@ -320,12 +325,16 @@ export function ViewSwitch({
 }
 
 export function Grid({
+  images = false,
+  filterShiny = false,
   reserveOne = false,
   cards,
   list = false,
 }: {
   cards: Card[];
   list?: boolean;
+  images?: boolean;
+  filterShiny?: boolean;
   reserveOne?: boolean;
 }) {
   const t = useTranslations("pokemonDemo");
@@ -333,21 +342,32 @@ export function Grid({
   return (
     <div
       className={
-        list
-          ? "divide-y rounded-xl border bg-card text-card-foreground"
-          : "grid grid-cols-2 gap-3 sm:grid-cols-3"
+        images
+          ? "grid grid-cols-5 gap-1 sm:gap-3"
+          : list
+            ? "divide-y rounded-xl border bg-card text-card-foreground"
+            : "grid grid-cols-2 gap-3 sm:grid-cols-3"
       }
     >
       {cards.map((card) => (
         <Dialog key={card.entry.id + String(card.shiny)}>
           <DialogTrigger
+            aria-label={
+              images
+                ? card.entry.name + " · " + t(card.shiny ? "shiny" : "normal")
+                : undefined
+            }
             className={
-              list
-                ? "flex w-full items-center gap-3 px-3 py-2 text-start hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-                : s.tile
+              images
+                ? "grid aspect-square min-h-11 w-full place-items-center rounded-lg hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&_img]:w-full [&_img]:[image-rendering:pixelated]"
+                : list
+                  ? "flex w-full items-center gap-3 px-3 py-2 text-start hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                  : s.tile
             }
           >
-            {list ? (
+            {images ? (
+              <Illustration {...card} />
+            ) : list ? (
               <>
                 <Illustration {...card} small />
                 <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center">
@@ -383,7 +403,7 @@ export function Grid({
             aria-describedby={undefined}
             className="w-[min(90vw,85dvh,24rem)] border-0 bg-transparent p-0 shadow-none"
           >
-            <Inspection {...card} />
+            <Inspection {...card} filterShiny={filterShiny} />
             <DialogClose className="sr-only">{t("close")}</DialogClose>
           </DialogContent>
         </Dialog>
