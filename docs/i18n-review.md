@@ -8,3 +8,4 @@
 - Fun, clés `designSystem.descriptions.fun` et `playground.funDemo.*` : relire le vocabulaire de la papeterie et du relief en arabe et en chinois simplifié dans la composition et le comparatif.
 - Collection Pokémon, `pokemonDemo.forms` — relire les noms arabes des motifs et formes, et les trois races de Tauros de Paldea en allemand, espagnol et italien avant activation.
 - Collection Pokémon, `pokemonDemo.trading` — relire en contexte les avertissements « last » et « variant » en arabe et chinois simplifié, notamment le nom interpolé et la distinction entre la variante classique et chromatique.
+- Collection Pokémon, `pokemonDemo.launch` — relire les translittérations arabes des noms de Pokémon et les jeux de mots en chinois simplifié. Vérifier la lisibilité des répliques courtes pendant les deux secondes de lancement.

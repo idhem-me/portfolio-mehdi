@@ -42,6 +42,7 @@ import {
 import { accountPath, cloudAlbum, loadCloud } from "./cloud";
 import { AccountMenu } from "./account-menu";
 import { Choice } from "./choice";
+import { Launch } from "./launch";
 import { Market } from "./market";
 import { Trades, useInbox } from "./trades";
 import { Settings } from "./settings";
@@ -475,7 +476,9 @@ export default function PokemonApp({
     change(destination);
     window.scrollTo(0, 0);
   }
-  if (!album) return <main className={s.app} />;
+  const [started, start] = useState(false);
+  if (!album || !started)
+    return <Launch entries={entries} ready={!!album} done={start} />;
   const remaining = stock(album, now);
   const seconds = Math.ceil(
     (interval - ((now - album.since) % interval)) / 1000,

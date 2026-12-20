@@ -644,3 +644,27 @@ test("five sprites per row, independent generations and shiny filter", async ({
     collection.getByRole("button", { name: "Images", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 });
+
+test("launch stays readable and changes on reload", async ({ page }, info) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  await page.goto("/pokemon", { waitUntil: "domcontentloaded" });
+  const splash = page.locator("[data-launch]");
+  const line = splash.locator("p");
+  await expect(line).toBeVisible({ timeout: 30000 });
+  const first = await line.innerText();
+  const src = await splash.locator("img").getAttribute("src");
+  await expect(splash.getByRole("progressbar")).toBeVisible();
+  await expect(splash.locator("img")).toHaveJSProperty("complete", true);
+  await page.screenshot({ path: info.outputPath("launch.png"), scale: "css" });
+  await expect(splash).toHaveCount(0);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(line).toBeVisible();
+  expect(await line.innerText()).not.toBe(first);
+  expect(await splash.locator("img").getAttribute("src")).not.toBe(src);
+  await page.waitForTimeout(1700);
+  await expect(line).toBeVisible();
+  await expect(page.locator("[data-stock]")).toBeVisible();
+});
