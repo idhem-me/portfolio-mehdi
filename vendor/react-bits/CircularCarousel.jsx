@@ -279,7 +279,7 @@ const CircularCarousel = ({
       }
       const spanX = Math.max(maxX - minX, 1);
       const spanY = Math.max(maxY - minY, 1);
-      const fit = Math.min(1, width * 0.66 / s.cardW, height / spanY);
+      const fit = Math.min(1, width * 0.66 / s.cardW, height / spanY, window.innerHeight * 0.35 / s.cardH);
       state.fit = fit;
       state.shift = -((minY + maxY) / 2) * fit - room / 2;
       state.drop = s.axis === 'x' ? (rect.width / fit) * 0.55 + s.cardW : (rect.height / fit) * 0.55 + s.cardH;
@@ -722,9 +722,6 @@ const CircularCarousel = ({
             </div>
           </div>
         </div>
-      </div>
-      <div className="absolute inset-x-0 bottom-4 flex justify-center gap-1.5" aria-hidden="true">
-        {list.map((_,i)=><span key={i} className={i===active?"h-1.5 w-5 rounded-full bg-foreground":"size-1.5 rounded-full bg-muted-foreground/40"} />)}
       </div>
       <div className="circular-carousel__live" aria-live="polite" aria-atomic="true">
         {`${label}`}

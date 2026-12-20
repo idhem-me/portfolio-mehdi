@@ -117,6 +117,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
     "aria-current",
     "true",
   );
+  const initialWidth = (await center.boundingBox())!.width;
   await center.click();
   await expect(page.locator("[data-pack-front]")).toContainText("Johto");
   await expect(page.locator("[data-picker]")).toHaveCount(0);
@@ -127,6 +128,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
     .toBe("3px");
   await seal.hover({ trial: true });
   const box = (await seal.boundingBox())!;
+  expect(box.width).toBeGreaterThan(initialWidth);
   await page.mouse.move(box.x + box.width * 0.12, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width + 5, box.y + box.height / 2, {

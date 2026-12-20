@@ -174,7 +174,7 @@ export function Pack({
         },
         { transform: "translate(0,0) scale(1)" },
       ],
-      { duration: 500, easing: "cubic-bezier(.18,.85,.25,1.08)" },
+      { duration: 340, easing: "cubic-bezier(.18,.55,.24,1)" },
     );
     return () => animation.cancel();
   }, [bounds, reduced]);
