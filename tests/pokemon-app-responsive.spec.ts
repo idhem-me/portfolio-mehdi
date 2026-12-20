@@ -884,6 +884,28 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
   );
   const menu = collection.getByRole("button", { name: /^Filtres/ });
   await menu.click();
+  const picker = collection.getByRole("button", { name: /^Rareté/ });
+  await picker.click();
+  const dialog = page.getByRole("dialog");
+  const secret = dialog.getByRole("button", { name: "Secrète", exact: true });
+  const apply = dialog.getByRole("button", { name: /Voir les résultats/ });
+  await secret.click();
+  await expect(apply).toHaveText("Voir les résultats · 1");
+  await apply.click();
+  await expect(collection.locator("img")).toHaveCount(1);
+  await expect(collection.locator("img")).toHaveAttribute(
+    "src",
+    /shiny\/charizard-mega-x/,
+  );
+  await picker.click();
+  await dialog.getByRole("button", { name: "Shiny", exact: true }).click();
+  await expect(apply).toHaveText("Voir les résultats · 252");
+  await secret.click();
+  await expect(apply).toHaveText("Voir les résultats · 252");
+  await dialog
+    .getByRole("button", { name: "Réinitialiser les filtres" })
+    .click();
+  await apply.click();
   const group = collection.getByRole("button", { name: /^Formes ·/ });
   await expect(group).toBeVisible();
   await page.waitForTimeout(600);

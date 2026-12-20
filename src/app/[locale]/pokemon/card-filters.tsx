@@ -15,6 +15,23 @@ export const rarity = [
 export type Selections = { rarity: string[]; type: string[] };
 export const none: Selections = { rarity: [], type: [] };
 
+export function matchesRarity(
+  ranks: string[],
+  {
+    entry,
+    shiny,
+    rank,
+  }: { entry: { dexId?: number }; shiny: boolean; rank: number },
+) {
+  return (
+    !ranks.length ||
+    (shiny && ranks.includes("shiny")) ||
+    (entry.dexId
+      ? ranks.includes("secret")
+      : !shiny && ranks.includes(rarity[rank]))
+  );
+}
+
 export function CardFilters({
   value,
   onApply,
@@ -33,7 +50,10 @@ export function CardFilters({
     rarity: {
       label: t("rarity"),
       all: t("allCards"),
-      options: [...rarity, "shiny"].map((id) => ({ id, label: t(id) })),
+      options: [...rarity, "secret", "shiny"].map((id) => ({
+        id,
+        label: t(id),
+      })),
     },
     type: {
       label: p("type"),

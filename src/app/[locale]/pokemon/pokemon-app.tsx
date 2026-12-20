@@ -51,7 +51,12 @@ import { AccountMenu } from "./account-menu";
 import { AboutPage } from "./about-page";
 import { ProfilePage } from "./player-profile";
 import { GooMenu } from "./goo-menu";
-import { CardFilters, none, type Selections } from "./card-filters";
+import {
+  CardFilters,
+  matchesRarity,
+  none,
+  type Selections,
+} from "./card-filters";
 import { Choice } from "./choice";
 import { Launch } from "./launch";
 import { Market } from "./market";
@@ -207,11 +212,7 @@ function Library({
     const owned = new Map<number, Card[]>();
     const shiny = ranks.includes("shiny");
     for (const card of cards) {
-      if (
-        ranks.length &&
-        !ranks.includes(card.shiny ? "shiny" : rarity[card.rank])
-      )
-        continue;
+      if (!matchesRarity(ranks, card)) continue;
       const group = owned.get(card.entry.id) ?? [];
       group.push(card);
       owned.set(card.entry.id, group);
@@ -237,7 +238,7 @@ function Library({
               : images
                 ? [group[0]]
                 : group;
-          if (filters.display === "owned") return [];
+          if (entry.dexId || filters.display === "owned") return [];
           const card = describe(entry);
           if (ranks.length && !shiny && !ranks.includes(rarity[card.rank]))
             return [];

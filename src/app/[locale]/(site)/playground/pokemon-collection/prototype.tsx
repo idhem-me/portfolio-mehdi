@@ -2,6 +2,7 @@
 import { LayoutGrid, List } from "lucide-react";
 import {
   CardFilters,
+  matchesRarity,
   none,
   rarity,
   type Selections,
@@ -841,7 +842,7 @@ export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
   function matches({ rarity: ranks, type }: Selections) {
     return cards.filter(
       ({ rank, shiny, entry }) =>
-        (!ranks.length || ranks.includes(shiny ? "shiny" : rarity[rank])) &&
+        matchesRarity(ranks, { entry, rank, shiny }) &&
         (!type.length || entry.types.some((id) => type.includes(String(id)))),
     );
   }
