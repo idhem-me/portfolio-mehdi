@@ -28,10 +28,19 @@ test("two players trade variants, auction a last copy and settle the winning bid
     };
     async function enter(p, index, name) {
       const actor = ids[index];
+      let signedIn = true;
       await p.addInitScript(() =>
         localStorage.setItem("analytics_consent", "denied"),
       );
       await p.route("**/api/pokemon/account/*", async (route) => {
+        if (route.request().url().endsWith("/logout")) {
+          signedIn = false;
+          return route.fulfill({ json: { ok: true } });
+        }
+        if (!signedIn) {
+          expect(route.request().url().endsWith("/album")).toBe(true);
+          return route.fulfill({ json: { user: null } });
+        }
         if (route.request().url().endsWith("/album")) {
           const { album, revision } = await rpc("pokemon_inbox", [actor]);
           return route.fulfill({
@@ -125,7 +134,19 @@ test("two players trade variants, auction a last copy and settle the winning bid
           path: info.outputPath("profile.png"),
           scale: "css",
         });
-        await p.reload();
+        await menu.click();
+        await button(p, "Se déconnecter").click();
+        await expect(p.locator("main header [data-avatar]")).toHaveCount(0, {
+          timeout: 30000,
+        });
+        await menu.click();
+        await expect(button(p, "Se connecter")).toBeVisible();
+        await expect(p.locator("#profile")).toHaveCount(0);
+        await expect(button(p, "Mon profil")).toHaveCount(0);
+        signedIn = true;
+        await p.goto("/pokemon");
+        await menu.click();
+        await button(p, "Mon profil").click();
         await expect(p.getByLabel(/Pseudo public/)).toHaveValue(name, {
           timeout: 30000,
         });

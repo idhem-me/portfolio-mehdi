@@ -529,7 +529,9 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await expect(stock).toHaveText("20", { timeout: 30000 });
   const trigger = page.locator("main header button[aria-expanded]");
   await trigger.click();
-  await expect(page.getByText("Mon compte", { exact: true })).toHaveCount(0);
+  await expect(trigger).toHaveText("Menu");
+  await expect(page.locator("main header [data-avatar]")).toHaveCount(0);
+  await expect(page.getByText("Mon profil", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Se déconnecter", { exact: true })).toHaveCount(
     0,
   );

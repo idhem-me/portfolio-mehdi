@@ -3,7 +3,7 @@
 Plan validé le 19 décembre 2026. Branche dédiée `codex/pokemon-collection`. Aucune suppression.
 
 1. Conserver le Pokédex public, les sept langues et le masquage des autres jeux. Sur le projet Vercel portfolio-mehdi, réserver la collection au domaine pokemon.mtmd.fr et au développement local. Garder la collection hors index.
-2. Conserver le mode invité. Activer Google via Supabase Auth sur le projet idhem. Autoriser uniquement le retour HTTPS /api/pokemon/account/callback sur le nouveau domaine. Créer le compte à la première connexion et garder une session HTTP seule sur les routes de compte.
+2. Conserver le mode invité. Activer Google via Supabase Auth sur le projet idhem. Autoriser le retour HTTPS sur le domaine de collection et uniquement `http://localhost:3000/api/pokemon/account/callback` en développement local hors Vercel. Le retour local mène à `/pokemon`. Créer le compte à la première connexion et garder une session HTTP seule sur les routes de compte.
 3. Déployer une migration isolée avec RLS par propriétaire. Initialiser le premier album depuis la partie invitée de cette origine. En cas de conflit, préserver la version distante. Ne jamais copier une sauvegarde connectée vers le stockage invité.
 4. Vérifier les ouvertures, les filtres, l’authentification, les politiques et les routes. Lancer lint, typecheck, tests et build. Commit et push sur la branche dédiée.
 5. Rattacher le domaine au projet existant, créer uniquement le CNAME pokemon chez Hostinger selon la cible Vercel, vérifier DNS, HTTPS, isolation et connexion. Conserver les autres enregistrements.
@@ -40,3 +40,11 @@ La mise en vente depuis la collection ou le marché demande un prix de départ e
 La migration `20261219235632_pokemon_market.sql` réserve l’accès aux tables au serveur. L’absence de politique RLS pour les navigateurs est volontaire. Le serveur déduit la mise, rembourse le joueur dépassé et met à jour les révisions dans une transaction. La tâche pg_cron `pokemon-auction-settlement` attribue les cartes, crédite les vendeurs et restitue les invendus chaque minute, même quand les joueurs sont hors ligne. Conserver cette tâche pour terminer les ventes en cours en cas de retour à la version précédente.
 
 Les tests SQL utilisent PGlite et exécutent directement la fonction de clôture. Le test WebKit à deux profils nécessite un serveur local avec POKEMON_TRADES_ENABLED=true et la commande `POKEMON_TRADE_TEST=1 npx playwright test tests/pokemon-trades-responsive.spec.mjs --project webkit-iphone`. Ses requêtes de compte sont simulées, avec les fonctions SQL de la migration.
+
+## Profil joueur
+
+La page `#profile` est réservée aux comptes Google connectés disposant des échanges. Le menu invité n’affiche ni avatar ni accès au profil. Le pseudo modifiable et le code ami restent dans `pokemon_players`. Le code est conservé à la modification du profil. Le partage natif transmet seulement ce code et se replie sur la copie lorsque le navigateur ne propose pas de partage.
+
+La migration `20261220150000_pokemon_profiles.sql` devra précéder toute publication de l’interface. Elle reste locale jusqu’à validation. L’action `profile` de la route des échanges utilise l’identité vérifiée de la session et contrôle la révision, la rotation et le stock sous verrou. Le retrait du dernier exemplaire exact, y compris en mise en vente, efface le choix. Une carte rendue ne réactive pas automatiquement l’avatar. Seuls le pseudo public et la clé de carte sont montrés aux autres joueurs, sans identité Google, code ami ni contact privé.
+
+Les tests de `tests/pokemon-trades-responsive.spec.mjs` simulent deux sessions et appliquent les migrations sur PostgreSQL local. Ils couvrent le profil, la déconnexion, la reconnexion, les invitations, un échange shiny, les restrictions de rareté, la vente et le règlement. Pour vérifier le callback sans authentification personnelle, exécuter `POKEMON_LOCAL_AUTH_TEST=1 npx playwright test tests/pokemon-domain.spec.ts --project chromium` sur localhost au port 3000.
