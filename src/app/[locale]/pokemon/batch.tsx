@@ -30,16 +30,6 @@ import { packSize } from "./album";
 
 const total = 10;
 
-export function GodReveal({ cards }: { cards: Card[] }) {
-  if (cards.length !== packSize || !cards.every((card) => card.rank >= 4))
-    return null;
-  return (
-    <div role="status" data-god-reveal className={s.godReveal}>
-      God Pack
-    </div>
-  );
-}
-
 // Sample once per opening so React updates never change a packet in flight.
 function paperMotion(i: number) {
   const sway = Math.random() * 2 - 1;
@@ -232,7 +222,6 @@ export function Batch({
             {best && (
               <RevealScene kind={rarity[best.rank]} shiny={best.shiny} batch />
             )}
-            <GodReveal key={"god" + index} cards={group} />
             <Row key={index} cards={group} live focus={best} />
           </>
         )}

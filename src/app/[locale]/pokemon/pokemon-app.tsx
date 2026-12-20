@@ -53,7 +53,7 @@ import { Market } from "./market";
 import { Trades, useInbox } from "./trades";
 import { OddsPage } from "./odds-page";
 import { Settings } from "./settings";
-import { Batch, GodReveal } from "./batch";
+import { Batch } from "./batch";
 import {
   describe,
   purchase,
@@ -783,7 +783,6 @@ export default function PokemonApp({
         {cloudError && <p role="alert">{t("cloudError")}</p>}
         {volatile && <p role="alert">{t("volatile")}</p>}
         <section hidden={tab !== 0} className={s.opening} id="opening">
-          {quantity === 1 && <GodReveal key={"god-" + run} cards={pull} />}
           <Booster
             key={run}
             cards={pull}

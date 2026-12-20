@@ -728,54 +728,6 @@
   );
   border: 1px solid var(--border);
 }
-.godReveal {
-  position: fixed;
-  inset: 20% 0 auto;
-  margin: auto;
-  width: fit-content;
-  z-index: 20;
-  pointer-events: none;
-  padding: 0.5rem 1.25rem;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  border-radius: 999px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  animation: godTitle 1.8s both;
-}
-@keyframes godTitle {
-  0%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .godReveal {
-    animation:
-      godTitle 1.8s both,
-      godRise 1.8s both;
-  }
-  @keyframes godRise {
-    0% {
-      transform: translateY(12vh) scale(0.65);
-    }
-    32% {
-      transform: translateY(-0.5rem) scale(1.08);
-      box-shadow: 0 0 0 0.1rem var(--primary);
-    }
-    60% {
-      transform: none;
-      box-shadow: 0 0 0 3rem transparent;
-    }
-    100% {
-      transform: translateY(-1rem);
-    }
-  }
-}
-
 .opening [data-hand] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2rem 0.5rem;

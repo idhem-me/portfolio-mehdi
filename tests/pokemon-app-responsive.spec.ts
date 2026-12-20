@@ -615,7 +615,7 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await expect(coins).toHaveText("1250 PokéCoins");
   await page.locator("[data-god-gift]").click();
   await expect(coins).toHaveText("250 PokéCoins");
-  await expect(page.locator("[data-god-reveal]")).toHaveText("God Pack");
+  await expect(page.locator("[data-god-reveal]")).toHaveCount(0);
   await expect(page.locator("[data-pile]")).toBeVisible();
   await expect(stock).toHaveText("40");
   const after = await page.evaluate(
