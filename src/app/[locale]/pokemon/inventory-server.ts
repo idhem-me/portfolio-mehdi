@@ -1,11 +1,11 @@
-import { generationLimit, inRotation } from "./rotation";
+import { generationLimit } from "./rotation";
 import "server-only";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { specialEntries } from "@/features/pokemon/appearances";
+
 import { z } from "zod";
 import { securityDb } from "@/lib/security/database";
 import catalogue from "@/features/pokemon/catalogue.json";
-import { collectionEntries, validAlbumKey } from "@/features/pokemon/forms";
+import { validAlbumKey } from "@/features/pokemon/forms";
 import { purchase, drawPacks, stock } from "./album";
 
 export const tradesEnabled = () =>
@@ -30,7 +30,7 @@ const command = z
   })
   .strict();
 
-const entries = collectionEntries(
+const entries = specialEntries(
   catalogue.map(({ id, generation, types, sprite, shiny, slug }) => ({
     id,
     generation,
@@ -39,11 +39,9 @@ const entries = collectionEntries(
     shiny,
     name: slug,
   })),
-  process.env.POKEMON_FORMS_ENABLED === "true",
-  (file) => existsSync(join(process.cwd(), "public/pokemon", file)),
+  generationLimit,
   (key) => key,
-).filter((entry) => inRotation(entry.id));
-
+);
 export async function play(owner: string, body: unknown) {
   const parsed = command.safeParse(body);
   if (!parsed.success || parsed.data.owner !== owner) return null;

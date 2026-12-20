@@ -39,4 +39,4 @@ Les [fonds de révélation](/playground/pokemon-collection#pokemon-backgrounds) 
 
 Dans le jeu, la vue Images affiche cinq espèces par ligne dans l’ordre du Pokédex. Les accordéons indiquent la progression par région. Le bouton Filtres reprend l’en-tête du menu Pokémon et regroupe la recherche et les quatre sélecteurs. Le Switch du design system affiche les emplacements manquants numérotés. La préférence de vue reste locale.
 
-La fiche propose les apparences disponibles sous forme de boutons de 48 px. Les variantes statiques de Kanto et Johto sont répertoriées dans `src/features/pokemon/appearances.json`. Le choix local `pokemon-appearances-v1` est commun aux versions normale et shiny. Il ne modifie ni l'identifiant de la carte, ni son type, sa rareté ou sa valeur d’échange. Le premier bouton rétablit le rendu habituel.
+Les cartes spéciales ont leur propre identifiant et leur propre rareté. La collection n’ajoute un emplacement au Pokédex que pour une variante détenue, normale ou shiny. Les anciens choix d'apparence locaux ne débloquent aucune carte.

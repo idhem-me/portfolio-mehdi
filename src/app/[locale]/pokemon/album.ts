@@ -1,3 +1,4 @@
+import { specials } from "@/features/pokemon/appearances";
 import { inRotation } from "./rotation";
 import type { PokemonEntry } from "@/features/pokemon/data";
 import type { Card } from "../(site)/playground/pokemon-collection/prototype";
@@ -112,17 +113,19 @@ export function describe(entry: PokemonEntry) {
   const paths = lines.filter((line) => line.includes(id));
   const family = [...new Set(paths.flat())].filter(inRotation);
   const depth = paths[0]?.indexOf(id);
-  const rank = mythical.has(id)
-    ? 5
-    : legends.has(id)
-      ? 4
-      : depth === 0
-        ? 0
-        : depth === 2
-          ? 3
-          : depth === 1 && paths[0].length === 3
-            ? 1
-            : 2;
+  const rank =
+    specials.get(entry.id)?.rank ??
+    (mythical.has(id)
+      ? 5
+      : legends.has(id)
+        ? 4
+        : depth === 0
+          ? 0
+          : depth === 2
+            ? 3
+            : depth === 1 && paths[0].length === 3
+              ? 1
+              : 2);
   return {
     entry,
     rank,
@@ -152,6 +155,23 @@ export function specialRank(slot: number, roll: number) {
   const last = slot === packSize - 1;
   return roll < (last ? 0.05 : 0.01) ? 4 : roll < (last ? 0.06 : 0.012) ? 5 : 0;
 }
+export const godChance = 0.001;
+export const shinyDenominator = 4096;
+export function pools(ids: number[]) {
+  const rare: number[] = [],
+    ultra: number[] = [],
+    regular: number[] = [];
+  for (const id of ids) {
+    const rank = specials.get(id)?.rank;
+    (rank === 5 || mythical.has(id)
+      ? ultra
+      : rank === 4 || legends.has(id)
+        ? rare
+        : regular
+    ).push(id);
+  }
+  return { rare, ultra, regular };
+}
 export function draw(
   entries: PokemonEntry[],
   generation: number,
@@ -162,18 +182,15 @@ export function draw(
   // Draw species first so a set of patterns cannot dominate a booster.
   const groups = new Map<number, PokemonEntry[]>();
   for (const entry of region) {
-    const id = entry.dexId ?? entry.id;
+    const id = specials.has(entry.id) ? entry.id : (entry.dexId ?? entry.id);
     const group = groups.get(id);
     if (group) group.push(entry);
     else groups.set(id, [entry]);
   }
-  const ids = [...groups.keys()];
-  const rare = ids.filter((id) => legends.has(id));
-  const ultra = ids.filter((id) => mythical.has(id));
-  const regular = ids.filter((id) => !legends.has(id) && !mythical.has(id));
+  const { rare, ultra, regular } = pools([...groups.keys()]);
   const god =
     gift === "god" ||
-    (rare.length >= 4 && ultra.length > 0 && Math.random() < 0.001);
+    (rare.length >= 4 && ultra.length > 0 && Math.random() < godChance);
   const shinySlot = god ? Math.floor(Math.random() * packSize) : packSize - 1;
   const counts = { ...album.counts };
   const cards: Card[] = [];
@@ -205,7 +222,7 @@ export function draw(
     const shiny = extra
       ? !extra.shiny
       : ((god || gift) && i === shinySlot) ||
-        crypto.getRandomValues(new Uint16Array(1))[0] % 4096 === 0;
+        crypto.getRandomValues(new Uint16Array(1))[0] % shinyDenominator === 0;
     const key = keyFor(entry.id, shiny);
     counts[key] = (counts[key] ?? 0) + 1;
     cards.push({ ...describe(entry), shiny, fresh: counts[key] === 1 });

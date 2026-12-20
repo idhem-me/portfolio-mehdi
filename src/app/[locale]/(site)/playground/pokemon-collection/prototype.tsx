@@ -1,9 +1,4 @@
 "use client";
-import {
-  AppearancePicker,
-  spritePath,
-  useAppearances,
-} from "@/features/pokemon/appearances";
 import { LayoutGrid, List } from "lucide-react";
 import { Choice } from "../../../pokemon/choice";
 import { PokemonTypes } from "@/features/pokemon/pokemon-types";
@@ -78,20 +73,13 @@ export type Card = {
 };
 export const Animations = createContext<ReadonlySet<number>>(new Set());
 
-function artSource(
-  entry: PokemonEntry,
-  shiny: boolean,
-  animated: boolean,
-  slug?: string,
-) {
-  if (slug) return spritePath(slug, shiny);
+function artSource(entry: PokemonEntry, shiny: boolean, animated: boolean) {
   return animated
     ? `/pokemon/animated/${shiny ? "shiny" : "normal"}/${entry.id}.gif`
     : "/pokemon/" + (shiny ? entry.shiny : entry.sprite);
 }
 
 export function useWarmHand(cards: Card[], start: number) {
-  const picks = useAppearances();
   const animations = useContext(Animations);
   const reduced = useReducedMotion();
   useLayoutEffect(() => {
@@ -101,7 +89,6 @@ export function useWarmHand(cards: Card[], start: number) {
         entry,
         shiny,
         !reduced && animations.has(shiny ? -entry.id : entry.id),
-        picks?.[entry.id],
       );
       void image.decode().catch(() => {});
       return image;
@@ -109,7 +96,7 @@ export function useWarmHand(cards: Card[], start: number) {
     return () => {
       images.length = 0;
     };
-  }, [cards, start, animations, reduced, picks]);
+  }, [cards, start, animations, reduced]);
 }
 
 function Illustration({
@@ -118,7 +105,6 @@ function Illustration({
   small = false,
   eager = false,
 }: Pick<Card, "entry" | "shiny"> & { small?: boolean; eager?: boolean }) {
-  const picks = useAppearances();
   const animations = useContext(Animations);
   const id = shiny ? -entry.id : entry.id;
   const [failed, setFailed] = useState<number | null>(null);
@@ -128,7 +114,7 @@ function Illustration({
     <Image
       draggable={false}
       unoptimized
-      src={artSource(entry, shiny, animated, picks?.[entry.id])}
+      src={artSource(entry, shiny, animated)}
       loading={eager ? "eager" : "lazy"}
       decoding={eager ? "sync" : "async"}
       onError={animated ? () => setFailed(id) : undefined}
@@ -210,98 +196,95 @@ function Inspection({
   const ref = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => ticket(ref.current!), []);
   return (
-    <div className="flex min-w-0 flex-col items-center gap-3">
-      <div className={s.stage}>
-        <DialogTitle className="sr-only">
-          {entry.name} {shiny && t("shiny")}
-        </DialogTitle>
-        <div className={s.ticket}>
-          <button
-            className={s.flip}
-            ref={ref}
-            aria-pressed="false"
-            aria-label={t("flip")}
-          >
-            <Face {...{ entry, rank, shiny }} />
-          </button>
-          <div className={s.back} data-rank={rank} inert>
-            <Identity {...{ entry, rank, shiny }} />
-            {[
-              [
-                pokemon("type"),
-                <PokemonTypes key="types" ids={entry.types} labels={types} />,
-              ],
-              [
-                t("rarity"),
-                <span key="rarity" className="flex items-center gap-2">
-                  <span className={s.dot} />
-                  {t(rarity[rank])}
-                </span>,
-              ],
-              [
-                t("generation"),
-                series[entry.generation - 1].generation +
-                  " · " +
-                  t("regions." + series[entry.generation - 1].name),
-              ],
-              [t("copies"), copies ?? 3],
-            ].map(([label, value]) => (
-              <span className="flex justify-between gap-2" key={String(label)}>
-                {label}
-                <b>{value}</b>
-              </span>
-            ))}
-            {!filterShiny && (
-              <div className="flex items-center justify-between">
-                {t("shiny")}
-                <div className="flex items-center gap-2">
-                  <b>
-                    {shiny
-                      ? (copies ?? 1)
-                      : (alternate?.copies ?? (alternate ? 1 : 0))}
-                  </b>
-                  {alternate && (
-                    <Switch
-                      dir="ltr"
-                      className="pointer-events-auto min-h-11"
-                      aria-label={t("shiny")}
-                      checked={shiny}
-                      onCheckedChange={() => select(alternate)}
+    <div className={s.stage}>
+      <DialogTitle className="sr-only">
+        {entry.name} {shiny && t("shiny")}
+      </DialogTitle>
+      <div className={s.ticket}>
+        <button
+          className={s.flip}
+          ref={ref}
+          aria-pressed="false"
+          aria-label={t("flip")}
+        >
+          <Face {...{ entry, rank, shiny }} />
+        </button>
+        <div className={s.back} data-rank={rank} inert>
+          <Identity {...{ entry, rank, shiny }} />
+          {[
+            [
+              pokemon("type"),
+              <PokemonTypes key="types" ids={entry.types} labels={types} />,
+            ],
+            [
+              t("rarity"),
+              <span key="rarity" className="flex items-center gap-2">
+                <span className={s.dot} />
+                {t(rarity[rank])}
+              </span>,
+            ],
+            [
+              t("generation"),
+              series[entry.generation - 1].generation +
+                " · " +
+                t("regions." + series[entry.generation - 1].name),
+            ],
+            [t("copies"), copies ?? 3],
+          ].map(([label, value]) => (
+            <span className="flex justify-between gap-2" key={String(label)}>
+              {label}
+              <b>{value}</b>
+            </span>
+          ))}
+          {!filterShiny && (
+            <div className="flex items-center justify-between">
+              {t("shiny")}
+              <div className="flex items-center gap-2">
+                <b>
+                  {shiny
+                    ? (copies ?? 1)
+                    : (alternate?.copies ?? (alternate ? 1 : 0))}
+                </b>
+                {alternate && (
+                  <Switch
+                    dir="ltr"
+                    className="pointer-events-auto min-h-11"
+                    aria-label={t("shiny")}
+                    checked={shiny}
+                    onCheckedChange={() => select(alternate)}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+          <div className={s.family} role="group" aria-label={t("family")}>
+            <span>{t("family")}</span>
+            <div className="flex items-center justify-center gap-1">
+              {(family ?? families[rank]).map((id) => {
+                const owned =
+                  collection.find(
+                    (c) => c.entry.id === id && c.shiny === shiny,
+                  ) ?? collection.find((c) => c.entry.id === id);
+                if (!owned)
+                  return <bdi key={id}>#{String(id).padStart(4, "0")}</bdi>;
+                return (
+                  <button
+                    key={id}
+                    aria-current={id === entry.id ? "true" : undefined}
+                    onClick={() => select(owned)}
+                  >
+                    <Illustration
+                      entry={owned.entry}
+                      shiny={owned.shiny}
+                      small
                     />
-                  )}
-                </div>
-              </div>
-            )}
-            <div className={s.family} role="group" aria-label={t("family")}>
-              <span>{t("family")}</span>
-              <div className="flex items-center justify-center gap-1">
-                {(family ?? families[rank]).map((id) => {
-                  const owned =
-                    collection.find(
-                      (c) => c.entry.id === id && c.shiny === shiny,
-                    ) ?? collection.find((c) => c.entry.id === id);
-                  if (!owned)
-                    return <bdi key={id}>#{String(id).padStart(4, "0")}</bdi>;
-                  return (
-                    <button
-                      key={id}
-                      aria-current={id === entry.id ? "true" : undefined}
-                      onClick={() => select(owned)}
-                    >
-                      <Illustration
-                        entry={owned.entry}
-                        shiny={owned.shiny}
-                        small
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
       </div>
-      <AppearancePicker entry={entry} shiny={shiny} />
     </div>
   );
 }

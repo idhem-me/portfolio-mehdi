@@ -1,3 +1,4 @@
+import { specials } from "./appearances";
 import rows from "./forms.json";
 import type { PokemonEntry } from "./data";
 
@@ -20,7 +21,7 @@ const known = new Set(forms.map((form) => form.id));
 export function validAlbumKey(key: string) {
   if (!/^-?[1-9]\d{0,4}$/.test(key)) return false;
   const id = Math.abs(Number(key));
-  return id <= 1025 || known.has(id);
+  return id <= 1025 || known.has(id) || specials.has(id);
 }
 
 export function collectionEntries(

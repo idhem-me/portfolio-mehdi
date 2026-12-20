@@ -1,3 +1,4 @@
+import { specialEntries } from "../src/features/pokemon/appearances";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { play } from "../src/app/[locale]/pokemon/inventory-server";
@@ -95,11 +96,19 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   expectedSpent = 0;
   const god = await play(owner, { ...pack, kind: "god" });
   assert.ok(god);
-  assert.ok(god.cards.some((c) => c.id === 251));
-  assert.ok(god.cards.some((c) => c.shiny));
-  assert.ok(
-    god.cards.every((c) => [243, 244, 245, 249, 250, 251].includes(c.id)),
+  const active = specialEntries(
+    catalogue.map((row) => ({ ...row, name: row.slug })),
+    2,
+    (k) => k,
   );
+  const ranks = god.cards.map(
+    (c) =>
+      describeCard(active.find((e) => e.id === c.id && e.generation === 2)!)
+        .rank,
+  );
+  assert.deepEqual(ranks, [4, 4, 4, 4, 4, 5]);
+  assert.ok(god.cards.some((c) => c.shiny));
+
   process.env.POKEMON_TRADES_ENABLED = "false";
   assert.equal(await trade(owner, join), null);
   assert.equal(calls.length, 6);

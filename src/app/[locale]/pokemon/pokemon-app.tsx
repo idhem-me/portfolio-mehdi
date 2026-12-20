@@ -1,5 +1,5 @@
 "use client";
-import { Appearances } from "@/features/pokemon/appearances";
+
 import { generationLimit } from "./rotation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -217,7 +217,13 @@ function Library({
   const applied = filters.filter(Boolean).length + Number(!!query.trim());
   const labels = [p("generation"), t("rarity"), t("variant"), p("type")];
   const lists = [
-    [t("firstGen"), t("secondGen")],
+    series.map((item, i) =>
+      i === 0
+        ? t("firstGen")
+        : i === 1
+          ? t("secondGen")
+          : t("regions." + item.name),
+    ),
     rarity.map((r) => t(r)),
     [t("classics"), t("shiny")],
     types,
@@ -566,8 +572,11 @@ export default function PokemonApp({
     );
   const duplicates = cards.filter((card) => (card.copies ?? 1) > 1);
   const owned = new Set(cards.map((card) => card.entry.id));
+  const discovered = entries.filter(
+    (entry) => !entry.dexId || owned.has(entry.id),
+  );
   const progress = series.map(() => ({ owned: 0, total: 0 }));
-  for (const entry of entries) {
+  for (const entry of discovered) {
     const group = progress[entry.generation - 1];
     group.total++;
     if (owned.has(entry.id)) group.owned++;
@@ -664,326 +673,320 @@ export default function PokemonApp({
     </div>
   );
   return (
-    <Appearances>
-      <Animations.Provider value={available}>
-        <main className={s.app} data-full={quantity > 0 || undefined}>
-          <header className={s.header}>
-            <div className="flex items-center gap-3 tabular-nums">
-              <span
-                className="flex items-center gap-1 text-sm text-muted-foreground"
-                title={t("recharge")}
-              >
-                <Timer size={15} aria-label={t("recharge")} />
-                {String(Math.floor(seconds / 60)).padStart(2, "0")}:
-                {String(seconds % 60).padStart(2, "0")}
-              </span>
-              <span
-                data-stock
-                className="flex items-center gap-2 rounded-full bg-muted px-3 py-2 font-semibold"
-              >
-                <Package size={18} aria-label={t("packs")} />
-                {remaining}
-              </span>
-            </div>
-            <AccountMenu
-              login={() => setLoginOpen(true)}
-              name={playerName}
-              logout={() => {
-                void cloud.current?.logout().catch(() => reportError(true));
-              }}
-              onSettings={() => {
-                history.pushState(null, "", "#settings");
-                change(4);
-                window.scrollTo(0, 0);
-              }}
-            />
-          </header>
-          {loginOpen && (
-            <LoginPrompt
-              accounts={accounts}
-              dismiss={() => setLoginOpen(false)}
-            />
-          )}
-          {tab === 4 && (
-            <Settings
-              style={style}
-              chooseStyle={chooseStyle}
-              count={animations.length}
-            />
-          )}
-          {cloudError && <p role="alert">{t("cloudError")}</p>}
-          {volatile && <p role="alert">{t("volatile")}</p>}
-          <section hidden={tab !== 0} className={s.opening} id="opening">
-            {quantity === 1 && <GodReveal key={"god-" + run} cards={pull} />}
-            <Booster
-              key={run}
-              cards={pull}
-              game={{
-                choose: (select) => (
-                  <div className={s.intro}>
-                    <h1 className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">
-                      {t("chooseSeries")}
-                    </h1>
-                    <Carousel
-                      progress={progress}
-                      remaining={remaining}
-                      index={region}
-                      setIndex={setRegion}
-                      choose={(item, count) => {
-                        setRegion(Number(item.id) - 1);
-                        setQuantity(count);
-                        select(item);
-                        window.scrollTo(0, 0);
-                      }}
-                    />
-                    {!remaining && (
-                      <p className="text-center text-sm">{t("recharge")}</p>
-                    )}
-                  </div>
-                ),
-                open: (item) => {
-                  const time = Date.now();
-                  const latest = latestAlbum();
-                  if (!quantity || opened.current) return false;
-                  if (stock(latest, time) < quantity) {
-                    setAlbum(latest);
-                    tick(time);
-                    return false;
-                  }
-                  if (playing.current) return false;
-                  opened.current = true;
-                  if (cloud.current?.managed)
-                    return serverPlay("pack", Number(item.id), quantity);
-                  const result = drawPacks(
-                    entries,
-                    Number(item.id),
-                    latest,
-                    quantity,
-                  );
-                  commit(result.album);
-                  if (quantity === 1 && !cloud.current) recordSingle();
-                  setPull(result.cards);
-                  return true;
-                },
-                hold: (open) =>
-                  remaining >= quantity ? (
-                    <Hold batch={quantity === 10} open={open} />
-                  ) : (
-                    <p>{t("recharge")}</p>
-                  ),
-                quantity: quantity || 1,
-                gift: gift ? series[region] : undefined,
-                actions,
-                batch: (item, open) => (
-                  <Batch
-                    open={open}
-                    cards={pull}
-                    series={item}
-                    actions={actions}
-                  />
-                ),
-              }}
-            />
-          </section>
-          <section hidden={tab !== 1} id="collection">
-            <Collection.Provider value={cards}>
-              <Library
-                sell={
-                  session?.trades
-                    ? () => {
-                        setMarket("sell");
-                        change(2);
-                      }
-                    : undefined
-                }
-                entries={entries}
-                cards={cards}
-                active={tab === 1}
-              />
-            </Collection.Provider>
-          </section>
-          {tab === 2 && (
-            <section id="trade" className="space-y-5">
-              <h1 className="text-2xl font-semibold">{t("trade")}</h1>
-              {trading ? (
-                session?.trades ? (
-                  <>
-                    <div className="flex gap-2">
-                      <Button
-                        className="min-h-11 flex-1"
-                        variant={market ? "secondary" : "default"}
-                        aria-pressed={!market}
-                        onClick={() => {
-                          inbox.clear();
-                          setMarket(null);
-                        }}
-                      >
-                        {t("trading.friends")}
-                      </Button>
-                      <Button
-                        className="min-h-11 flex-1"
-                        variant={market ? "default" : "secondary"}
-                        aria-pressed={!!market}
-                        onClick={() => {
-                          inbox.clear();
-                          setMarket("browse");
-                        }}
-                      >
-                        {t("market.title")}
-                      </Button>
-                    </div>
-                    {market ? (
-                      <Market
-                        controller={inbox}
-                        cards={cards}
-                        byId={byId}
-                        coins={coins}
-                        startSelling={market === "sell"}
-                        onClose={() => setMarket("browse")}
-                      />
-                    ) : (
-                      <Trades controller={inbox} cards={cards} byId={byId} />
-                    )}
-                  </>
-                ) : (
-                  <div className="space-y-4 rounded-2xl border bg-card p-5">
-                    <p>{t("trading.intro")}</p>
-                    <Button
-                      className="min-h-11"
-                      onClick={() => setLoginOpen(true)}
-                    >
-                      {t("signIn")}
-                    </Button>
-                  </div>
-                )
-              ) : (
-                <>
-                  {" "}
-                  <div className="flex items-center justify-between gap-3">
-                    <h2 className="font-medium">{t("spares")}</h2>
-                    <span className="rounded-full bg-muted px-3 py-1 font-semibold tabular-nums">
-                      {duplicates.reduce(
-                        (n, card) => n + (card.copies ?? 1) - 1,
-                        0,
-                      )}
-                    </span>
-                  </div>
-                  {duplicates.length ? (
-                    <>
-                      <p className="text-sm text-muted-foreground">
-                        {t("reserve")}
-                      </p>
-                      <Collection.Provider value={cards}>
-                        <Grid cards={duplicates} list reserveOne />
-                      </Collection.Provider>
-                    </>
-                  ) : (
-                    <div className="space-y-4 rounded-xl border bg-card px-4 py-12 text-center">
-                      <p className="text-muted-foreground">{t("noSpares")}</p>
-                      <Button
-                        className="min-h-11"
-                        variant="secondary"
-                        onClick={() => change(1)}
-                      >
-                        {t("seeCollection")}
-                      </Button>
-                    </div>
-                  )}
-                </>
-              )}
-            </section>
-          )}
-          <section hidden={tab !== 3} id="store" aria-label={t("store")}>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-              <h1 className="text-2xl font-semibold">{t("store")}</h1>
-              <output
-                className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-2 text-sm font-semibold tabular-nums"
-                data-balance
-              >
-                <Coins aria-hidden size={18} />
-                {coins} PokéCoins
-              </output>
-            </div>
-            <div className={s.offers}>
-              <Button
-                data-refill
-                disabled={buying}
-                onClick={() => buy("refill")}
-              >
-                <Coins aria-hidden />
-                <span>
-                  +{refillCoins} PokéCoins
-                  <small className="mt-1 block font-normal">
-                    {t("freeCoins")}
-                  </small>
-                </span>
-              </Button>
-              <Button
-                data-add-packs
-                variant="secondary"
-                disabled={buying || coins < prices.bonus}
-                onClick={() => buy("bonus")}
-              >
-                <PackagePlus aria-hidden />
-                <span>
-                  {t("addPacks")}
-                  <small className="mt-1 block font-normal">
-                    {prices.bonus} PokéCoins
-                  </small>
-                </span>
-              </Button>
-              <Button
-                data-shiny-gift
-                variant="secondary"
-                disabled={buying || coins < prices.gift}
-                onClick={() => buy("gift")}
-              >
-                <Sparkles aria-hidden />
-                <span>
-                  {t("shinyGift")}
-                  <small className="mt-1 block">{prices.gift} PokéCoins</small>
-                  <small className="mt-1 block font-normal">
-                    {t("regions." + series[region].name)} · {t("packSize")}
-                  </small>
-                </span>
-              </Button>
-              <Button
-                data-god-gift
-                variant="secondary"
-                disabled={buying || coins < prices.god}
-                onClick={() => buy("god")}
-              >
-                <Crown aria-hidden />
-                <span>
-                  {t("godGift")}
-                  <small className="mt-1 block">{prices.god} PokéCoins</small>
-                  <small className="mt-1 block font-normal">
-                    {t("regions." + series[region].name)} · {t("packSize")}
-                  </small>
-                </span>
-              </Button>
-            </div>
-            <p role="status" className="mt-4 text-sm text-muted-foreground">
-              {added && t(added)}
-            </p>
-          </section>
-          <Navigation
-            alerts={inbox.count}
-            active={tab}
-            change={(i) => {
-              setAdded(null);
-              if (tab === 4)
-                history.replaceState(
-                  null,
-                  "",
-                  location.pathname + location.search,
-                );
-              change(i);
+    <Animations.Provider value={available}>
+      <main className={s.app} data-full={quantity > 0 || undefined}>
+        <header className={s.header}>
+          <div className="flex items-center gap-3 tabular-nums">
+            <span
+              className="flex items-center gap-1 text-sm text-muted-foreground"
+              title={t("recharge")}
+            >
+              <Timer size={15} aria-label={t("recharge")} />
+              {String(Math.floor(seconds / 60)).padStart(2, "0")}:
+              {String(seconds % 60).padStart(2, "0")}
+            </span>
+            <span
+              data-stock
+              className="flex items-center gap-2 rounded-full bg-muted px-3 py-2 font-semibold"
+            >
+              <Package size={18} aria-label={t("packs")} />
+              {remaining}
+            </span>
+          </div>
+          <AccountMenu
+            login={() => setLoginOpen(true)}
+            name={playerName}
+            logout={() => {
+              void cloud.current?.logout().catch(() => reportError(true));
+            }}
+            onSettings={() => {
+              history.pushState(null, "", "#settings");
+              change(4);
               window.scrollTo(0, 0);
             }}
           />
-        </main>
-      </Animations.Provider>
-    </Appearances>
+        </header>
+        {loginOpen && (
+          <LoginPrompt
+            accounts={accounts}
+            dismiss={() => setLoginOpen(false)}
+          />
+        )}
+        {tab === 4 && (
+          <Settings
+            style={style}
+            chooseStyle={chooseStyle}
+            count={animations.length}
+          />
+        )}
+        {cloudError && <p role="alert">{t("cloudError")}</p>}
+        {volatile && <p role="alert">{t("volatile")}</p>}
+        <section hidden={tab !== 0} className={s.opening} id="opening">
+          {quantity === 1 && <GodReveal key={"god-" + run} cards={pull} />}
+          <Booster
+            key={run}
+            cards={pull}
+            game={{
+              choose: (select) => (
+                <div className={s.intro}>
+                  <h1 className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">
+                    {t("chooseSeries")}
+                  </h1>
+                  <Carousel
+                    progress={progress}
+                    remaining={remaining}
+                    index={region}
+                    setIndex={setRegion}
+                    choose={(item, count) => {
+                      setRegion(Number(item.id) - 1);
+                      setQuantity(count);
+                      select(item);
+                      window.scrollTo(0, 0);
+                    }}
+                  />
+                  {!remaining && (
+                    <p className="text-center text-sm">{t("recharge")}</p>
+                  )}
+                </div>
+              ),
+              open: (item) => {
+                const time = Date.now();
+                const latest = latestAlbum();
+                if (!quantity || opened.current) return false;
+                if (stock(latest, time) < quantity) {
+                  setAlbum(latest);
+                  tick(time);
+                  return false;
+                }
+                if (playing.current) return false;
+                opened.current = true;
+                if (cloud.current?.managed)
+                  return serverPlay("pack", Number(item.id), quantity);
+                const result = drawPacks(
+                  entries,
+                  Number(item.id),
+                  latest,
+                  quantity,
+                );
+                commit(result.album);
+                if (quantity === 1 && !cloud.current) recordSingle();
+                setPull(result.cards);
+                return true;
+              },
+              hold: (open) =>
+                remaining >= quantity ? (
+                  <Hold batch={quantity === 10} open={open} />
+                ) : (
+                  <p>{t("recharge")}</p>
+                ),
+              quantity: quantity || 1,
+              gift: gift ? series[region] : undefined,
+              actions,
+              batch: (item, open) => (
+                <Batch
+                  open={open}
+                  cards={pull}
+                  series={item}
+                  actions={actions}
+                />
+              ),
+            }}
+          />
+        </section>
+        <section hidden={tab !== 1} id="collection">
+          <Collection.Provider value={cards}>
+            <Library
+              sell={
+                session?.trades
+                  ? () => {
+                      setMarket("sell");
+                      change(2);
+                    }
+                  : undefined
+              }
+              entries={discovered}
+              cards={cards}
+              active={tab === 1}
+            />
+          </Collection.Provider>
+        </section>
+        {tab === 2 && (
+          <section id="trade" className="space-y-5">
+            <h1 className="text-2xl font-semibold">{t("trade")}</h1>
+            {trading ? (
+              session?.trades ? (
+                <>
+                  <div className="flex gap-2">
+                    <Button
+                      className="min-h-11 flex-1"
+                      variant={market ? "secondary" : "default"}
+                      aria-pressed={!market}
+                      onClick={() => {
+                        inbox.clear();
+                        setMarket(null);
+                      }}
+                    >
+                      {t("trading.friends")}
+                    </Button>
+                    <Button
+                      className="min-h-11 flex-1"
+                      variant={market ? "default" : "secondary"}
+                      aria-pressed={!!market}
+                      onClick={() => {
+                        inbox.clear();
+                        setMarket("browse");
+                      }}
+                    >
+                      {t("market.title")}
+                    </Button>
+                  </div>
+                  {market ? (
+                    <Market
+                      controller={inbox}
+                      cards={cards}
+                      byId={byId}
+                      coins={coins}
+                      startSelling={market === "sell"}
+                      onClose={() => setMarket("browse")}
+                    />
+                  ) : (
+                    <Trades controller={inbox} cards={cards} byId={byId} />
+                  )}
+                </>
+              ) : (
+                <div className="space-y-4 rounded-2xl border bg-card p-5">
+                  <p>{t("trading.intro")}</p>
+                  <Button
+                    className="min-h-11"
+                    onClick={() => setLoginOpen(true)}
+                  >
+                    {t("signIn")}
+                  </Button>
+                </div>
+              )
+            ) : (
+              <>
+                {" "}
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-medium">{t("spares")}</h2>
+                  <span className="rounded-full bg-muted px-3 py-1 font-semibold tabular-nums">
+                    {duplicates.reduce(
+                      (n, card) => n + (card.copies ?? 1) - 1,
+                      0,
+                    )}
+                  </span>
+                </div>
+                {duplicates.length ? (
+                  <>
+                    <p className="text-sm text-muted-foreground">
+                      {t("reserve")}
+                    </p>
+                    <Collection.Provider value={cards}>
+                      <Grid cards={duplicates} list reserveOne />
+                    </Collection.Provider>
+                  </>
+                ) : (
+                  <div className="space-y-4 rounded-xl border bg-card px-4 py-12 text-center">
+                    <p className="text-muted-foreground">{t("noSpares")}</p>
+                    <Button
+                      className="min-h-11"
+                      variant="secondary"
+                      onClick={() => change(1)}
+                    >
+                      {t("seeCollection")}
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        )}
+        <section hidden={tab !== 3} id="store" aria-label={t("store")}>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <h1 className="text-2xl font-semibold">{t("store")}</h1>
+            <output
+              className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-2 text-sm font-semibold tabular-nums"
+              data-balance
+            >
+              <Coins aria-hidden size={18} />
+              {coins} PokéCoins
+            </output>
+          </div>
+          <div className={s.offers}>
+            <Button data-refill disabled={buying} onClick={() => buy("refill")}>
+              <Coins aria-hidden />
+              <span>
+                +{refillCoins} PokéCoins
+                <small className="mt-1 block font-normal">
+                  {t("freeCoins")}
+                </small>
+              </span>
+            </Button>
+            <Button
+              data-add-packs
+              variant="secondary"
+              disabled={buying || coins < prices.bonus}
+              onClick={() => buy("bonus")}
+            >
+              <PackagePlus aria-hidden />
+              <span>
+                {t("addPacks")}
+                <small className="mt-1 block font-normal">
+                  {prices.bonus} PokéCoins
+                </small>
+              </span>
+            </Button>
+            <Button
+              data-shiny-gift
+              variant="secondary"
+              disabled={buying || coins < prices.gift}
+              onClick={() => buy("gift")}
+            >
+              <Sparkles aria-hidden />
+              <span>
+                {t("shinyGift")}
+                <small className="mt-1 block">{prices.gift} PokéCoins</small>
+                <small className="mt-1 block font-normal">
+                  {t("regions." + series[region].name)} · {t("packSize")}
+                </small>
+              </span>
+            </Button>
+            <Button
+              data-god-gift
+              variant="secondary"
+              disabled={buying || coins < prices.god}
+              onClick={() => buy("god")}
+            >
+              <Crown aria-hidden />
+              <span>
+                {t("godGift")}
+                <small className="mt-1 block">{prices.god} PokéCoins</small>
+                <small className="mt-1 block font-normal">
+                  {t("regions." + series[region].name)} · {t("packSize")}
+                </small>
+              </span>
+            </Button>
+          </div>
+          <p role="status" className="mt-4 text-sm text-muted-foreground">
+            {added && t(added)}
+          </p>
+        </section>
+        <Navigation
+          alerts={inbox.count}
+          active={tab}
+          change={(i) => {
+            setAdded(null);
+            if (tab === 4)
+              history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
+            change(i);
+            window.scrollTo(0, 0);
+          }}
+        />
+      </main>
+    </Animations.Provider>
   );
 }

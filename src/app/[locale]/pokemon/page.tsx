@@ -1,11 +1,11 @@
-import { speciesLimit, inRotation } from "./rotation";
-import { existsSync, readdirSync } from "node:fs";
+import { speciesLimit, inRotation, generationLimit } from "./rotation";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { collectionHost } from "@/features/pokemon/domain";
-import { collectionEntries } from "@/features/pokemon/forms";
+import { specialEntries } from "@/features/pokemon/appearances";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { isLocalGamePreview } from "@/lib/game-publication";
 import { getPokemon } from "@/features/pokemon/data";
@@ -63,17 +63,12 @@ async function CollectionPage({
     getPokemon(String(i + 1), locale)!,
   );
   const t = await getTranslations({ locale, namespace: "pokemonDemo" });
-  const entries = collectionEntries(
-    base,
-    process.env.POKEMON_FORMS_ENABLED === "true",
-    (path) => existsSync(join(process.cwd(), "public/pokemon", path)),
-    (key) => t(key),
-  );
+  const entries = specialEntries(base, generationLimit, (key) => t(key));
   return (
     <PokemonApp
       trading={tradesEnabled()}
       animations={[...localAnimations(false), ...localAnimations(true)]}
-      entries={entries.filter((e) => inRotation(e.id))}
+      entries={entries}
     />
   );
 }

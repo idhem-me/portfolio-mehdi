@@ -1,3 +1,17 @@
+import specials from "../src/features/pokemon/appearances.json";
+function regionOf(id: number) {
+  const key = Math.abs(id);
+  return (
+    specials.find((e) => e.id === key)?.generation ??
+    (key > 0 && key <= 151 ? 1 : key > 151 && key <= 251 ? 2 : 0)
+  );
+}
+function spriteRegion(src: string) {
+  const slug = src.split("/").pop()!.split(".")[0];
+  return (
+    specials.find((e) => e.slug === slug)?.generation ?? regionOf(Number(slug))
+  );
+}
 import { test, expect, type Locator } from "@playwright/test";
 
 async function checkRows(cards: Locator) {
@@ -141,14 +155,11 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   const images = page.locator("#collection img");
   await expect(images).toHaveCount(6);
   expect(
-    await images.evaluateAll((nodes) =>
-      nodes.every((n) => {
-        const id = Number(
-          n.getAttribute("src")!.split("/").pop()!.split(".")[0],
-        );
-        return id >= 152 && id <= 251;
-      }),
-    ),
+    (
+      await images.evaluateAll((nodes) =>
+        nodes.map((el) => el.getAttribute("src")!),
+      )
+    ).every((src) => spriteRegion(src) === 2),
   ).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("album.png") });
   await page.locator("#collection [aria-controls=album-filters]").click();
@@ -263,7 +274,7 @@ test("album refill, filters and seal", async ({ page }) => {
   ).toBe("5");
 });
 
-for (const [id, region, total, start] of [["02", "Johto", 100, 152]] as const) {
+for (const [id, region, total] of [["02", "Johto", 100]] as const) {
   test(
     "generation progress and packs " + region,
     async ({ page }, testInfo) => {
@@ -296,9 +307,17 @@ for (const [id, region, total, start] of [["02", "Johto", 100, 152]] as const) {
       await expect(page.locator("[data-stock]")).toHaveText("19");
       await page.reload();
       await dot.click();
-      await expect(progress).toHaveText("6/" + total);
+      const extra = await page.evaluate(
+        () =>
+          Object.keys(
+            JSON.parse(localStorage.getItem("pokemon-collection-v1")!).counts,
+          ).filter((k) => Math.abs(Number(k)) > 30000).length,
+      );
+      await expect(progress).toHaveText("6/" + (total + extra));
       await page.locator("main nav button").nth(1).click();
-      await expect(page.locator("#collection")).toContainText("8 / 251");
+      await expect(page.locator("#collection")).toContainText(
+        "8 / " + (251 + extra),
+      );
       await page.locator("#collection [aria-controls=album-filters]").click();
       await page.locator("#collection [data-choice]").first().click();
       await page
@@ -312,9 +331,7 @@ for (const [id, region, total, start] of [["02", "Johto", 100, 152]] as const) {
       for (const src of await images.evaluateAll((nodes) =>
         nodes.map((el) => el.getAttribute("src")!),
       )) {
-        const n = Number(src.split("/").pop()!.split(".")[0]);
-        expect(n).toBeGreaterThanOrEqual(start);
-        expect(n).toBeLessThan(start + total);
+        expect(spriteRegion(src)).toBe(2);
       }
     },
   );
@@ -567,9 +584,7 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   ).toBeNull();
   expect(ids).toHaveLength(6);
   expect(ids.some((id) => id < 0)).toBeTruthy();
-  expect(
-    ids.every((id) => Math.abs(id) >= 152 && Math.abs(id) <= 251),
-  ).toBeTruthy();
+  expect(ids.every((id) => regionOf(id) === 2)).toBeTruthy();
   await expect(stock).toHaveText("40");
   await page.reload();
   await expect(stock).toHaveText("40");
@@ -599,10 +614,14 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
     .map(Number);
   expect(added).toHaveLength(6);
   expect(added.some((id) => id < 0)).toBeTruthy();
-  expect(added.map(Math.abs)).toContain(151);
-  expect(
-    added.every((id) => [144, 145, 146, 150, 151].includes(Math.abs(id))),
-  ).toBeTruthy();
+  const ranks = added
+    .map(Math.abs)
+    .map(
+      (id) =>
+        specials.find((e) => e.id === id && e.generation === 1)?.rank ??
+        (id === 151 ? 5 : [144, 145, 146, 150].includes(id) ? 4 : 0),
+    );
+  expect(ranks.sort()).toEqual([4, 4, 4, 4, 4, 5]);
   expect(errors).toEqual([]);
 });
 
@@ -698,11 +717,7 @@ test("five sprites per row, independent generations and shiny filter", async ({
   await imgs.first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("dialog").getByRole("switch")).toHaveCount(0);
-  await page.locator('button:has(img[src*="charizard-mega-x"])').click();
-  await expect(imgs.first()).toHaveAttribute(
-    "src",
-    /appearances\/shiny\/charizard-mega-x/,
-  );
+  await expect(page.locator('img[src*="charizard-mega-x"]')).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.reload();
   await page.locator("main nav button").nth(1).click();
@@ -733,4 +748,38 @@ test("launch stays readable and changes on reload", async ({ page }, info) => {
   await page.waitForTimeout(1700);
   await expect(line).toBeVisible();
   await expect(page.locator("[data-stock]")).toBeVisible();
+});
+
+test("only discovered special cards occupy extra Pokédex slots", async ({
+  page,
+}, info) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.addInitScript(() => {
+    localStorage.setItem("analytics_consent", "denied");
+    localStorage.setItem(
+      "pokemon-collection-v1",
+      JSON.stringify({
+        since: Date.now(),
+        spent: 0,
+        counts: { "6": 1, "-30034": 1, "7": 1, "30115": 1 },
+      }),
+    );
+  });
+  await page.goto("/pokemon");
+  await page.locator("main nav button").nth(1).click();
+  const collection = page.locator("#collection");
+  await expect(collection).toContainText("3 / 252");
+  await expect(collection.locator("img")).toHaveCount(3);
+  await expect(collection.locator("img").nth(1)).toHaveAttribute(
+    "src",
+    /shiny\/charizard-mega-x/,
+  );
+  await collection.getByRole("switch").click();
+  await expect(collection.locator("[data-missing]")).toHaveCount(249);
+  await expect(
+    collection.locator('[src*="mega-y"],[src*="alola"]'),
+  ).toHaveCount(0);
+  await collection.locator("img").nth(1).click();
+  await expect(page.getByRole("dialog")).toContainText("Dracaufeu · Méga X");
+  await page.screenshot({ path: info.outputPath("mega.png"), scale: "css" });
 });

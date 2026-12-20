@@ -189,3 +189,45 @@ test("store uses one balance and refuses unaffordable purchases", () => {
   assert.equal(shiny.album.counts["252"], 1);
   assert.equal(shiny.cards.length, 6);
 });
+
+import { specialEntries, specials } from "../src/features/pokemon/appearances";
+import { inRotation } from "../src/app/[locale]/pokemon/rotation";
+test("secret cards are independent and regional forms follow their own release", () => {
+  const active = specialEntries(base, 2, (k) => k);
+  assert.equal(active.length, 308);
+  assert.equal(new Set(active.map((e) => e.id)).size, 308);
+  const all = specialEntries(base, 9, (k) => k);
+  for (const form of specials.values()) {
+    const e = all.find((x) => x.id === form.id)!;
+    assert.equal(describeCard(e).rank, form.rank);
+    assert.equal(inRotation(-e.id), e.generation <= 2);
+    assert.equal(validAlbumKey(String(-e.id)), true);
+    assert.ok(
+      readFileSync("public/pokemon/" + e.sprite).length &&
+        readFileSync("public/pokemon/" + e.shiny).length,
+    );
+    for (const [suffix, gen] of Object.entries({
+      alola: 7,
+      galar: 8,
+      hisui: 8,
+      paldea: 9,
+    })) {
+      if (form.slug.includes(suffix)) {
+        assert.equal(e.generation, gen);
+        assert.ok(
+          !specialEntries(base, gen - 1, (k) => k).some((x) => x.id === e.id),
+        );
+      }
+    }
+  }
+  assert.ok(!active.some((e) => e.sprite?.includes("sandslash-alola")));
+});
+test("a Mega pull does not unlock the original card", (t) => {
+  const cards = specialEntries(base, 2, (k) => k);
+  const rolls = [0.6, 0.011, 0.07];
+  t.mock.method(Math, "random", () => rolls.shift() ?? 0.6);
+  const pack = draw(cards, 1, { counts: {}, since: 1, spent: 0 });
+  assert.equal(pack.cards[0].entry.id, 30034);
+  assert.equal(pack.cards[0].rank, 5);
+  assert.equal(pack.album.counts["6"], undefined);
+});

@@ -23,7 +23,7 @@ function drawIntro(entries: PokemonEntry[]) {
     (_, i) => i,
   ).filter((i) => i !== lastLine && featured[i - lines] !== lastId);
   const index = options[Math.floor(Math.random() * options.length)];
-  const pool = entries.filter((e) => e.id !== lastId);
+  const pool = entries.filter((e) => !e.dexId && e.id !== lastId);
   const pokemon =
     entries.find((e) => e.id === featured[index - lines]) ??
     pool[Math.floor(Math.random() * pool.length)];
