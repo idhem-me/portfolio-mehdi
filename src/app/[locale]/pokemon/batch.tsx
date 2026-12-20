@@ -14,6 +14,7 @@ import { FastForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Face,
+  FrontPreview,
   RevealScene,
   useWarmHand,
   rarity,
@@ -97,23 +98,25 @@ function Row({
   return (
     <div className={s.row} ref={row}>
       {cards.map((card, i) => (
-        <div
-          className={s.pull}
-          key={i}
-          style={{ zIndex: cards.length - i }}
-          data-pull
-        >
-          <Face {...card} still eager={live} />
-          {live ? (
-            <Reveal
-              kind={rarity[card.rank]}
-              shiny={card.shiny && card === focus}
-              fresh={card.fresh}
-            />
-          ) : (
-            card.fresh && <span className={pack.newBadge}>{t("new")}</span>
-          )}
-        </div>
+        <FrontPreview card={card} key={i}>
+          <button
+            type="button"
+            className={s.pull}
+            style={{ zIndex: cards.length - i }}
+            data-pull
+          >
+            <Face {...card} still eager={live} />
+            {live ? (
+              <Reveal
+                kind={rarity[card.rank]}
+                shiny={card.shiny && card === focus}
+                fresh={card.fresh}
+              />
+            ) : (
+              card.fresh && <span className={pack.newBadge}>{t("new")}</span>
+            )}
+          </button>
+        </FrontPreview>
       ))}
     </div>
   );
@@ -203,13 +206,14 @@ export function Batch({
       </div>
       <div
         className={s.round}
-        role="button"
-        tabIndex={0}
+        role={revealed ? "group" : "button"}
+        tabIndex={revealed ? undefined : 0}
         aria-label={
           phase === "show" && index === total - 1 ? t("seeSummary") : t("open")
         }
-        onClick={advance}
+        onClick={revealed ? undefined : advance}
         onKeyDown={(e) => {
+          if (revealed) return;
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             if (!e.repeat) advance();
@@ -220,6 +224,14 @@ export function Batch({
       >
         {revealed && (
           <>
+            <button
+              type="button"
+              data-advance
+              className="col-start-1 row-start-1 size-full cursor-pointer"
+              disabled={phase !== "show"}
+              aria-label={index === total - 1 ? t("seeSummary") : t("open")}
+              onClick={advance}
+            />
             {best && (
               <RevealScene
                 effect={openingEffect(group)}

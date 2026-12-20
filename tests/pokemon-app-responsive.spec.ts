@@ -14,6 +14,18 @@ function spriteRegion(src: string) {
 }
 import { test, expect, type Locator } from "@playwright/test";
 
+async function checkPreview(tile: Locator) {
+  const page = tile.page();
+  await tile.click();
+  const preview = page.locator("[data-front-preview]");
+  await expect(preview.locator("[data-rank]")).toHaveCount(1);
+  await expect(preview.locator("img")).toHaveAttribute(
+    "src",
+    (await tile.locator("img").getAttribute("src"))!,
+  );
+  await page.mouse.click(5, 5);
+  await expect(preview).toHaveCount(0);
+}
 async function checkRows(cards: Locator) {
   const { width, height } = cards.page().viewportSize()!;
   const rows = await cards.evaluateAll((nodes) => {
@@ -105,10 +117,11 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect
     .poll(() => seal.evaluate((el) => getComputedStyle(el, "::before").height))
     .toBe("3px");
+  await seal.hover({ trial: true });
   const box = (await seal.boundingBox())!;
-  await page.mouse.move(box.x + 2, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width * 0.12, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2, {
+  await page.mouse.move(box.x + box.width + 5, box.y + box.height / 2, {
     steps: 10,
   });
   await page.mouse.up();
@@ -147,6 +160,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect(title).toBeVisible();
   expect((await title.boundingBox())!.y).toBeLessThan(48);
   await checkRows(page.locator("[data-hand-card]"));
+  await checkPreview(page.locator("[data-hand-card]").first());
   const bottomGap = await page
     .locator("[data-recap-actions]")
     .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
@@ -259,6 +273,7 @@ test("album refill, filters and seal", async ({ page }) => {
   await expect(page.locator("[data-stock]")).toHaveText("1", {
     timeout: 30000,
   });
+  await seal.hover({ trial: true });
   const box = (await seal.boundingBox())!;
   await page.mouse.move(box.x + 10, box.y + 22);
   await page.mouse.down();
@@ -483,13 +498,18 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
       shiny ? "true" : null,
     );
     await expect(page.locator("[data-packet]")).toHaveCount(0);
-    await recap.click();
+    if (n === 1) {
+      await checkPreview(recap.locator("[data-pull]").first());
+      await expect(recap).toBeVisible();
+    }
+    await recap.locator("[data-advance]").click({ position: { x: 2, y: 2 } });
   }
   if (testInfo.project.name !== "chromium") {
     await expect(page.locator('[data-batch="2"]')).toBeVisible();
     await page.getByRole("button", { name: "Voir le récap" }).click();
   }
   await expect(page.locator("[data-pull]")).toHaveCount(60);
+  await checkPreview(page.locator("[data-pull]").first());
   await expect(page.locator("[data-recap-actions] button")).toHaveCount(2);
   const bottomGap = await page
     .locator("[data-recap-actions]")

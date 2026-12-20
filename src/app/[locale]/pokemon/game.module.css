@@ -334,9 +334,12 @@
   margin: auto;
 }
 .round .row {
+  pointer-events: none;
   grid-area: 1/1;
 }
 .pull {
+  cursor: pointer;
+  pointer-events: auto;
   position: relative;
   container-type: inline-size;
   aspect-ratio: 1;
@@ -688,7 +691,7 @@
   position: relative;
   width: 100%;
   opacity: 1;
-  cursor: default;
+  cursor: pointer;
 }
 
 @media (min-width: 350px) and (max-width: 920px) {

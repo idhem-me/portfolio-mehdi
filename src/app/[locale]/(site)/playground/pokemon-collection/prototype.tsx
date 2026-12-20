@@ -21,6 +21,7 @@ import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
 import {
   type ReactNode,
+  Fragment,
   createContext,
   useContext,
   useLayoutEffect,
@@ -319,6 +320,35 @@ function Inspection({
     </div>
   );
 }
+export function FrontPreview({
+  card,
+  children,
+}: {
+  card: Card;
+  children: ReactNode;
+}) {
+  const t = useTranslations("pokemonDemo");
+  return (
+    <Dialog>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent
+        data-front-preview
+        aria-describedby={undefined}
+        className="w-[min(90vw,calc(100dvh-6rem),26rem)] max-w-none border-0 bg-transparent p-0 shadow-none"
+      >
+        <DialogTitle className="sr-only">
+          {card.entry.name} {card.shiny && t("shiny")}
+        </DialogTitle>
+        <DialogClose
+          aria-label={t("close")}
+          className="relative aspect-square w-full rounded-xl [container-type:inline-size]"
+        >
+          <Face {...card} eager />
+        </DialogClose>
+      </DialogContent>
+    </Dialog>
+  );
+}
 function Recap({ cards }: { cards: Card[] }) {
   const hand = useRef<HTMLDivElement>(null);
   useLayoutEffect(
@@ -328,20 +358,24 @@ function Recap({ cards }: { cards: Card[] }) {
   const t = useTranslations("pokemonDemo");
   return (
     <div ref={hand} data-hand className={s.hand}>
-      {cards.map((card) => (
-        <button
-          disabled={cards.length === 6}
-          key={card.entry.id + String(card.shiny)}
-          type="button"
-          className={s.tile}
-          data-hand-card
-        >
-          {card.fresh !== false && (
-            <span className={sPack.newBadge}>{t("new")}</span>
-          )}
-          <Face {...card} eager />
-        </button>
-      ))}
+      {cards.map((card) => {
+        const tile = (
+          <button type="button" className={s.tile} data-hand-card>
+            {card.fresh !== false && (
+              <span className={sPack.newBadge}>{t("new")}</span>
+            )}
+            <Face {...card} eager />
+          </button>
+        );
+        const key = card.entry.id + String(card.shiny);
+        return cards.length === 6 ? (
+          <FrontPreview card={card} key={key}>
+            {tile}
+          </FrontPreview>
+        ) : (
+          <Fragment key={key}>{tile}</Fragment>
+        );
+      })}
     </div>
   );
 }
