@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import type { PokemonEntry } from "@/features/pokemon/data";
 import type { Card } from "../(site)/playground/pokemon-collection/prototype";
+import { Player } from "./player";
 import { Preview, type Controller, type Lot } from "./trades";
 
 const signed = (c: Card) => (c.shiny ? -c.entry.id : c.entry.id);
@@ -196,6 +197,7 @@ export function Market({
                 key={l.id}
                 className="flex min-w-0 flex-col gap-2 rounded-2xl border bg-card p-3 text-center text-card-foreground"
               >
+                <Player person={l} byId={byId} />
                 <div className="flex flex-wrap items-center justify-between gap-1 text-sm tabular-nums">
                   {" "}
                   <div className="flex items-center justify-center gap-1 font-semibold tabular-nums">
@@ -327,6 +329,7 @@ export function Market({
           ) : (
             bid && (
               <>
+                <Player person={bid} byId={byId} />
                 <Preview
                   id={bid.card}
                   title={byId.get(Math.abs(bid.card))!.name}

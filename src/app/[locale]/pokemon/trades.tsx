@@ -21,13 +21,17 @@ import {
 import { describe, type Album } from "./album";
 import type { cloudAlbum } from "./cloud";
 
+import { Player, type Identity } from "./player";
+
 type Session = ReturnType<typeof cloudAlbum>;
 type Link = {
+  avatar: number | null;
   id: string;
   name: string;
   status: "friends" | "received" | "sent" | "blocked";
 };
 type Offer = {
+  avatar: number | null;
   id: string;
   link: string;
   mine: boolean;
@@ -45,7 +49,7 @@ type Offer = {
     | "expired"
     | "declined";
 };
-export type Lot = {
+export type Lot = Identity & {
   id: string;
   card: number;
   price: number;
@@ -542,10 +546,10 @@ export function Trades(props: Props) {
                   {t("noFriends")}
                 </p>
               )}
-              {box.links.map(({ id: ref, name, status }) => (
+              {box.links.map(({ id: ref, name, avatar, status }) => (
                 <div key={ref} className={panel}>
                   <p className="font-semibold">
-                    <bdi>{name}</bdi>
+                    <Player person={{ name, avatar }} byId={byId} />
                     {status !== "friends" && (
                       <span className="ms-2 text-sm font-normal text-muted-foreground">
                         {t(status)}
@@ -633,7 +637,7 @@ export function Trades(props: Props) {
                 return (
                   <div key={o.id} className={panel}>
                     <div className="flex flex-wrap justify-between gap-2">
-                      <bdi className="font-semibold">{o.name}</bdi>
+                      <Player person={o} byId={byId} />
                       <span className="text-sm text-muted-foreground">
                         {active(o)
                           ? t("expires", { date: date(o.expires) })

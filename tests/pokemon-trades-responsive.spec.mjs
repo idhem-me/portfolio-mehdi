@@ -6,7 +6,7 @@ test("two players trade variants, auction a last copy and settle the winning bid
   context,
 }, info) => {
   test.skip(!process.env.POKEMON_TRADE_TEST);
-  test.setTimeout(90000);
+  test.setTimeout(240000);
   const db = await setup({ after: () => {} });
   try {
     await installMarket(db);
@@ -36,7 +36,7 @@ test("two players trade variants, auction a last copy and settle the winning bid
           const { album, revision } = await rpc("pokemon_inbox", [actor]);
           return route.fulfill({
             json: {
-              user: { id: actor, name },
+              user: { id: actor },
               album,
               revision,
               managed: true,
@@ -46,6 +46,7 @@ test("two players trade variants, auction a last copy and settle the winning bid
         }
         const {
           op,
+          avatar,
           amount,
           owner,
           ref = null,
@@ -72,28 +73,69 @@ test("two players trade variants, auction a last copy and settle the winning bid
           });
         }
         const ok =
-          op === "inbox"
-            ? true
-            : op === "confirm"
-              ? await rpc("pokemon_confirm", [actor, ref, ack, revision])
-              : ["offer", "answer", "cancel", "decline"].includes(op)
-                ? await rpc("pokemon_propose", [
-                    actor,
-                    op,
-                    ref,
-                    card,
-                    ack,
-                    revision,
-                  ])
-                : await rpc("pokemon_friend", [actor, op, ref, value]);
+          op === "profile"
+            ? await rpc("pokemon_save_profile", [
+                actor,
+                revision,
+                value,
+                avatar,
+              ])
+            : op === "inbox"
+              ? true
+              : op === "confirm"
+                ? await rpc("pokemon_confirm", [actor, ref, ack, revision])
+                : ["offer", "answer", "cancel", "decline"].includes(op)
+                  ? await rpc("pokemon_propose", [
+                      actor,
+                      op,
+                      ref,
+                      card,
+                      ack,
+                      revision,
+                    ])
+                  : await rpc("pokemon_friend", [actor, op, ref, value]);
         return route.fulfill({
           json: { ...(await rpc("pokemon_inbox", [actor])), ok },
         });
       });
       await p.goto("/pokemon");
-      await p.locator("main nav button").nth(2).click();
-      await p.getByLabel(/Pseudo public/).fill(name);
-      await button(p, "Créer mon code ami").click();
+      const menu = p.locator("main header button[aria-expanded]");
+      await menu.click();
+      await button(p, "Mon profil").click();
+      if (index === 0) {
+        await p.getByLabel(/Pseudo public/).fill("alex@example.org");
+        await expect(button(p, "Enregistrer")).toBeDisabled();
+        await p.getByLabel(/Pseudo public/).fill("Alexis");
+        await button(p, "Choisir une carte").click();
+        await button(p.getByRole("dialog"), "Bulbizarre").click();
+        await button(p, "Enregistrer").click();
+        await expect(p.locator("header [data-avatar='1']")).toBeVisible();
+        await button(p, "Retirer l’avatar").click();
+        await button(p, "Enregistrer").click();
+        await expect(p.locator("header [data-avatar=neutral]")).toBeVisible();
+        await button(p, "Choisir une carte").click();
+        await p
+          .getByRole("dialog")
+          .getByRole("button", { name: /Mewtwo.*Shiny/ })
+          .click();
+        await p.getByLabel(/Pseudo public/).fill(name);
+        await button(p, "Enregistrer").click();
+        await expect(p.locator("header [data-avatar='-150']")).toBeVisible();
+        await p.screenshot({
+          path: info.outputPath("profile.png"),
+          scale: "css",
+        });
+        await p.reload();
+        await expect(p.getByLabel(/Pseudo public/)).toHaveValue(name, {
+          timeout: 30000,
+        });
+        await expect(p.locator("header [data-avatar='-150']")).toBeVisible();
+        await p.locator("main nav button").nth(2).click();
+      } else {
+        await p.locator("main nav button").nth(2).click();
+        await p.getByLabel(/Pseudo public/).fill(name);
+        await button(p, "Créer mon code ami").click();
+      }
       await expect(button(p, "Copier le code")).toBeVisible();
     }
     await enter(page, 0, "Alex");
@@ -103,6 +145,8 @@ test("two players trade variants, auction a last copy and settle the winning bid
     await button(page, "Inviter").click();
     await expect(page.getByText("Invitation envoyée")).toBeVisible();
     await refresh(bob);
+    await expect(bob.locator("#trade [data-avatar='-150']")).toBeVisible();
+    await expect(bob.locator("#trade")).toContainText("Alex");
     await button(bob, "Accepter").click();
     await expect(button(bob, "Proposer une carte")).toBeVisible();
     await refresh(page);
@@ -144,6 +188,7 @@ test("two players trade variants, auction a last copy and settle the winning bid
     });
     await button(dialog, "Confirmer l’échange").click();
     await expect(dialog).toHaveCount(0);
+    await expect(page.locator("header [data-avatar=neutral]")).toBeVisible();
     await button(page, "Historique").click();
     await expect(page.getByText("Échange effectué")).toBeVisible();
     expect((await rpc("pokemon_inbox", [ids[0]])).album.counts).toEqual({
@@ -174,6 +219,7 @@ test("two players trade variants, auction a last copy and settle the winning bid
     ).toHaveCount(0);
     await eligible.press("Escape");
     await page.locator("main nav button").nth(1).click();
+    await button(page, "Marché").click();
     await button(page, "Vendre une carte").click();
     const sale = page.getByRole("dialog");
     await sale.getByRole("button", { name: /Bulbizarre/ }).click();
@@ -183,6 +229,8 @@ test("two players trade variants, auction a last copy and settle the winning bid
     await button(sale, "Mettre en vente").click();
     await expect(page.getByText("En vente", { exact: true })).toBeVisible();
     await button(bob, "Marché").click();
+    await expect(bob.locator("[data-lot]")).toContainText("Alex");
+    await expect(bob.locator("[data-lot] [data-avatar=neutral]")).toBeVisible();
     await bob.locator("[data-lot] button").click();
     await expect(bob.getByRole("dialog")).toContainText("475 PokéCoins");
     await button(bob, "Enchérir · 25 PokéCoins").click();
