@@ -60,6 +60,7 @@ export function RevealScene({
       data-rarity={kind}
       data-shiny-scene={shiny || undefined}
       data-batch-halo={batch || undefined}
+      data-sky={effect}
     >
       {effect && <MotionBackground key={effect} effect={effect} />}
       <span />

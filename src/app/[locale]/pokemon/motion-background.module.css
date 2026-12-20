@@ -1,9 +1,16 @@
 .motion {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: min(38%, 38dvh);
+  mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    rgb(0 0 0 / 90%) 28%,
+    transparent 100%
+  );
   z-index: 1;
   pointer-events: none;
-  opacity: 0.58;
+  opacity: 0.78;
   background: radial-gradient(
     ellipse at 70% 80%,
     var(--motion-peak),

@@ -444,6 +444,26 @@ test("motion palettes and static fallback", async ({ page }) => {
     await preview.locator("button").nth(index).click();
     const layer = preview.locator('[data-motion-effect="' + name + '"]');
     await expect(layer.locator("canvas")).toBeAttached({ timeout: 30000 });
+    const area = await layer.evaluate((el) => {
+      const rect = el.getBoundingClientRect(),
+        parent = el.parentElement!.getBoundingClientRect();
+      return {
+        top: rect.top - parent.top,
+        portion: rect.height / parent.height,
+      };
+    });
+    expect(area.top).toBeCloseTo(0);
+    expect(area.portion).toBeLessThan(0.39);
+    await layer.locator("canvas").evaluate((canvas) => {
+      const rect = canvas.getBoundingClientRect();
+      const point = {
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 3,
+        pointerType: "touch",
+      };
+      for (const type of ["pointerdown", "pointermove", "pointerup"])
+        window.dispatchEvent(new PointerEvent(type, point));
+    });
     expect(
       await layer.evaluate((el) =>
         getComputedStyle(el).getPropertyValue("--motion-peak").trim(),

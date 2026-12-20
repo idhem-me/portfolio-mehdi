@@ -45,3 +45,5 @@ Les cartes spéciales ont leur propre identifiant et leur propre rareté. La col
 ### Fonds de révélation Pokémon
 
 Dans le Playground local, `/playground/pokemon-collection#pokemon-motion` permet de comparer quatre effets React Bits avec un seul canevas actif pour cette démo. Les variables locales `--motion-base`, `--motion-mid`, `--motion-peak`, `--motion-glow` et `--motion-edge` fournissent les couleurs par effet et par thème. Les trois premières composent aussi le dégradé de secours.
+
+Les quatre effets se limitent aux 38 % supérieurs de la scène, avec un masque progressif. Les gestes sont reçus par les écouteurs React Bits sans intercepter les contrôles du jeu. La collection de démonstration montre les cadres simples de 3 à 4 px et les reflets dorés des légendaires et violets des fabuleux.

@@ -576,7 +576,7 @@
 
 /* Keep the opened wrappers on screen. The stack leaves in a single
    81ms stagger, after the last seam has cleared. */
-.round [data-batch-halo] {
+.round [data-batch-halo]:not([data-sky]) {
   opacity: 0.24;
 }
 .packet:not(:first-child) {

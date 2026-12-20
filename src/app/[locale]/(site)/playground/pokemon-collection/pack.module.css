@@ -126,6 +126,12 @@
 .scene[data-shiny-scene]::after {
   animation-duration: 8s;
 }
+.scene[data-sky]::before,
+.scene[data-sky]::after {
+  animation: none;
+  inset: 0 0 62%;
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 24%), transparent);
+}
 .scene > span {
   position: absolute;
   inset: 0;
