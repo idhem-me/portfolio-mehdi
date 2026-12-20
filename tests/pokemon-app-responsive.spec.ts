@@ -1010,7 +1010,7 @@ test("about page opens from Menu and survives reload", async ({
   await expect(page).toHaveURL(/#about$/);
   const about = page.locator("#about");
   await expect(about).toContainText(
-    "HoloPocket, projet de fan gratuit et non officiel.",
+    "Ce projet est un jeu de fan gratuit et non officiel.",
   );
   await expect(about).toContainText(
     "Pokémon © Nintendo, Creatures, GAME FREAK, The Pokémon Company.",
