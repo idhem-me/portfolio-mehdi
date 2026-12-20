@@ -41,4 +41,13 @@ export async function installMarket(db) {
     "utf8",
   );
   await db.exec(sql.split("create extension if not exists pg_cron;")[0]);
+  await db.exec(
+    await readFile(
+      new URL(
+        "../../supabase/migrations/20261220120000_pokemon_special_cards.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
 }

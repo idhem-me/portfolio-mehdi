@@ -62,3 +62,18 @@ test("escrow, competing bids, refund, extension and one-time settlement", async 
     true,
   );
 });
+
+test("specials have their own trade rarity and can enter escrow only after release", async (t) => {
+  const db = await setup(t);
+  await installMarket(db);
+  await db.exec(
+    `update pokemon_albums set album=jsonb_set(album,'{counts,30034}','1');set role service_role`,
+  );
+  const { rows } = await db.query(
+    `select pokemon_compatible(30034,151) as ultra,pokemon_compatible(30034,144) as mismatch,pokemon_compatible(-30034,-25) as shiny,pokemon_available_card(30115) as locked,pokemon_list_card($1,1,30034,100,'last') as listed`,
+    [ids[0]],
+  );
+  assert.deepEqual(rows, [
+    { ultra: true, mismatch: false, shiny: true, locked: false, listed: true },
+  ]);
+});
