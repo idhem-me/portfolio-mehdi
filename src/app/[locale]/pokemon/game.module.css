@@ -2,8 +2,10 @@
   max-width: 48rem;
   margin: auto;
   min-height: 100dvh;
-  padding: env(safe-area-inset-top) 1rem
+  padding-block: env(safe-area-inset-top)
     calc(7rem + env(safe-area-inset-bottom));
+  padding-inline: max(1rem, env(safe-area-inset-left))
+    max(1rem, env(safe-area-inset-right));
 }
 .header {
   display: flex;
@@ -54,11 +56,11 @@
   padding-block: 1rem;
 }
 /* Let the side packs run to the edges without widening the controls. */
-.app:has(.opening:not([hidden]) .intro) {
+.app[data-opening]:has(.opening .intro) {
   max-width: none;
   padding-inline: 0;
 }
-.app:has(.opening:not([hidden]) .intro) .header {
+.app[data-opening]:has(.opening .intro) .header {
   max-width: 48rem;
   margin-inline: auto;
   padding-inline: 1rem;

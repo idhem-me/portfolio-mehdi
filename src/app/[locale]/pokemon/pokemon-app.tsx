@@ -725,7 +725,11 @@ export default function PokemonApp({
   );
   return (
     <Animations.Provider value={available}>
-      <main className={s.app} data-full={quantity > 0 || undefined}>
+      <main
+        className={s.app}
+        data-opening={tab === 0 || undefined}
+        data-full={quantity > 0 || undefined}
+      >
         <header className={s.header}>
           <div className="flex items-center gap-3 tabular-nums">
             <span

@@ -526,9 +526,9 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await trigger.click();
   await page.getByRole("button", { name: "Paramètres" }).click();
   const choices = page.locator("#settings [data-choice]");
-  await expect(choices).toHaveCount(3);
-  const illustrations = choices.first();
-  await illustrations.click();
+  await expect(choices).toHaveCount(2);
+  await expect(page.locator("#settings")).not.toContainText("Illustrations");
+  await choices.first().click();
   const panel = page.getByRole("dialog");
   await expect
     .poll(async () => {
@@ -538,19 +538,15 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
         : Infinity;
     })
     .toBeLessThan(3);
-  await page.getByRole("radio", { name: "Sprites fixes" }).click();
-  await page.reload();
-  await expect(illustrations).toHaveAttribute("data-choice", "static");
-  await illustrations.click();
-  await page.getByRole("radio").first().click();
+  await page.keyboard.press("Escape");
   await choices.last().click();
   await page.getByRole("radio", { name: "Fun" }).click();
   await expect(choices.last()).toHaveText("Fun");
   await choices.last().click();
   await page.getByRole("radio").first().click();
-  await choices.nth(1).click();
+  await choices.first().click();
   await page.keyboard.press("Escape");
-  await expect(choices.nth(1)).toBeFocused();
+  await expect(choices.first()).toBeFocused();
   await page.locator("main nav button").first().click();
   await trigger.click();
   const toggle = page.getByRole("switch", { name: "Mode sombre" });
@@ -632,12 +628,12 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
 test("settings language", async ({ page }) => {
   test.skip(!process.env.POKEMON_DEMO);
   await page.goto("/pokemon#settings");
-  await page.locator("#settings [data-choice]").nth(1).click();
+  await page.locator("#settings [data-choice]").first().click();
   await page.getByRole("radio", { name: "English" }).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible({
     timeout: 30000,
   });
-  await expect(page.locator("#settings [data-choice]").nth(1)).toHaveText(
+  await expect(page.locator("#settings [data-choice]").first()).toHaveText(
     "English",
   );
 });
@@ -784,6 +780,14 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
   await page.locator("main nav button").nth(1).click();
   const collection = page.locator("#collection");
   await expect(collection).toContainText("3 / 252");
+  for (const node of [collection, page.locator("main header")]) {
+    expect(
+      await node.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return Math.min(r.left, innerWidth - r.right);
+      }),
+    ).toBeGreaterThanOrEqual(16);
+  }
   await expect(collection.locator("img")).toHaveCount(3);
   await expect(collection.locator("img").nth(1)).toHaveAttribute(
     "src",

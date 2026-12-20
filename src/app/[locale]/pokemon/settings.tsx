@@ -11,6 +11,8 @@ import { isDesignSystem } from "@/components/design-system/registry";
 import { Choice } from "./choice";
 import { ImageIcon, Languages, Palette } from "lucide-react";
 
+const illustrationChoiceEnabled = false;
+
 export function Settings({
   style,
   chooseStyle,
@@ -26,22 +28,26 @@ export function Settings({
   const pathname = usePathname();
   const { designSystem, setDesignSystem } = useDesignSystem();
   const fields = [
-    {
-      icon: ImageIcon,
-      label: t("pokemonDemo.illustration"),
-      value: style,
-      options: [
-        {
-          value: "auto",
-          label: t("pokemonDemo.animatedArt", {
-            count,
-            total: speciesLimit * 2,
-          }),
-        },
-        { value: "static", label: t("pokemonDemo.staticArt") },
-      ],
-      onChange: chooseStyle,
-    },
+    ...(illustrationChoiceEnabled
+      ? [
+          {
+            icon: ImageIcon,
+            label: t("pokemonDemo.illustration"),
+            value: style,
+            options: [
+              {
+                value: "auto",
+                label: t("pokemonDemo.animatedArt", {
+                  count,
+                  total: speciesLimit * 2,
+                }),
+              },
+              { value: "static", label: t("pokemonDemo.staticArt") },
+            ],
+            onChange: chooseStyle,
+          },
+        ]
+      : []),
     {
       icon: Languages,
       label: t("language.label"),
