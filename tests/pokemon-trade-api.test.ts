@@ -54,7 +54,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   for (const payload of [
     { ...sale, amount: 0 },
     { ...sale, amount: 2.5 },
-    { ...sale, card: 252 },
+    { ...sale, card: 387 },
     { ...sale, owner: other },
     { ...sale, op: "bid", ref: "invalid" },
   ]) {
@@ -63,8 +63,8 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   const pack = { owner, revision: 1, kind: "pack", generation: 2, quantity: 1 };
   assert.equal(await play(other, pack), null);
   for (const kind of ["pack", "gift", "god", "bonus", "refill"])
-    assert.equal(await play(owner, { ...pack, kind, generation: 3 }), null);
-  for (const card of [252, -1025, 10001])
+    assert.equal(await play(owner, { ...pack, kind, generation: 4 }), null);
+  for (const card of [387, -1025, 10001])
     assert.equal(
       await trade(owner, {
         owner,
@@ -92,7 +92,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   for (const payload of [
     { ...profile, owner: other },
     { ...profile, value: "user@example.org" },
-    { ...profile, avatar: 252 },
+    { ...profile, avatar: 387 },
     { ...profile, avatar: 0 },
   ]) {
     assert.equal(await trade(owner, payload), null);
@@ -123,14 +123,20 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   assert.equal(calls.length, 6);
 });
 
-import { setup } from "./helpers/pokemon-db.mjs";
+import { setup, installMarket } from "./helpers/pokemon-db.mjs";
 import { describe as describeCard } from "../src/app/[locale]/pokemon/album";
 import catalogue from "../src/features/pokemon/catalogue.json";
 import { forms } from "../src/features/pokemon/forms";
 
 test("database ranks match the full card catalogue including forms", async (t) => {
   const db = await setup(t);
+  await installMarket(db);
   const cards = [
+    ...specialEntries(
+      catalogue.map((row) => ({ ...row, name: row.slug })),
+      3,
+      (k) => k,
+    ).filter((c) => c.dexId),
     ...catalogue.map((entry) => ({ ...entry, name: entry.slug })),
     ...forms.map((entry) => ({ ...entry, name: entry.slug })),
   ];

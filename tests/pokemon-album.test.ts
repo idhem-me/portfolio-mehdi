@@ -32,7 +32,7 @@ test("slot boundaries and reveal order", (t) => {
   t.mock.method(Math, "random", () => rolls.shift() ?? 0.5);
   assert.deepEqual(
     draw(
-      specialEntries(base, 2, (key) => key),
+      specialEntries(base, 3, (key) => key),
       1,
       { since: 1, spent: 0, counts: {} },
     ).cards.map((c) => (c.rank >= 4 ? c.rank : 0)),
@@ -150,9 +150,9 @@ test("patterns share one species slot and keep separate shiny counts", (t) => {
 
 test("God Pack gift is free and ten natural God Packs debit ten boosters", (t) => {
   const album = { since: 1, spent: 0, counts: {} };
-  const active = specialEntries(base, 2, (key) => key);
+  const active = specialEntries(base, 3, (key) => key);
   const random = t.mock.method(Math, "random", () => 0.8);
-  for (const generation of [1, 2]) {
+  for (const generation of [1, 2, 3]) {
     random.mock.mockImplementation(() => 0.8);
     const gift = draw(active, generation, album, "god");
     assert.equal(gift.album.spent, 0);
@@ -196,14 +196,14 @@ test("store uses one balance and refuses unaffordable purchases", () => {
 import { specialEntries, specials } from "../src/features/pokemon/appearances";
 import { inRotation } from "../src/app/[locale]/pokemon/rotation";
 test("secret cards are independent and regional forms follow their own release", () => {
-  const active = specialEntries(base, 2, (k) => k);
-  assert.equal(active.length, 308);
-  assert.equal(new Set(active.map((e) => e.id)).size, 308);
+  const active = specialEntries(base, 3, (k) => k);
+  assert.equal(active.length, 473);
+  assert.equal(new Set(active.map((e) => e.id)).size, 473);
   const all = specialEntries(base, 9, (k) => k);
   for (const form of specials.values()) {
     const e = all.find((x) => x.id === form.id)!;
     assert.equal(describeCard(e).rank, form.rank);
-    assert.equal(inRotation(-e.id), e.generation <= 2);
+    assert.equal(inRotation(-e.id), e.generation <= 3);
     assert.equal(validAlbumKey(String(-e.id)), true);
     assert.ok(
       readFileSync("public/pokemon/" + e.sprite).length &&
@@ -226,7 +226,7 @@ test("secret cards are independent and regional forms follow their own release",
   assert.ok(!active.some((e) => e.sprite?.includes("sandslash-alola")));
 });
 test("a Mega pull does not unlock the original card", (t) => {
-  const cards = specialEntries(base, 2, (k) => k);
+  const cards = specialEntries(base, 3, (k) => k);
   const rolls = [0.6, 0.011, 0.07];
   t.mock.method(Math, "random", () => rolls.shift() ?? 0.6);
   const pack = draw(cards, 1, { counts: {}, since: 1, spent: 0 });
@@ -237,10 +237,10 @@ test("a Mega pull does not unlock the original card", (t) => {
 
 import { packOdds } from "../src/app/[locale]/pokemon/odds";
 test("odds account for six unique cards, natural God Packs and the Johto cap", () => {
-  const active = specialEntries(base, 2, (k) => k);
+  const active = specialEntries(base, 3, (k) => k);
   const odds = packOdds(active);
-  assert.equal(odds.size, 308);
-  for (const gen of [1, 2]) {
+  assert.equal(odds.size, 473);
+  for (const gen of [1, 2, 3]) {
     const region = active.filter((e) => e.generation === gen);
     for (const key of ["pack", "god"] as const) {
       const total = region.reduce((sum, e) => sum + odds.get(e.id)![key], 0);
@@ -275,4 +275,21 @@ test("opening effects prioritize packs and only reveal visible cards", () => {
     openingEffect([legend, legend, legend, secret, ultra, ultra], secret),
     "aurora",
   );
+});
+
+test("Hoenn secrets and future Paradox rarity", () => {
+  const hoenn = specialEntries(base, 3, (k) => k).filter(
+    (c) => c.generation === 3,
+  );
+  assert.equal(hoenn.length, 165);
+  for (const e of hoenn.filter((c) => c.dexId)) {
+    assert.equal(describeCard(e).rank, [351, 386].includes(e.dexId!) ? 4 : 5);
+  }
+  for (const id of [
+    984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 1005, 1006,
+    1007, 1008, 1009, 1010, 1020, 1021, 1022, 1023,
+  ]) {
+    assert.equal(describeCard(base.find((e) => e.id === id)!).rank, 4);
+    assert.equal(inRotation(id), false);
+  }
 });

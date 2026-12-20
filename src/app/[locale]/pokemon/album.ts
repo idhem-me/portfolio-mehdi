@@ -96,6 +96,9 @@ const lines: number[][] = [
   ...[106, 107, 237].map((i) => [236, i]),
 ];
 const legends = new Set([
+  // Paradox Pokémon, including the two cover legends already listed below.
+  984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 1005, 1006, 1009,
+  1010, 1020, 1021, 1022, 1023,
   // Ultra Beasts share the legendary roll, including previously owned cards.
   793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806, 144, 145, 146, 150,
   243, 244, 245, 249, 250, 377, 378, 379, 380, 381, 382, 383, 384, 480, 481,

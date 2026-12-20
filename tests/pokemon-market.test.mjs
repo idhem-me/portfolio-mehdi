@@ -69,6 +69,20 @@ test("specials have their own trade rarity and can enter escrow only after relea
   await db.exec(
     `update pokemon_albums set album=jsonb_set(album,'{counts,30034}','1');set role service_role`,
   );
+  const check = await db.query(
+    `select pokemon_compatible(30077,385) as primal, pokemon_compatible(-30078,-386) as shiny, pokemon_compatible(30001,384) as form, pokemon_available_card(-386) as hoenn, pokemon_available_card(387) as locked, pokemon_available_card(30174) as galar, pokemon_trade_rank(1023) as paradox`,
+  );
+  assert.deepEqual(check.rows, [
+    {
+      primal: true,
+      shiny: true,
+      form: true,
+      hoenn: true,
+      locked: false,
+      galar: false,
+      paradox: 4,
+    },
+  ]);
   const { rows } = await db.query(
     `select pokemon_compatible(30034,151) as ultra,pokemon_compatible(30034,144) as mismatch,pokemon_compatible(-30034,-25) as shiny,pokemon_available_card(30115) as locked,pokemon_list_card($1,1,30034,100,'last') as listed`,
     [ids[0]],

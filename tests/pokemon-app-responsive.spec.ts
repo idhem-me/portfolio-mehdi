@@ -3,7 +3,13 @@ function regionOf(id: number) {
   const key = Math.abs(id);
   return (
     specials.find((e) => e.id === key)?.generation ??
-    (key > 0 && key <= 151 ? 1 : key > 151 && key <= 251 ? 2 : 0)
+    (key > 0 && key <= 151
+      ? 1
+      : key > 151 && key <= 251
+        ? 2
+        : key > 251 && key <= 386
+          ? 3
+          : 0)
   );
 }
 function spriteRegion(src: string) {
@@ -61,7 +67,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect(nav).toHaveCount(4);
   await page.screenshot({ path: testInfo.outputPath("home.png") });
   const covers = page.locator("[data-collection]");
-  await expect(covers).toHaveCount(2);
+  await expect(covers).toHaveCount(3);
   expect(
     await page
       .locator("#opening")
@@ -81,10 +87,10 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   for (const column of [0, 1]) {
     const styles = new Set(designs.map((row) => row[column]));
     expect(styles.has("none")).toBe(false);
-    expect(styles.size).toBe(2);
+    expect(styles.size).toBe(3);
   }
   await covers.first().press("ArrowLeft");
-  await expect(page.locator("[data-progress]")).toHaveText("0/100");
+  await expect(page.locator("[data-progress]")).toHaveText("0/135");
   await covers.last().press("ArrowRight");
   await expect(page.locator("[data-progress]")).toHaveText("0/151");
   const johto = page.locator('[data-collection="02"]');
@@ -290,7 +296,7 @@ test("album refill, filters and seal", async ({ page }) => {
       JSON.stringify({
         since: Date.now() - 300000,
         spent: 20,
-        counts: { "4": 2, "152": 1, "252": 1 },
+        counts: { "4": 2, "152": 1, "387": 1 },
       }),
     );
   });
@@ -307,7 +313,7 @@ test("album refill, filters and seal", async ({ page }) => {
   const filters = page.locator("#collection [data-choice]");
   const images = page.locator("#collection img");
   await expect(images).toHaveCount(2);
-  await expect(page.locator("#collection")).toContainText("2 / 251");
+  await expect(page.locator("#collection")).toContainText("2 / 386");
   const list = page.getByRole("button", { name: "Liste", exact: true });
   await list.click();
   await expect(page.locator("#collection")).toContainText("×2");
@@ -372,7 +378,7 @@ test("album refill, filters and seal", async ({ page }) => {
     await page.evaluate(
       () =>
         JSON.parse(localStorage.getItem("pokemon-collection-v1")!).counts[
-          "252"
+          "387"
         ],
     ),
   ).toBe(1);
@@ -389,7 +395,10 @@ test("album refill, filters and seal", async ({ page }) => {
   ).toBe("5");
 });
 
-for (const [id, region, total] of [["02", "Johto", 100]] as const) {
+for (const [id, region, total] of [
+  ["02", "Johto", 100],
+  ["03", "Hoenn", 135],
+] as const) {
   test(
     "generation progress and packs " + region,
     async ({ page }, testInfo) => {
@@ -424,12 +433,12 @@ for (const [id, region, total] of [["02", "Johto", 100]] as const) {
       await dot.click();
       await expect(progress).toHaveText("6/" + total);
       await page.locator("main nav button").nth(1).click();
-      await expect(page.locator("#collection")).toContainText("8 / 251");
+      await expect(page.locator("#collection")).toContainText("8 / 386");
       await page.locator("#collection [aria-controls=album-filters]").click();
       await page.locator("#collection [data-choice]").first().click();
       await page
         .getByRole("radio", {
-          name: "2ème Génération : " + region,
+          name: Number(id) + "ème Génération : " + region,
           exact: true,
         })
         .click();
@@ -438,7 +447,7 @@ for (const [id, region, total] of [["02", "Johto", 100]] as const) {
       for (const src of await images.evaluateAll((nodes) =>
         nodes.map((el) => el.getAttribute("src")!),
       )) {
-        expect(spriteRegion(src)).toBe(2);
+        expect(spriteRegion(src)).toBe(Number(id));
       }
     },
   );
@@ -804,12 +813,12 @@ test("five sprites per row, independent generations and shiny filter", async ({
   ).toHaveAttribute("aria-pressed", "true");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   const triggers = collection.locator('[data-slot="accordion-trigger"]');
-  await expect(triggers).toHaveCount(2);
+  await expect(triggers).toHaveCount(3);
   const imgs = collection.locator("img");
   await expect(imgs).toHaveCount(8);
   await expect(triggers.first()).toContainText("6/151");
-  await expect(triggers.last()).toContainText("2/100");
-  await expect(collection.locator("[data-missing]")).toHaveCount(243);
+  await expect(triggers.nth(1)).toContainText("2/100");
+  await expect(collection.locator("[data-missing]")).toHaveCount(378);
   await menu.click();
   await expect(display).toContainText("Toutes les cartes");
   const reset = collection.getByRole("button", {
@@ -822,7 +831,7 @@ test("five sprites per row, independent generations and shiny filter", async ({
   await expect(collection.locator("[data-missing]")).toHaveCount(0);
   await reset.click();
   await expect(display).toContainText("Toutes les cartes");
-  await expect(collection.locator("[data-missing]")).toHaveCount(243);
+  await expect(collection.locator("[data-missing]")).toHaveCount(378);
   await expect(collection.getByText("Variante", { exact: true })).toHaveCount(
     0,
   );
@@ -832,14 +841,14 @@ test("five sprites per row, independent generations and shiny filter", async ({
     .getByRole("radio", { name: "Cartes manquantes uniquement" })
     .click();
   await expect(imgs).toHaveCount(0);
-  await expect(collection.locator("[data-missing]")).toHaveCount(243);
+  await expect(collection.locator("[data-missing]")).toHaveCount(378);
   await display.click();
   await page.getByRole("radio", { name: "Toutes les cartes" }).click();
   await menu.click();
   const gaps = collection.locator("[data-missing]");
-  await expect(gaps).toHaveCount(243);
+  await expect(gaps).toHaveCount(378);
   await expect(gaps.first()).toHaveText("#0007");
-  await expect(gaps.last()).toHaveText("#0251");
+  await expect(gaps.last()).toHaveText("#0386");
   await expect(gaps.locator("img")).toHaveCount(0);
   await expect
     .poll(() =>
@@ -879,8 +888,8 @@ test("five sprites per row, independent generations and shiny filter", async ({
   await menu.click();
   await expect(imgs).toHaveCount(1);
   await expect(triggers.first()).toContainText("1/151");
-  await expect(triggers.last()).toContainText("0/100");
-  await expect(collection.locator("[data-missing]")).toHaveCount(250);
+  await expect(triggers.nth(1)).toContainText("0/100");
+  await expect(collection.locator("[data-missing]")).toHaveCount(385);
   await expect(imgs.first()).toHaveAttribute("src", /shiny\/6\./);
   await imgs.first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -936,7 +945,7 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
   await page.goto("/pokemon");
   await page.locator("main nav button").nth(1).click();
   const collection = page.locator("#collection");
-  await expect(collection).toContainText("3 / 251");
+  await expect(collection).toContainText("3 / 386");
   for (const node of [collection, page.locator("main header")]) {
     expect(
       await node.evaluate((el) => {
@@ -967,9 +976,9 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
   );
   await picker.click();
   await dialog.getByRole("button", { name: "Shiny", exact: true }).click();
-  await expect(apply).toHaveText("Voir les résultats · 252");
+  await expect(apply).toHaveText("Voir les résultats · 387");
   await secret.click();
-  await expect(apply).toHaveText("Voir les résultats · 252");
+  await expect(apply).toHaveText("Voir les résultats · 387");
   await dialog
     .getByRole("button", { name: "Réinitialiser les filtres" })
     .click();
@@ -989,13 +998,13 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
     collection.getByRole("button", { name: /^Affichage ·/ }),
   ).toContainText("Toutes les cartes");
   await menu.click();
-  await expect(collection.locator("[data-missing]")).toHaveCount(249);
+  await expect(collection.locator("[data-missing]")).toHaveCount(384);
   await expect(
     collection.locator('[src*="mega-y"],[src*="alola"]'),
   ).toHaveCount(0);
   for (const name of ["Liste", "Cartes", "Images"]) {
     await collection.getByRole("button", { name, exact: true }).click();
-    await expect(collection.locator("[data-missing]")).toHaveCount(249);
+    await expect(collection.locator("[data-missing]")).toHaveCount(384);
     if (name === "Cartes") {
       const badge = collection.locator("[data-secret-badge]");
       const dot = collection.locator("[data-rarity-dot]").first();
@@ -1038,7 +1047,7 @@ test("opening odds list released cards independently of the album", async ({
   await page.reload();
   const panel = page.locator("#odds");
   const rows = panel.locator("tbody tr");
-  await expect(rows).toHaveCount(308);
+  await expect(rows).toHaveCount(473);
   await expect(panel).not.toContainText(/Alola|Galar|Hisui|Paldea/);
   await expect(
     panel.getByText("Shiny par carte", { exact: false }),
@@ -1253,7 +1262,7 @@ test("Kanto counts twelve secrets above the base 151", async ({ page }) => {
     timeout: 30000,
   });
   await page.locator("main nav button").nth(1).click();
-  await expect(page.locator("#collection")).toContainText("163 / 251");
+  await expect(page.locator("#collection")).toContainText("163 / 386");
   await expect(page.locator("#collection")).toContainText("163/151");
 });
 

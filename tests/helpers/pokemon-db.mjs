@@ -59,4 +59,13 @@ export async function installMarket(db) {
       "utf8",
     ),
   );
+  await db.exec(
+    await readFile(
+      new URL(
+        "../../supabase/migrations/20261220203839_pokemon_hoenn.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
 }

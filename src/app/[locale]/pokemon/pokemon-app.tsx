@@ -253,7 +253,9 @@ function Library({
       ? t("firstGen")
       : i === 1
         ? t("secondGen")
-        : t("regions." + item.name),
+        : i === 2
+          ? t("thirdGen")
+          : t("regions." + item.name),
   );
   const options = (labels: string[]) =>
     labels.map((label, i) => ({ label, value: String(i + 1) }));
