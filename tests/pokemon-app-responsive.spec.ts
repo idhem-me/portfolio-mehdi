@@ -129,9 +129,9 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await seal.hover({ trial: true });
   const box = (await seal.boundingBox())!;
   expect(box.width).toBeGreaterThan(initialWidth);
-  await page.mouse.move(box.x + box.width * 0.12, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width * 0.22, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width + 5, box.y + box.height / 2, {
+  await page.mouse.move(box.x + box.width * 0.73, box.y + box.height / 2, {
     steps: 10,
   });
   await page.mouse.up();
@@ -417,9 +417,9 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   await page.mouse.up();
   await expect.poll(contour).toBe(intact);
   await expect(page.locator("[data-stock]")).toHaveText("20");
-  await page.mouse.move(box.x + 6, box.y + 22);
+  await page.mouse.move(box.x + box.width * 0.78, box.y + 22);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width, box.y + 14, { steps: 10 });
+  await page.mouse.move(box.x + box.width * 0.27, box.y + 14, { steps: 10 });
   await page.mouse.up();
   await expect(page.locator("[data-cut-trace]")).toHaveCount(0);
   await expect(page.locator("[data-cut-guide]:visible")).toHaveCount(0);

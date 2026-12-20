@@ -75,7 +75,7 @@ type Stroke = {
   x: number;
   y: number;
   width: number;
-  edge: number;
+  left: number;
   side: number;
   path: string;
   progress: number;
@@ -83,10 +83,7 @@ type Stroke = {
 
 // Interpolate sparse pointer events on a shared grid in packet coordinates.
 function sample(current: Stroke, x: number, y: number) {
-  const u = Math.min(
-    1,
-    Math.max(0, ((x - current.edge) * current.side) / current.width),
-  );
+  const u = Math.min(1, Math.max(0, (x - current.left) / current.width));
   const v = Math.max(
     10,
     Math.min(22, 16 + (100 * (y - current.baseline)) / current.width),
@@ -96,8 +93,7 @@ function sample(current: Stroke, x: number, y: number) {
   const start = current.lastX;
   for (let j = Math.min(start, end); j <= Math.max(start, end); j++) {
     const t = end === start ? 1 : (j - start) / (end - start);
-    heights[current.side === 1 ? j : flat.length - 1 - j] =
-      current.lastY + (v - current.lastY) * t;
+    heights[j] = current.lastY + (v - current.lastY) * t;
   }
   return { ...current, heights, lastX: end, lastY: v };
 }
@@ -123,16 +119,29 @@ export function Pack({
   const drag = useRef<Stroke | null>(null);
   const [stroke, draw] = useState<Stroke | null>(null);
   const [cut, finishCut] = useState<Stroke | null>(null);
+  const completing = useRef<number | null>(null);
+  useLayoutEffect(
+    () => () => {
+      if (completing.current !== null) cancelAnimationFrame(completing.current);
+    },
+    [],
+  );
   function reset() {
+    if (!drag.current) return;
     drag.current = null;
     draw(null);
   }
   const paper = !!tear || batch;
   const profile = stroke ?? cut;
-  const progress = stroke?.progress ?? 0;
+  const progress = profile?.progress ?? 0;
   const side = profile?.side ?? 1;
   const detached = opening || released > 0;
-  const extent = detached ? 1 : (stroke?.lastX ?? 0) / (flat.length - 1);
+  const cursor = (profile?.lastX ?? 0) / (flat.length - 1);
+  const extent = detached
+    ? 1
+    : profile
+      ? (side === 1 ? cursor : 1 - cursor) * Math.min(1, progress * 5)
+      : 0;
   const points = paper
     ? (profile?.heights ?? flat).map((y, i) => {
         const x = i / (flat.length - 1);
@@ -148,6 +157,49 @@ export function Pack({
   const hidden = (1 - extent) * 100 + "%";
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  // Measure displacement from the actual touch, independent of the nearer edge.
+  function move(id: number, x: number, y: number) {
+    const current = drag.current;
+    if (!current || current.id !== id || !tear) return;
+    const dx = x - current.x;
+    const side = dx === 0 ? current.side : Math.sign(dx);
+    const distance = Math.abs(dx) / current.width;
+    const next = {
+      ...sample(current, x, y),
+      side,
+      progress: Math.min(1, distance * 2),
+      path: current.path + " L" + x + " " + y,
+    };
+    if (distance < 0.5) {
+      drag.current = next;
+      draw(next);
+      return;
+    }
+    drag.current = null;
+    const end = next.left + (side === 1 ? next.width : 0);
+    const duration = reduced
+      ? 0
+      : Math.min(135, (270 * Math.abs(end - x)) / next.width);
+    const start = performance.now();
+    const open = tear;
+    function complete(now: number) {
+      const fraction = duration
+        ? Math.min(1, Math.max(0, (now - start) / duration))
+        : 1;
+      const tip = x + (end - x) * fraction * (0.5 + 0.5 * fraction);
+      const frame = sample(next, tip, y);
+      if (fraction < 1) {
+        draw({ ...frame, path: next.path + " L" + tip + " " + y });
+        completing.current = requestAnimationFrame(complete);
+        return;
+      }
+      completing.current = null;
+      finishCut(frame);
+      draw(null);
+      open();
+    }
+    complete(start);
+  }
   // The free end rolls inward, while the uncut portion stays attached.
   const fold = points.map(([x, y]) => {
     const distance = (side === 1 ? x : 100 - x) / 100;
@@ -274,69 +326,46 @@ export function Pack({
           data-seal
           onClick={(e) => e.stopPropagation()}
           onPointerDown={(e) => {
-            if (opening || !e.isPrimary || e.button !== 0 || drag.current)
+            if (
+              opening ||
+              !e.isPrimary ||
+              e.button !== 0 ||
+              drag.current ||
+              completing.current !== null
+            )
               return;
             const r = e.currentTarget.getBoundingClientRect();
             const side = e.clientX < r.left + r.width / 2 ? 1 : -1;
-            const edge = side === 1 ? r.left : r.right;
+
             e.currentTarget.setPointerCapture(e.pointerId);
             drag.current = sample(
               {
                 baseline: r.top + r.height / 2,
                 heights: flat,
-                lastX: 0,
+                lastX: Math.round(
+                  ((e.clientX - r.left) / r.width) * (flat.length - 1),
+                ),
                 lastY: 16,
                 id: e.pointerId,
                 x: e.clientX,
                 y: e.clientY,
                 width: r.width,
-                edge,
+                left: r.left,
                 side,
                 progress: 0,
-                path:
-                  "M" +
-                  edge +
-                  " " +
-                  (r.top + r.height / 2) +
-                  " L" +
-                  e.clientX +
-                  " " +
-                  e.clientY,
+                path: "M" + e.clientX + " " + e.clientY,
               },
               e.clientX,
               e.clientY,
             );
             draw(drag.current);
           }}
-          onPointerMove={(e) => {
-            const current = drag.current;
-            if (!current || current.id !== e.pointerId) return;
-            const fraction =
-              ((e.clientX - current.edge) * current.side) / current.width;
-            const distance =
-              ((e.clientX - current.x) * current.side) / current.width;
-            if (fraction >= 0.96 && distance >= 0.42) {
-              const final = sample(
-                current,
-                current.edge + current.side * current.width,
-                e.clientY,
-              );
-              finishCut(final);
-              reset();
-              tear();
-              return;
-            }
-            const next = {
-              ...sample(current, e.clientX, e.clientY),
-              progress: Math.max(0, Math.min(1, distance * 1.25)),
-              path: current.path + " L" + e.clientX + " " + e.clientY,
-            };
-            drag.current = next;
-            draw(next);
-          }}
+          onPointerMove={(e) => move(e.pointerId, e.clientX, e.clientY)}
           onPointerUp={(e) => {
             const current = drag.current;
             if (!current || current.id !== e.pointerId) return;
+            move(e.pointerId, e.clientX, e.clientY);
+            if (!drag.current) return;
             reset();
             if (
               tapSeal &&
