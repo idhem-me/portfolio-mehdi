@@ -23,7 +23,7 @@ La collection, les boosters, les cadeaux et les échanges sont limités à Kanto
 
 Un booster contient six cartes, révélées dans l’ordre du tirage. Les cinq premières ont chacune un seuil de 1 % pour les légendaires et de 0,2 % pour les ultra-rares. La sixième passe à 5 % et 1 %. Si une catégorie ne contient plus d’espèce disponible, la carte est tirée dans le groupe ordinaire. Chaque booster a préalablement 0,1 % de chances de devenir un God Pack, y compris dans un lot de dix.
 
-Un God Pack contient cinq légendaires et une ultra-rare, dont au moins une shiny. Les six cartes sont distinctes. La page Menu Pokémon → Probabilités d’obtention donne la probabilité par carte dans un booster de sa région, tirage aléatoire du God Pack compris, puis dans un God Pack garanti. Le taux shiny est de 1 sur 4 096 pour chaque carte hors garantie.
+Un God Pack contient quatre légendaires et deux ultra-rares, dont au moins une shiny. Les six cartes sont distinctes. La page Menu Pokémon → Probabilités d’obtention donne la probabilité par carte dans un booster de sa région, tirage aléatoire du God Pack compris, puis dans un God Pack garanti. Le taux shiny est de 1 sur 4 096 pour chaque carte hors garantie.
 
 Les albums sans solde démarrent avec 500 PokéCoins. La boutique ajoute gratuitement 500 PokéCoins par recharge sans paiement réel. Les prix de test sont de 500 pour 20 boosters, 250 pour un shiny garanti et 1 000 pour un God Pack. Les offres spéciales s’ouvrent directement. La recharge automatique du stock continue indépendamment du solde.
 

@@ -1,5 +1,12 @@
 import type { PokemonEntry } from "@/features/pokemon/data";
-import { godChance, packSize, pools, slotRates } from "./album";
+import {
+  godLegends,
+  godUltras,
+  godChance,
+  packSize,
+  pools,
+  slotRates,
+} from "./album";
 
 // A rank can run out before the last slot. Its remaining draws then go to
 // the ordinary pool. Within a pool, every card has equal inclusion probability.
@@ -27,7 +34,8 @@ export function packOdds(entries: PokemonEntry[]) {
     const { regular, rare, ultra } = pools(ids);
     const legends = expectedCount(rare.length, "legend");
     const ultras = expectedCount(ultra.length, "ultra");
-    const natural = rare.length >= 4 && ultra.length > 0 ? godChance : 0;
+    const natural =
+      rare.length >= godLegends && ultra.length >= godUltras ? godChance : 0;
     function assign(group: number[], expected: number, guaranteed: number) {
       for (const id of group) {
         const god = Math.min(1, guaranteed / group.length);
@@ -37,8 +45,8 @@ export function packOdds(entries: PokemonEntry[]) {
         });
       }
     }
-    assign(rare, legends, packSize - 1);
-    assign(ultra, ultras, 1);
+    assign(rare, legends, godLegends);
+    assign(ultra, ultras, godUltras);
     assign(regular, packSize - legends - ultras, 0);
   }
   return odds;

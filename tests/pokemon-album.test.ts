@@ -31,9 +31,11 @@ test("slot boundaries and reveal order", (t) => {
   ];
   t.mock.method(Math, "random", () => rolls.shift() ?? 0.5);
   assert.deepEqual(
-    draw(base, 1, { since: 1, spent: 0, counts: {} }).cards.map((c) =>
-      c.rank >= 4 ? c.rank : 0,
-    ),
+    draw(
+      specialEntries(base, 2, (key) => key),
+      1,
+      { since: 1, spent: 0, counts: {} },
+    ).cards.map((c) => (c.rank >= 4 ? c.rank : 0)),
     [4, 0, 0, 0, 0, 5],
   );
 });
@@ -148,13 +150,14 @@ test("patterns share one species slot and keep separate shiny counts", (t) => {
 
 test("God Pack gift is free and ten natural God Packs debit ten boosters", (t) => {
   const album = { since: 1, spent: 0, counts: {} };
+  const active = specialEntries(base, 2, (key) => key);
   const random = t.mock.method(Math, "random", () => 0.8);
   for (const generation of [1, 2]) {
     random.mock.mockImplementation(() => 0.8);
-    const gift = draw(base, generation, album, "god");
+    const gift = draw(active, generation, album, "god");
     assert.equal(gift.album.spent, 0);
     random.mock.mockImplementation(() => 0.0005);
-    const batch = drawPacks(base, generation, album, 10);
+    const batch = drawPacks(active, generation, album, 10);
     assert.equal(batch.album.spent, 10);
     assert.equal(batch.cards.length, 60);
     for (const hand of [
@@ -167,8 +170,8 @@ test("God Pack gift is free and ten natural God Packs debit ten boosters", (t) =
         new Set(hand.map((c) => c.entry.id + ":" + c.shiny)).size,
         6,
       );
-      assert.equal(hand.filter((c) => c.rank === 4).length, 5);
-      assert.equal(hand.filter((c) => c.rank === 5).length, 1);
+      assert.equal(hand.filter((c) => c.rank === 4).length, 4);
+      assert.equal(hand.filter((c) => c.rank === 5).length, 2);
       assert.ok(hand.some((c) => c.shiny));
     }
   }
@@ -245,14 +248,14 @@ test("odds account for six unique cards, natural God Packs and the Johto cap", (
     }
   }
   assert.equal(odds.get(6)?.god, 0);
-  assert.equal(odds.get(30034)?.god, 1 / 34);
-  assert.equal(odds.get(243)?.god, 1);
+  assert.equal(odds.get(30034)?.god, 2 / 34);
+  assert.equal(odds.get(243)?.god, 0.8);
   assert.ok(
-    Math.abs(odds.get(30034)!.pack - (0.999 * 0.02 + 0.001) / 34) < 1e-12,
+    Math.abs(odds.get(30034)!.pack - (0.999 * 0.02 + 0.002) / 34) < 1e-12,
   );
   assert.ok(
     Math.abs(
-      odds.get(243)!.pack - ((0.999 * (0.1 - 0.01 ** 5 * 0.05)) / 5 + 0.001),
+      odds.get(243)!.pack - ((0.999 * (0.1 - 0.01 ** 5 * 0.05)) / 5 + 0.0008),
     ) < 1e-14,
   );
 });

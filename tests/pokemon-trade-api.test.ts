@@ -106,7 +106,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
       describeCard(active.find((e) => e.id === c.id && e.generation === 2)!)
         .rank,
   );
-  assert.deepEqual(ranks, [4, 4, 4, 4, 4, 5]);
+  assert.deepEqual(ranks, [4, 4, 4, 4, 5, 5]);
   assert.ok(god.cards.some((c) => c.shiny));
 
   process.env.POKEMON_TRADES_ENABLED = "false";

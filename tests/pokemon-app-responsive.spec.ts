@@ -625,7 +625,7 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
         specials.find((e) => e.id === id && e.generation === 1)?.rank ??
         (id === 151 ? 5 : [144, 145, 146, 150].includes(id) ? 4 : 0),
     );
-  expect(ranks.sort()).toEqual([4, 4, 4, 4, 4, 5]);
+  expect(ranks.sort()).toEqual([4, 4, 4, 4, 5, 5]);
   expect(errors).toEqual([]);
 });
 
@@ -854,7 +854,7 @@ test("opening odds list released cards independently of the album", async ({
   await panel.locator("[data-choice]").last().click();
   await page.getByRole("radio", { name: "Ultra rare", exact: true }).click();
   await expect(rows).toHaveCount(3);
-  await expect(rows.first()).toContainText("0,0617");
+  await expect(rows.first()).toContainText("0,0646");
   await panel.getByRole("searchbox").fill("");
   await panel.locator("[data-choice]").first().click();
   await page.getByRole("radio", { name: "Johto", exact: true }).click();

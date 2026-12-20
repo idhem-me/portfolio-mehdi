@@ -164,6 +164,8 @@ export function specialRank(slot: number, roll: number) {
   const { legend, combined } = slotRates(slot);
   return roll < legend ? 4 : roll < combined ? 5 : 0;
 }
+export const godUltras = 2;
+export const godLegends = packSize - godUltras;
 export const godChance = 0.001;
 export const shinyDenominator = 4096;
 export function pools(ids: number[]) {
@@ -199,39 +201,29 @@ export function draw(
   const { rare, ultra, regular } = pools([...groups.keys()]);
   const god =
     gift === "god" ||
-    (rare.length >= 4 && ultra.length > 0 && Math.random() < godChance);
+    (rare.length >= godLegends &&
+      ultra.length >= godUltras &&
+      Math.random() < godChance);
   const shinySlot = god ? Math.floor(Math.random() * packSize) : packSize - 1;
   const counts = { ...album.counts };
   const cards: Card[] = [];
   for (let i = 0; i < packSize; i++) {
-    // Kanto has only four legendary species. Pair one with its opposite finish.
-    const extra =
-      god && i === 4 && !rare.length
-        ? cards[Math.floor(Math.random() * 4)]
-        : undefined;
-    const rank = god
-      ? i === packSize - 1
-        ? 5
-        : 4
-      : specialRank(i, Math.random());
+    const rank = god ? (i < godLegends ? 4 : 5) : specialRank(i, Math.random());
     const pool =
       rank === 5 && ultra.length
         ? ultra
         : rank === 4 && rare.length
           ? rare
           : regular;
-    const id = extra
-      ? extra.entry.id
-      : pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    const id = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
     const choices = groups.get(id)!;
     const entry =
       choices.length === 1
         ? choices[0]
         : choices[Math.floor(Math.random() * choices.length)];
-    const shiny = extra
-      ? !extra.shiny
-      : ((god || gift) && i === shinySlot) ||
-        crypto.getRandomValues(new Uint16Array(1))[0] % shinyDenominator === 0;
+    const shiny =
+      ((god || gift) && i === shinySlot) ||
+      crypto.getRandomValues(new Uint16Array(1))[0] % shinyDenominator === 0;
     const key = keyFor(entry.id, shiny);
     counts[key] = (counts[key] ?? 0) + 1;
     cards.push({ ...describe(entry), shiny, fresh: counts[key] === 1 });
