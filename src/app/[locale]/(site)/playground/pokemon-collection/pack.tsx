@@ -179,7 +179,7 @@ export function Pack({
     const end = next.left + (side === 1 ? next.width : 0);
     const duration = reduced
       ? 0
-      : Math.min(135, (270 * Math.abs(end - x)) / next.width);
+      : Math.min(45, (90 * Math.abs(end - x)) / next.width);
     const start = performance.now();
     const open = tear;
     function complete(now: number) {
