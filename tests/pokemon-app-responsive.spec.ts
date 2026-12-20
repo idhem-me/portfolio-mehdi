@@ -840,7 +840,9 @@ test("only discovered special cards occupy extra Pokédex slots", async ({
   }
   await collection.locator("img").nth(1).click();
   await expect(page.getByRole("dialog")).toContainText("Dracaufeu · Méga X");
-  await expect(page.getByRole("dialog").locator("[data-secret]").first()).toContainText("Secrète");
+  await expect(
+    page.getByRole("dialog").locator("[data-secret]").first(),
+  ).toContainText("Secrète");
   await page.screenshot({ path: info.outputPath("mega.png"), scale: "css" });
 });
 
@@ -1043,4 +1045,33 @@ test("about page opens from Menu and survives reload", async ({
   await page.screenshot({ path: info.outputPath("about.png"), scale: "css" });
   await page.locator("main nav button").first().click();
   await expect(about).toHaveCount(0);
+});
+
+test("Kanto counts twelve secrets above the base 151", async ({ page }) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  const ids = [
+    ...Array.from({ length: 151 }, (_, i) => i + 1),
+    ...specials
+      .filter((row) => row.generation === 1)
+      .slice(0, 12)
+      .map((row) => row.id),
+  ];
+  await page.addInitScript((ids) => {
+    localStorage.setItem("analytics_consent", "denied");
+    localStorage.setItem(
+      "pokemon-collection-v1",
+      JSON.stringify({
+        since: Date.now(),
+        spent: 0,
+        counts: Object.fromEntries(ids.map((id) => [id, 1])),
+      }),
+    );
+  }, ids);
+  await page.goto("/pokemon");
+  await expect(page.locator("[data-progress]")).toHaveText("163/151", {
+    timeout: 30000,
+  });
+  await page.locator("main nav button").nth(1).click();
+  await expect(page.locator("#collection")).toContainText("163 / 251");
+  await expect(page.locator("#collection")).toContainText("163/151");
 });
