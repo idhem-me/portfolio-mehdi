@@ -28,7 +28,12 @@ export function MotionBackground({ effect }: { effect: Effect }) {
     return () => media.removeEventListener("change", update);
   }, [effect, resolvedTheme]);
   return (
-    <div ref={ref} className={s.motion} data-motion-effect={effect}>
+    <div
+      ref={ref}
+      className={s.motion + " " + s.palette}
+      data-palette={effect}
+      data-motion-effect={effect}
+    >
       {colors && (
         <Backdrop
           effect={effect}

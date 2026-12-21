@@ -13,7 +13,7 @@ import { PokemonTypes } from "@/features/pokemon/pokemon-types";
 import { openingEffect, type Effect } from "../../../pokemon/opening-effect";
 import { MotionBackground } from "../../../pokemon/motion-background";
 import { Foil } from "./foil";
-import { Reveal } from "./reveal";
+import { CardLight, Reveal } from "./reveal";
 import sPack from "./pack.module.css";
 import { motion, useReducedMotion } from "motion/react";
 import { PackPicker } from "./pack-grid";
@@ -690,14 +690,11 @@ export function Booster({
     return <PackPicker collection={collection} pick={setPicked} />;
 
   const kind = current ? rarity[current.rank] : "";
+  const effect = current && ready ? openingEffect(cards, current) : undefined;
   return (
     <div className="space-y-4 text-center">
       {ready && current && (
-        <RevealScene
-          effect={openingEffect(cards, current)}
-          kind={kind}
-          shiny={current.shiny}
-        />
+        <RevealScene effect={effect} kind={kind} shiny={current.shiny} />
       )}
       {game && ready && !current && (
         <h1 className="text-xl font-semibold">
@@ -762,6 +759,7 @@ export function Booster({
                         <Face {...card} eager still={i > 0} />
                         {i === 0 && ready && (
                           <Reveal
+                            effect={effect}
                             kind={kind}
                             shiny={current.shiny}
                             fresh={current.fresh}
@@ -829,11 +827,19 @@ export function Booster({
     </div>
   );
 }
-export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
+export default function Prototype({
+  entries,
+  secret,
+}: {
+  entries: PokemonEntry[];
+  secret: PokemonEntry;
+}) {
   const t = useTranslations("pokemonDemo"),
     p = useTranslations("pokemon");
   const [list, setList] = useState(false);
   const [filters, apply] = useState(none);
+  const [sparkle, setSparkle] = useState(false);
+  const [play, replayEffect] = useState(0);
   const [effect, setEffect] = useState<Effect>("heatwave");
   const [demo, setDemo] = useState("normal");
   const cards = [false, true].flatMap((shiny) =>
@@ -876,7 +882,7 @@ export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
             </div>
           ))}
         </div>
-        <section id="pokemon-motion" className="space-y-3">
+        <section id="pokemon-motion" className="scroll-mt-20 space-y-3">
           <div className="flex flex-wrap gap-2">
             {(["heatwave", "grainient", "aurora", "spiral"] as const).map(
               (fx) => (
@@ -885,7 +891,10 @@ export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
                   className="min-h-11 rounded-xl border px-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                   key={fx}
                   aria-pressed={effect === fx}
-                  onClick={() => setEffect(fx)}
+                  onClick={() => {
+                    setEffect(fx);
+                    replayEffect((n) => n + 1);
+                  }}
                 >
                   {fx === "aurora"
                     ? "God Pack"
@@ -899,13 +908,37 @@ export default function Prototype({ entries }: { entries: PokemonEntry[] }) {
                 </button>
               ),
             )}
+            <button
+              type="button"
+              className="min-h-11 rounded-xl border px-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              aria-pressed={sparkle}
+              onClick={() => {
+                setSparkle((v) => !v);
+                replayEffect((n) => n + 1);
+              }}
+            >
+              {t("shiny")}
+            </button>
           </div>
-          <div className="relative isolate aspect-video overflow-hidden rounded-xl border">
+          <div className="relative isolate grid min-h-80 place-items-center overflow-hidden rounded-xl border py-10">
             <RevealScene
               kind={effect === "heatwave" ? "legend" : "ultra"}
-              shiny={false}
+              shiny={sparkle}
               effect={effect}
             />
+            <div
+              key={play}
+              className="relative aspect-square w-3/5 max-w-60 [container-type:inline-size]"
+            >
+              <Face
+                {...(effect === "spiral"
+                  ? { entry: secret, rank: 5 }
+                  : cards[effect === "heatwave" ? 4 : 5])}
+                shiny={sparkle}
+                still
+              />
+              <CardLight effect={effect} shiny={sparkle} />
+            </div>
           </div>
         </section>
         <div id="pokemon-choice" className="max-w-sm">

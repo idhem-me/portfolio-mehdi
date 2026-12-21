@@ -106,6 +106,7 @@ export function deck(root: HTMLElement, advance: () => void) {
   });
   function eject(dir: number) {
     if (flight || pointer !== -1) return;
+    top.dataset.interrupted = "";
     flight = performance.now();
     x.v = dir * Math.max(1500, Math.abs(vx));
     y.v = vy;
@@ -115,6 +116,7 @@ export function deck(root: HTMLElement, advance: () => void) {
   }
   top.onpointerdown = (e) => {
     if (flight || pointer !== -1 || e.button !== 0) return;
+    top.dataset.interrupted = "";
     pointer = e.pointerId;
     dragged = false;
     top.setPointerCapture(pointer);

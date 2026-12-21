@@ -108,7 +108,10 @@ function Row({
             {live ? (
               <Reveal
                 kind={rarity[card.rank]}
-                shiny={card.shiny && card === focus}
+                effect={openingEffect(cards, card)}
+                slot={i}
+                wave={card === focus}
+                shiny={card.shiny}
                 fresh={card.fresh}
               />
             ) : (
@@ -141,7 +144,7 @@ export function Batch({
   );
   const [motion, setMotion] = useState<ReturnType<typeof paperMotion>[]>([]);
   const group = cards.slice(index * packSize, index * packSize + packSize);
-  // The draw is in reveal order. Trigger only one wave, even with multiple shinies.
+  // Only the focus card triggers the theme wave.
   const best = group.reduce<Card | undefined>((top, card) => {
     if (!top || (card.shiny !== top.shiny ? card.shiny : card.rank > top.rank))
       return card;

@@ -443,6 +443,17 @@ test("motion palettes and static fallback", async ({ page }) => {
     "spiral",
   ].entries()) {
     await preview.locator("button").nth(index).click();
+    const burst = preview.locator("[data-card-light]");
+    await expect(burst).toHaveAttribute("data-card-light", name);
+    await expect(burst).toHaveCSS("pointer-events", "none");
+    await expect(burst).toHaveCSS("opacity", "1");
+    if (name === "spiral")
+      await expect(preview.locator("[data-secret]")).toBeVisible();
+    expect(
+      await burst.evaluate(
+        (el) => getComputedStyle(el, "::before").animationDuration,
+      ),
+    ).toBe(["0.65s", "0.85s", "1.2s", "1s"][index]);
     const layer = preview.locator('[data-motion-effect="' + name + '"]');
     await expect(layer.locator("canvas")).toBeAttached({ timeout: 30000 });
     const area = await layer.evaluate((el) => {
@@ -471,7 +482,10 @@ test("motion palettes and static fallback", async ({ page }) => {
       ),
     ).toMatch(/^#[a-f0-9]{6}$/i);
   }
+  await preview.getByRole("button", { name: "Shiny" }).click();
+  await expect(preview.locator("[data-stars] i")).toHaveCount(12);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(preview.locator("[data-card-light]")).toBeHidden();
   await expect(preview.locator("canvas")).toHaveCount(0);
   await expect(preview.locator("[data-motion-effect]")).toBeVisible();
 });

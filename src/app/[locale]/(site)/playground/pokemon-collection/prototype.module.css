@@ -290,6 +290,7 @@
     );
 }
 .foil[data-still="prism"] {
+  scale: 1.12;
   background-image: url("/vendor/holospot/prism.webp");
 }
 .foil[data-still="vortex"] {
