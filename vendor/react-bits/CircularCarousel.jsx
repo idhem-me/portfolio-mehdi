@@ -233,7 +233,8 @@ const CircularCarousel = ({
 
     const measure = () => {
       const s = settingsRef.current;
-      const rect = root.getBoundingClientRect();
+      // Measure layout independently of the transition from the collection.
+      const rect = { width: root.clientWidth, height: root.clientHeight };
       if (!rect.width || !rect.height) return;
       const room = s.captions ? CAPTION_SPACE : 0;
       const width = rect.width * 0.94;
@@ -279,7 +280,7 @@ const CircularCarousel = ({
       }
       const spanX = Math.max(maxX - minX, 1);
       const spanY = Math.max(maxY - minY, 1);
-      const fit = Math.min(1, width * 0.66 / s.cardW, height / spanY, window.innerHeight * 0.35 / s.cardH);
+      const fit = Math.min(1, width * 0.78 / s.cardW, height / spanY, window.innerHeight * 0.42 / s.cardH);
       state.fit = fit;
       state.shift = -((minY + maxY) / 2) * fit - room / 2;
       state.drop = s.axis === 'x' ? (rect.width / fit) * 0.55 + s.cardW : (rect.height / fit) * 0.55 + s.cardH;

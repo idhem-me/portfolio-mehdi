@@ -39,7 +39,7 @@ export function PackPicker({
             transformOrigin: `${end.left + end.width / 2 - root.getBoundingClientRect().left}px ${end.top + end.height / 2 - root.getBoundingClientRect().top}px`,
             transform: `translate(${x}px,${y}px) scale(${scale})`,
           },
-          { transform: "scale(1.035)", offset: 0.75 },
+          { transform: "scale(1.015)", offset: 0.8 },
           { transform: "none" },
         ],
         { duration: 460, easing: "cubic-bezier(.2,.8,.25,1)" },
@@ -96,7 +96,7 @@ export function PackPicker({
         <CircularCarousel
           label={t("choose")}
           items={packs}
-          cardWidth={300}
+          cardWidth={352}
           gap={26}
           curve={0}
           tilt={-7}

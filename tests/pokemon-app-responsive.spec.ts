@@ -122,6 +122,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   const johto = page.locator('[data-collection="02"]');
   await page.getByRole("button", { name: "Johto", exact: true }).click();
   await expect(johto).toHaveAttribute("aria-current", "true");
+  const coverWidth = (await johto.boundingBox())!.width;
   await johto.click();
   await expect(stock).toHaveText("19");
   const picker = page.locator("[data-picker]");
@@ -131,12 +132,19 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   expect(
     await picker.evaluate((el) => el.clientHeight / innerHeight),
   ).toBeGreaterThan(0.82);
+  await expect(picker).toBeVisible();
+  await picker.evaluate((el) =>
+    Promise.all(el.getAnimations().map((anim) => anim.finished)).then(
+      () => undefined,
+    ),
+  );
   await page.screenshot({ path: testInfo.outputPath("picker.png") });
   await expect(
     page.getByRole("heading", { name: "Choisis ton booster" }),
   ).toBeVisible();
   const center = picker.locator('button[aria-current="true"]');
   const packBox = (await center.boundingBox())!;
+  expect(packBox.width).toBeGreaterThan(coverWidth);
   const x = packBox.x + packBox.width / 2,
     y = packBox.y + packBox.height / 2;
   await page.mouse.move(x, y);
