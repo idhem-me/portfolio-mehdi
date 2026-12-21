@@ -235,7 +235,8 @@
   align-items: center;
 }
 .seam span {
-  font-size: 0.875rem;
+  font-size: 5cqw;
+  line-height: 1;
   letter-spacing: 0.1em;
   font-weight: 650;
 }
@@ -318,7 +319,7 @@
   text-shadow: 0 2px 2px #32145466;
 }
 .print span {
-  font-size: clamp(0.75rem, 5cqw, 1rem);
+  font-size: 5cqw;
   font-weight: 600;
   line-height: 1.25;
   margin-top: 1cqw;
@@ -402,14 +403,6 @@
 .picker .wrapperStage {
   width: 100%;
   filter: drop-shadow(0 6px 6px #20143630);
-}
-.picker .seam span {
-  font-size: 7cqw;
-  line-height: 1;
-}
-.picker .print span {
-  font-size: 7cqw;
-  line-height: 1.15;
 }
 .picker .cut:before {
   height: 2cqw;
@@ -658,9 +651,9 @@
 }
 .wrapperStage[data-paper] .seam span {
   position: absolute;
-  top: 7%;
+  top: 11%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
 }
 
 .wrapperStage[data-paper] :is(.wrapper, .seam)::before {

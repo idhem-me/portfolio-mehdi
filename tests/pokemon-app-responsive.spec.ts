@@ -122,6 +122,20 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   const johto = page.locator('[data-collection="02"]');
   await page.getByRole("button", { name: "Johto", exact: true }).click();
   await expect(johto).toHaveAttribute("aria-current", "true");
+  async function checkPackLabels(container: Locator) {
+    const sizes = await container
+      .locator("[data-series]")
+      .evaluate((el) =>
+        Array.from(
+          el.querySelectorAll("[data-seam] span, [data-wrapper] strong + span"),
+          (label) =>
+            parseFloat(getComputedStyle(label).fontSize) / el.clientWidth,
+        ),
+      );
+    expect(sizes).toHaveLength(2);
+    for (const size of sizes) expect(size).toBeCloseTo(0.05, 3);
+  }
+  await checkPackLabels(johto);
   const coverWidth = (await johto.boundingBox())!.width;
   await johto.click();
   await expect(stock).toHaveText("19");
@@ -143,6 +157,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
     page.getByRole("heading", { name: "Choisis ton booster" }),
   ).toBeVisible();
   const center = picker.locator('button[aria-current="true"]');
+  await checkPackLabels(center);
   const packBox = (await center.boundingBox())!;
   expect(packBox.width).toBeGreaterThan(coverWidth);
   const x = packBox.x + packBox.width / 2,
@@ -170,6 +185,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect
     .poll(() => seal.evaluate((el) => getComputedStyle(el, "::before").height))
     .toBe("3px");
+  await checkPackLabels(page.locator("[data-stage]"));
   await seal.hover({ trial: true });
   const box = (await seal.boundingBox())!;
   expect(box.width).toBeGreaterThan(initialWidth);
