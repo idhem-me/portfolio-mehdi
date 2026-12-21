@@ -1,5 +1,9 @@
 # Changelog du design system
 
+## Séparation du jeu de collection Pokémon
+
+Le Playground du portfolio ne charge plus le prototype de collection, ses effets de cartes et ses sélecteurs de boosters. Le catalogue du Pokédex et ses fiches restent publics. Les composants partagés restent inchangés.
+
 ## Navigation et échelle de boutons mobiles — 14 novembre 2026
 
 - Le menu plein écran aligne la fermeture et trois réglages à icône seule dans une barre visible pendant le défilement. Ses huit cartes occupent la largeur et la hauteur disponibles. Sur les écrans courts, elles passent à deux ou quatre colonnes pour rester visibles ensemble.

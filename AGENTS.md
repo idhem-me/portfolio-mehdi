@@ -16,7 +16,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 4. Ne jamais lire, afficher ni committer de contenu `.env*`. Inventorier uniquement les noms de variables depuis les références dans le code.
 5. Toute évolution Supabase passe par un fichier dans `supabase/migrations/`. Aucune modification directe de la base.
 6. Préserver toutes les URL publiques dans les sept langues. Tout changement d’URL impose une redirection dans `next.config.ts` et des tests des anciennes URL.
-7. En production, conserver le masquage de Clicker Burger et Ouverture de cartes : aucun lien, navigation, sitemap ou indexation. Le propriétaire a validé le 13 novembre 2026 leur aperçu local uniquement (`NODE_ENV=development`, hors Vercel) ; cette exception ne doit jamais les publier. Tetris et Pokémon sont les seuls jeux accessibles sur les déploiements ; Tetris reste `noindex` jusqu'à décision SEO distincte.
+7. En production, conserver le masquage de Clicker Burger et Ouverture de cartes : aucun lien, navigation, sitemap ou indexation. Le propriétaire a validé le 13 novembre 2026 leur aperçu local uniquement (`NODE_ENV=development`, hors Vercel) ; cette exception ne doit jamais les publier. Conserver Tetris selon son indicateur de publication et le Pokédex public ; Tetris reste `noindex` jusqu'à décision SEO distincte.
 8. Utiliser le design system en place pour toute nouvelle primitive UI ou tout nouveau token.
 9. Traduire tout nouveau texte visible en ar, de, en, es, fr, it, zh. Consigner les traductions incertaines dans `docs/i18n-review.md` et suivre les règles de synchronisation ci-dessous.
 10. Rester sur Supabase Free et Vercel Hobby, sans dépendance payante ni service externe supplémentaire.
@@ -71,10 +71,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## Collection Pokémon
+## Pokédex public
 
-La collection est autorisée sur `pokemon.mtmd.fr` et en développement local. Conserver le Pokédex public du portfolio, le prototype Playground local et les autres restrictions de publication. Les sessions Google de la collection sont limitées à `/api/pokemon/account`. Conserver la séparation entre album invité local et album privé Supabase, avec contrôle de révision. Voir [le plan de publication](docs/pokemon-publication.md).
-
-Les [échanges Pokémon](docs/pokemon-echanges.md) restent désactivés par défaut. Conserver les vérifications de session, les révisions d’album et la confirmation explicite pour tout dernier exemplaire. Un transfert met à jour les deux albums dans une seule transaction. Les inventaires déjà gérés par le serveur ne doivent pas redevenir modifiables depuis le navigateur lors de la désactivation.
-
-En développement local hors Vercel, Google pour Pokémon est également autorisé sur `http://localhost:3000` exclusivement, avec le même chemin de cookie et le retour `/api/pokemon/account/callback`. Les profils des autres joueurs se limitent au pseudo choisi et à la référence de l’avatar. Ne jamais utiliser leur identité Google comme valeur de secours.
+Conserver le catalogue, les fiches, les images locales et l’API publique de lecture dans les sept langues. Le jeu de collection, ses comptes et son déploiement sont gérés dans [le dépôt dédié](https://github.com/idhem-me/pokemon). Ne pas rejouer ni supprimer les migrations historiques partagées. Voir [la répartition des responsabilités](docs/pokemon-publication.md).
