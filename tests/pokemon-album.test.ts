@@ -349,3 +349,32 @@ test("instant resale pays per copy and preserves every signed variant atomically
     );
   assert.equal(original.counts["1"], 3);
 });
+
+test("Deoxys uses one slot with 7:1:1:1 odds for packs and God Packs", (t) => {
+  const active = specialEntries(base, 3, (k) => k);
+  const odds = packOdds(active);
+  const variants = active.filter((e) => e.dexId === 386);
+  assert.equal(variants.length, 3);
+  for (const key of ["pack", "god"] as const) {
+    const standard = odds.get(385)![key];
+    assert.ok(Math.abs(odds.get(386)![key] - standard * 0.7) < 1e-12);
+    for (const form of variants)
+      assert.ok(Math.abs(odds.get(form.id)![key] - standard * 0.1) < 1e-12);
+  }
+  const sample = active.filter(
+    (e) => [377, 378, 379, 380, 385, 386].includes(e.id) || e.dexId === 386,
+  );
+  const random = t.mock.method(Math, "random", () => 0);
+  for (let i = 0; i < 10; i++) {
+    random.mock.mockImplementation(() => (i + 0.5) / 10);
+    const { cards } = draw(
+      sample,
+      3,
+      { since: 1, spent: 0, counts: {} },
+      "god",
+    );
+    const picked = cards.filter((c) => (c.entry.dexId ?? c.entry.id) === 386);
+    assert.equal(picked.length, 1);
+    assert.equal(picked[0].entry.id, i < 7 ? 386 : variants[i - 7].id);
+  }
+});

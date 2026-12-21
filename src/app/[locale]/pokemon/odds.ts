@@ -1,5 +1,6 @@
 import type { PokemonEntry } from "@/features/pokemon/data";
 import {
+  drawGroups,
   godLegends,
   godUltras,
   godChance,
@@ -9,7 +10,7 @@ import {
 } from "./album";
 
 // A rank can run out before the last slot. Its remaining draws then go to
-// the ordinary pool. Within a pool, every card has equal inclusion probability.
+// the ordinary pool. Within a pool, each group has equal inclusion probability.
 function expectedCount(limit: number, kind: "legend" | "ultra") {
   let counts = [1];
   for (let slot = 0; slot < packSize; slot++) {
@@ -28,10 +29,8 @@ export function packOdds(entries: PokemonEntry[]) {
   const odds = new Map<number, { pack: number; god: number }>();
   const generations = new Set(entries.map((e) => e.generation));
   for (const generation of generations) {
-    const ids = entries
-      .filter((e) => e.generation === generation)
-      .map((e) => e.id);
-    const { regular, rare, ultra } = pools(ids);
+    const groups = drawGroups(entries, generation);
+    const { regular, rare, ultra } = pools([...groups.keys()]);
     const legends = expectedCount(rare.length, "legend");
     const ultras = expectedCount(ultra.length, "ultra");
     const natural =
@@ -39,10 +38,12 @@ export function packOdds(entries: PokemonEntry[]) {
     function assign(group: number[], expected: number, guaranteed: number) {
       for (const id of group) {
         const god = Math.min(1, guaranteed / group.length);
-        odds.set(id, {
-          pack: ((1 - natural) * expected) / group.length + natural * god,
-          god,
-        });
+        const pack = ((1 - natural) * expected) / group.length + natural * god;
+        const { options, total } = groups.get(id)!;
+        for (const { entry, weight } of options) {
+          const share = weight / total;
+          odds.set(entry.id, { pack: pack * share, god: god * share });
+        }
       }
     }
     assign(rare, legends, godLegends);

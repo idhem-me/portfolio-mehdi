@@ -187,21 +187,36 @@ export function pools(ids: number[]) {
   }
   return { rare, ultra, regular };
 }
+// Group before drawing without replacement. Deoxys has one ultra-rare slot,
+// with seven shares for its base card and one for each secret form.
+export function drawGroups(entries: PokemonEntry[], generation: number) {
+  const groups = new Map<
+    number,
+    { total: number; options: { entry: PokemonEntry; weight: number }[] }
+  >();
+  for (const entry of entries) {
+    if (entry.generation !== generation) continue;
+    const id =
+      entry.dexId === 386
+        ? 386
+        : specials.has(entry.id)
+          ? entry.id
+          : (entry.dexId ?? entry.id);
+    const group = groups.get(id) ?? { total: 0, options: [] };
+    const weight = entry.id === 386 ? 7 : 1;
+    group.options.push({ entry, weight });
+    group.total += weight;
+    groups.set(id, group);
+  }
+  return groups;
+}
 export function draw(
   entries: PokemonEntry[],
   generation: number,
   album: Album,
   gift: boolean | "god" = false,
 ) {
-  const region = entries.filter((entry) => entry.generation === generation);
-  // Draw species first so a set of patterns cannot dominate a booster.
-  const groups = new Map<number, PokemonEntry[]>();
-  for (const entry of region) {
-    const id = specials.has(entry.id) ? entry.id : (entry.dexId ?? entry.id);
-    const group = groups.get(id);
-    if (group) group.push(entry);
-    else groups.set(id, [entry]);
-  }
+  const groups = drawGroups(entries, generation);
   const { rare, ultra, regular } = pools([...groups.keys()]);
   const god =
     gift === "god" ||
@@ -220,11 +235,9 @@ export function draw(
           ? rare
           : regular;
     const id = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
-    const choices = groups.get(id)!;
-    const entry =
-      choices.length === 1
-        ? choices[0]
-        : choices[Math.floor(Math.random() * choices.length)];
+    const { options, total } = groups.get(id)!;
+    let roll = options.length === 1 ? 0 : Math.floor(Math.random() * total);
+    const { entry } = options.find((option) => (roll -= option.weight) < 0)!;
     const shiny =
       ((god || gift) && i === shinySlot) ||
       crypto.getRandomValues(new Uint16Array(1))[0] % shinyDenominator === 0;
