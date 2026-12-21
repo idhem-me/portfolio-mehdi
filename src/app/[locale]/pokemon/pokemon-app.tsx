@@ -488,7 +488,12 @@ export default function PokemonApp({
   const t = useTranslations("pokemonDemo");
   const [gift, setGift] = useState(false);
   const [saleOpen, setSaleOpen] = useState(false);
-  const [added, setAdded] = useState<number | "addedCoins" | null>(null);
+  const [notice, notify] = useState<{ message: string } | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => notify(null), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
   const [buying, setBuying] = useState(false);
   const [run, setRun] = useState(0);
   const [quantity, setQuantity] = useState<0 | 1 | 10>(0);
@@ -734,7 +739,7 @@ export default function PokemonApp({
     if (!localOffers && (kind === "gift" || kind === "god")) return;
     if (opened.current || buying) return;
     setBuying(true);
-    setAdded(null);
+    notify(null);
     try {
       if (cloud.current?.managed) {
         if (!(await serverPlay(kind, region + 1, 1))) return;
@@ -745,7 +750,14 @@ export default function PokemonApp({
         if (result.cards.length) setPull(result.cards);
       }
       if (kind !== "gift" && kind !== "god") {
-        setAdded(kind === "refill" ? "addedCoins" : packCounts[kind]);
+        notify({
+          message:
+            kind === "refill"
+              ? t("addedCoins", { count: refillCoins })
+              : kind === "single"
+                ? t("addedOne")
+                : t("addedPacks", { count: packCounts[kind] }),
+        });
         return;
       }
       opened.current = true;
@@ -939,6 +951,9 @@ export default function PokemonApp({
             <Library entries={discovered} cards={cards} active={tab === 1}>
               {tab === 1 && (
                 <DuplicateSale
+                  onSold={(amount) =>
+                    notify({ message: t("soldExtras", { amount }) })
+                  }
                   cards={duplicates}
                   open={saleOpen}
                   setOpen={setSaleOpen}
@@ -1138,19 +1153,13 @@ export default function PokemonApp({
               </>
             )}
           </div>
-          <p role="status" className="mt-4 text-sm text-muted-foreground">
-            {typeof added === "number"
-              ? added === 1
-                ? t("addedOne")
-                : t("addedPacks", { count: added })
-              : added && t(added, { count: refillCoins })}
-          </p>
         </section>
         <Navigation
+          toast={notice?.message}
           alerts={inbox.count}
           active={tab}
           change={(i) => {
-            setAdded(null);
+            notify(null);
             if (tab >= 4)
               history.replaceState(
                 null,

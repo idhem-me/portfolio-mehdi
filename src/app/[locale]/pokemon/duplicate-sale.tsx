@@ -20,10 +20,12 @@ export function DuplicateSale({
   cards,
   open,
   setOpen,
+  onSold,
   sell,
 }: {
   cards: Card[];
   open: boolean;
+  onSold: (gain: number) => void;
   setOpen: (open: boolean) => void;
   sell: (selection: Record<string, number>) => Promise<boolean>;
 }) {
@@ -31,7 +33,6 @@ export function DuplicateSale({
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [earned, setEarned] = useState(0);
   const rows = cards.map((card) => ({
     card,
     key: keyFor(card.entry.id, card.shiny),
@@ -48,7 +49,6 @@ export function DuplicateSale({
     setSelected([]);
     setReview(null);
     setFailed(false);
-    setEarned(0);
   }
   async function confirm() {
     if (!gain || busy) return;
@@ -63,16 +63,11 @@ export function DuplicateSale({
     }
     setSelected([]);
     setReview(null);
-    setEarned(gain);
+    onSold(gain);
     setOpen(false);
   }
   return (
     <>
-      {earned > 0 && (
-        <p role="status" className="text-sm font-medium">
-          {t("soldExtras", { amount: earned })}
-        </p>
-      )}
       <Dialog open={open} onOpenChange={close}>
         <DialogContent className="flex max-h-[90dvh] max-w-lg flex-col gap-3 p-4 sm:p-6">
           <DialogTitle className="text-xl font-semibold">
@@ -165,9 +160,7 @@ export function DuplicateSale({
             variant="ghost"
             disabled={busy}
             className="min-h-11"
-            onClick={() =>
-              review && !failed ? setReview(null) : close()
-            }
+            onClick={() => (review && !failed ? setReview(null) : close())}
           >
             {t(rows.length ? "trading.cancel" : "close")}
           </Button>

@@ -819,7 +819,15 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   const single = page.locator('[data-add-packs="1"]');
   await expect(single).toContainText("150 PokéCoins");
   await single.click();
-  await expect(page.getByText("1 booster ajouté")).toBeVisible();
+  const toast = page.locator("main nav [role=status]");
+  await expect(toast).toHaveText("1 booster ajouté");
+  const toastBox = (await toast.boundingBox())!;
+  const bar = (await page.locator("main nav").boundingBox())!;
+  expect(toastBox.y + toastBox.height).toBeLessThan(bar.y);
+  expect(
+    Math.abs(toastBox.x + toastBox.width / 2 - bar.x - bar.width / 2),
+  ).toBeLessThan(1);
+  await expect(toast).toBeHidden({ timeout: 6000 });
   await expect(single).toBeDisabled();
   await expect(coins).toHaveText("100 PokéCoins");
   await expect(refill).toBeDisabled();

@@ -21,11 +21,13 @@ const spring = (stiffness: number, damping: number) => ({
 const icons = [PackageOpen, Layers, ArrowLeftRight, Store];
 
 export function Navigation({
+  toast,
   alerts = 0,
   active,
   change,
 }: {
   active: number;
+  toast?: string;
   alerts?: number;
   change: (i: number) => void;
 }) {
@@ -34,6 +36,9 @@ export function Navigation({
   const reduce = useReducedMotion();
   return (
     <nav className={s.nav} aria-label={t("collection")}>
+      <div role="status" aria-atomic="true" className={s.toast}>
+        {toast}
+      </div>
       {icons.map((Icon, i) => {
         const selected = active === i;
         return (
