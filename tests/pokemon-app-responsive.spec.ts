@@ -245,6 +245,15 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   expect((await title.boundingBox())!.y).toBeLessThan(48);
   await checkRows(page.locator("[data-hand-card]"));
   await checkPreview(page.locator("[data-hand-card]").first());
+  const finishBox = (await page
+    .locator("[data-recap-actions] > button")
+    .boundingBox())!;
+  expect(finishBox.width).toBeLessThanOrEqual(360);
+  expect(
+    Math.abs(
+      finishBox.x + finishBox.width / 2 - page.viewportSize()!.width / 2,
+    ),
+  ).toBeLessThan(1);
   const bottomGap = await page
     .locator("[data-recap-actions]")
     .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
@@ -729,6 +738,15 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   await expect(page.locator("[data-pull]")).toHaveCount(60);
   await checkPreview(page.locator("[data-pull]").first());
   await expect(page.locator("[data-recap-actions] button")).toHaveCount(1);
+  const finishBox = (await page
+    .locator("[data-recap-actions] > button")
+    .boundingBox())!;
+  expect(finishBox.width).toBeLessThanOrEqual(360);
+  expect(
+    Math.abs(
+      finishBox.x + finishBox.width / 2 - page.viewportSize()!.width / 2,
+    ),
+  ).toBeLessThan(1);
   const bottomGap = await page
     .locator("[data-recap-actions]")
     .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
