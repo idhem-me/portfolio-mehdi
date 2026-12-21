@@ -212,7 +212,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect(page.locator("[data-hand-card]")).toHaveCount(6, {
     timeout: 15000,
   });
-  await expect(page.locator("[data-recap-actions] button")).toHaveCount(2);
+  await expect(page.locator("[data-recap-actions] button")).toHaveCount(1);
   const title = page.getByRole("heading", {
     name: "Récapitulatif · 1 booster",
     exact: true,
@@ -226,7 +226,9 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
     .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
   expect(bottomGap).toBeGreaterThanOrEqual(0);
   expect(bottomGap).toBeLessThanOrEqual(36);
-  await page.getByText("Voir la collection", { exact: true }).click();
+  await page.getByText("Terminer", { exact: true }).click();
+  await expect(page.locator("[data-ten]")).toBeVisible();
+  await nav.nth(1).click();
   const images = page.locator("#collection img");
   await expect(images).toHaveCount(6);
   expect(
@@ -702,14 +704,14 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   }
   await expect(page.locator("[data-pull]")).toHaveCount(60);
   await checkPreview(page.locator("[data-pull]").first());
-  await expect(page.locator("[data-recap-actions] button")).toHaveCount(2);
+  await expect(page.locator("[data-recap-actions] button")).toHaveCount(1);
   const bottomGap = await page
     .locator("[data-recap-actions]")
     .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
   expect(bottomGap).toBeGreaterThanOrEqual(0);
   expect(bottomGap).toBeLessThanOrEqual(36);
   await page.screenshot({ path: testInfo.outputPath("summary.png") });
-  await page.getByText("Ouvrir un autre booster", { exact: true }).click();
+  await page.getByText("Terminer", { exact: true }).click();
   await expect(page.locator("[data-ten]")).toBeEnabled();
   await page.reload();
   await expect(page.locator("[data-stock]")).toHaveText("10");

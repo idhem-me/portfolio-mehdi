@@ -53,6 +53,7 @@
     "demo": "试用清单表单"
   },
   "pokemonDemo": {
+    "doneOpening": "完成",
     "odds": {
       "title": "抽卡概率",
       "pack": "卡包",

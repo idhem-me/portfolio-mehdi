@@ -53,6 +53,7 @@
     "demo": "Try the list form"
   },
   "pokemonDemo": {
+    "doneOpening": "Finish",
     "odds": {
       "title": "Card odds",
       "pack": "Pack",

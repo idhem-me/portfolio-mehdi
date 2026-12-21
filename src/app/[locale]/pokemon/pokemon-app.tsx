@@ -725,19 +725,8 @@ export default function PokemonApp({
       {invite && (
         <LoginPrompt accounts={accounts} dismiss={() => setInvite(false)} />
       )}
-      <Button
-        className="min-h-11"
-        disabled={!remaining}
-        onClick={() => finish(0)}
-      >
-        {t("another")}
-      </Button>
-      <Button
-        className="min-h-11"
-        variant="secondary"
-        onClick={() => finish(1)}
-      >
-        {t("seeCollection")}
+      <Button className="min-h-11 w-full max-w-72" onClick={() => finish(0)}>
+        {t("doneOpening")}
       </Button>
     </div>
   );

@@ -53,6 +53,7 @@
     "demo": "Essayer le formulaire de liste"
   },
   "pokemonDemo": {
+    "doneOpening": "Terminer",
     "odds": {
       "title": "Probabilités d’obtention",
       "pack": "Booster",

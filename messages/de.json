@@ -53,6 +53,7 @@
     "demo": "Listenformular ausprobieren"
   },
   "pokemonDemo": {
+    "doneOpening": "Fertig",
     "odds": {
       "title": "Ziehchancen",
       "pack": "Booster",

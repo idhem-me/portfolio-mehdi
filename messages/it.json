@@ -53,6 +53,7 @@
     "demo": "Prova il modulo della lista"
   },
   "pokemonDemo": {
+    "doneOpening": "Termina",
     "odds": {
       "title": "Probabilità di ottenere le carte",
       "pack": "Busta",
