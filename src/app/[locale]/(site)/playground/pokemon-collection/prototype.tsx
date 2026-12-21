@@ -612,6 +612,7 @@ export function Booster({
 }: {
   cards: Card[];
   game?: {
+    progress: (index: number, count: number) => ReactNode;
     choose: (select: (item: Series, bounds?: DOMRect) => void) => ReactNode;
     open: () => boolean | Promise<boolean>;
     keyboardOpen: (tear: () => void) => ReactNode;
@@ -726,6 +727,7 @@ export function Booster({
       )}
       {showing ? (
         <>
+          {ready && current && game?.progress(index, cards.length)}
           <div data-stage className={sPack.stage}>
             {!sealed && (
               <motion.div
@@ -810,7 +812,7 @@ export function Booster({
         <Recap cards={cards} />
       )}
       <div className="flex min-h-14 flex-wrap items-center justify-center gap-4">
-        {ready && current && <p className="text-sm">{t("hint")}</p>}
+        {!game && ready && current && <p className="text-sm">{t("hint")}</p>}
         <span
           aria-live="polite"
           className={current || game ? "sr-only" : "font-mono text-sm"}

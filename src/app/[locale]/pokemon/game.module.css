@@ -754,3 +754,11 @@
 .app[data-full] [data-stage] > div:has([data-wrapper]) {
   translate: 0 10dvh;
 }
+
+.steps[data-card-steps] {
+  position: absolute;
+  inset: max(1.5rem, env(safe-area-inset-top)) 0 auto;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}

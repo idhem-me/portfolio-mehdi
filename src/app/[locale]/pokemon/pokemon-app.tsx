@@ -877,6 +877,13 @@ export default function PokemonApp({
                 </div>
               ),
               open: () => prepared.current,
+              progress: (index, count) => (
+                <div className={s.steps} data-card-steps aria-hidden="true">
+                  {Array.from({ length: count }, (_, i) => (
+                    <span key={i} data-active={i <= index} />
+                  ))}
+                </div>
+              ),
               keyboardOpen: (open) => (
                 <button
                   type="button"

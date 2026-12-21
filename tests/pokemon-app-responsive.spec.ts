@@ -199,6 +199,10 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
     if (i < 5) behind = await images.nth(1).elementHandle();
     await expect(page.locator("#opening button")).toHaveCount(0);
     await expect(page.locator("#opening [aria-live]")).toHaveClass(/sr-only/);
+    await expect(page.locator("[data-card-steps] span")).toHaveCount(6);
+    await expect(
+      page.locator("[data-card-steps] [data-active=true]"),
+    ).toHaveCount(i + 1);
     if (i === 0) await page.locator('#opening [role="button"]').press("Enter");
     else if (i === 1 || i === 4) {
       if (isMobile) await page.touchscreen.tap(8, 8);
