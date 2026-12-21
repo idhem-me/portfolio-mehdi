@@ -325,6 +325,7 @@ export function Pack({
           data-cut-guide
           className={s.cut}
           data-seal
+          data-hint={(!stroke && !cut && !detached) || undefined}
           onClick={(e) => e.stopPropagation()}
           onPointerDown={(e) => {
             if (

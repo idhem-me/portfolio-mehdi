@@ -162,8 +162,14 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await seal.hover({ trial: true });
   const box = (await seal.boundingBox())!;
   expect(box.width).toBeGreaterThan(initialWidth);
+  await expect(seal).toHaveAttribute("data-hint", "true");
+  if (isMobile)
+    expect(box.y + box.height / 2).toBeGreaterThan(
+      await page.evaluate(() => innerHeight * 0.41),
+    );
   await page.mouse.move(box.x + box.width * 0.22, box.y + box.height / 2);
   await page.mouse.down();
+  await expect(seal).not.toHaveAttribute("data-hint", "true");
   await page.mouse.move(box.x + box.width * 0.53, box.y + box.height / 2, {
     steps: 10,
   });
@@ -512,6 +518,11 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   const contour = () => wrapper.evaluate((el) => getComputedStyle(el).clipPath);
   const intact = await contour();
   const box = (await cut.boundingBox())!;
+  await expect(page.locator("[data-seal][data-hint]")).toHaveCount(1);
+  if (testInfo.project.use.isMobile)
+    expect(box.y + box.height / 2).toBeGreaterThan(
+      await page.evaluate(() => innerHeight * 0.38),
+    );
   await page.mouse.move(box.x + 6, box.y + 22);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.29, box.y + 14, { steps: 5 });
@@ -519,6 +530,7 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   expect(await contour()).not.toBe(intact);
   await page.mouse.up();
   await expect.poll(contour).toBe(intact);
+  await expect(cut).toHaveAttribute("data-hint", "true");
   await expect(page.locator("[data-stock]")).toHaveText("10");
   await page.mouse.move(box.x + box.width * 0.78, box.y + 22);
   await page.mouse.down();
