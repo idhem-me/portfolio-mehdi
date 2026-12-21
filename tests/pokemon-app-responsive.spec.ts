@@ -37,6 +37,32 @@ async function checkPreview(tile: Locator) {
     "src",
     (await tile.locator("img").getAttribute("src"))!,
   );
+  const front = preview.locator("[data-inspect-front]");
+  await front.click();
+  await expect(front).toBeVisible();
+  await expect(preview.locator("[aria-pressed]")).toHaveCount(0);
+  const box = (await front.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.68, {
+    steps: 5,
+  });
+  if (
+    !(await page.evaluate(
+      () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    ))
+  )
+    await expect
+      .poll(() =>
+        front.evaluate((el) =>
+          Math.abs(
+            new DOMMatrix(getComputedStyle(el.parentElement!).transform).m13,
+          ),
+        ),
+      )
+      .toBeGreaterThan(0.01);
+  await page.mouse.up();
+  await expect(front).toBeVisible();
   await page.mouse.click(5, 5);
   await expect(preview).toHaveCount(0);
 }

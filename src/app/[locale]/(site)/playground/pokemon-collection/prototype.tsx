@@ -344,6 +344,28 @@ function Inspection({
     </div>
   );
 }
+const previewClass =
+  "w-[min(90vw,calc(100dvh-6rem),24rem)] border-0 bg-transparent p-0 shadow-none";
+
+function FrontInspection({ card }: { card: Card }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const t = useTranslations("pokemonDemo");
+  // ticket only enables flipping when the front has a sibling for the back.
+  useLayoutEffect(() => ticket(ref.current!), []);
+  return (
+    <div className={s.stage}>
+      <DialogTitle className="sr-only">
+        {card.entry.name} {card.shiny && t("shiny")}
+      </DialogTitle>
+      <div className={s.ticket}>
+        <div ref={ref} className={s.flip} data-inspect-front>
+          <Face {...card} eager />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function FrontPreview({
   card,
   children,
@@ -357,18 +379,12 @@ export function FrontPreview({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent
         data-front-preview
+        data-slot="pokemon-card-preview"
         aria-describedby={undefined}
-        className="w-[min(90vw,calc(100dvh-6rem),26rem)] max-w-none border-0 bg-transparent p-0 shadow-none"
+        className={previewClass}
       >
-        <DialogTitle className="sr-only">
-          {card.entry.name} {card.shiny && t("shiny")}
-        </DialogTitle>
-        <DialogClose
-          aria-label={t("close")}
-          className="relative aspect-square w-full rounded-xl [container-type:inline-size]"
-        >
-          <Face {...card} eager />
-        </DialogClose>
+        <FrontInspection card={card} />
+        <DialogClose className="sr-only">{t("close")}</DialogClose>
       </DialogContent>
     </Dialog>
   );
@@ -537,7 +553,7 @@ export function Grid({
             <DialogContent
               data-slot="pokemon-card-preview"
               aria-describedby={undefined}
-              className="w-[min(90vw,calc(100dvh-6rem),24rem)] border-0 bg-transparent p-0 shadow-none"
+              className={previewClass}
             >
               <Inspection {...card} filterShiny={filterShiny} />
               <DialogClose className="sr-only">{t("close")}</DialogClose>
