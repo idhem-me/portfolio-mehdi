@@ -165,6 +165,10 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await seal.hover({ trial: true });
   const box = (await seal.boundingBox())!;
   expect(box.width).toBeGreaterThan(initialWidth);
+  const mid = box.y + box.height / 2 + box.width * 0.34;
+  expect(
+    Math.abs(mid / (await page.evaluate(() => innerHeight)) - 0.6),
+  ).toBeLessThan(0.03);
   await expect(seal).toHaveAttribute("data-hint", "true");
   if (isMobile)
     expect(box.y + box.height / 2).toBeGreaterThan(

@@ -734,12 +734,23 @@
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
-  .app[data-full] [data-stage] > div:has([data-wrapper]) {
-    translate: 0
-      min(23dvh, calc(50dvh - var(--side) / 2 - env(safe-area-inset-bottom)));
-  }
   /* Leave room for the opened wrappers to stack above the footer. */
   .packet {
     top: min(20dvh, calc(50% - var(--side) * 0.61));
   }
+}
+
+/* Keep the deck at the viewport centre and the sealed pack at 60%. */
+.app[data-full] .opening:has([data-stage]) {
+  padding-block: 0;
+}
+.opening [data-stage] {
+  margin-bottom: 0;
+}
+.opening [data-stage] + div {
+  position: absolute;
+  inset: auto 0 env(safe-area-inset-bottom);
+}
+.app[data-full] [data-stage] > div:has([data-wrapper]) {
+  translate: 0 10dvh;
 }
