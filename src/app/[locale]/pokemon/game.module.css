@@ -205,6 +205,7 @@
 }
 
 .app[data-full] {
+  --pack-offset: 10dvh;
   --side: min(86vw, 48dvh, 26rem);
   --foot: max(4.5rem, calc(env(safe-area-inset-bottom) + 1rem));
   padding: 0;
@@ -316,10 +317,10 @@
 .packet {
   width: var(--side);
   aspect-ratio: 1;
-  grid-area: 1/1;
   pointer-events: none;
-  position: relative;
-  top: -1.65rem;
+  position: absolute;
+  top: calc(50% + var(--pack-offset) - var(--side) / 2);
+  left: calc(50% - var(--side) / 2);
 }
 .packet > div {
   width: 100%;
@@ -561,6 +562,7 @@
 }
 
 .batch {
+  position: relative;
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
   padding-inline: max(
     1rem,
@@ -733,13 +735,6 @@
   }
 }
 
-@media (max-width: 767px) and (orientation: portrait) {
-  /* Leave room for the opened wrappers to stack above the footer. */
-  .packet {
-    top: min(20dvh, calc(50% - var(--side) * 0.61));
-  }
-}
-
 /* Keep the deck at the viewport centre and the sealed pack at 60%. */
 .app[data-full] .opening:has([data-stage]) {
   padding-block: 0;
@@ -752,7 +747,7 @@
   inset: auto 0 env(safe-area-inset-bottom);
 }
 .app[data-full] [data-stage] > div:has([data-wrapper]) {
-  translate: 0 10dvh;
+  translate: 0 var(--pack-offset);
 }
 
 .steps[data-card-steps] {

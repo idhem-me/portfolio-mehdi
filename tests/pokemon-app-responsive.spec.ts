@@ -556,10 +556,10 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   const intact = await contour();
   const box = (await cut.boundingBox())!;
   await expect(page.locator("[data-seal][data-hint]")).toHaveCount(1);
-  if (testInfo.project.use.isMobile)
-    expect(box.y + box.height / 2).toBeGreaterThan(
-      await page.evaluate(() => innerHeight * 0.38),
-    );
+  const mid = box.y + box.height / 2 + box.width * 0.34;
+  expect(
+    Math.abs(mid / (await page.evaluate(() => innerHeight)) - 0.6),
+  ).toBeLessThan(0.01);
   await page.mouse.move(box.x + 6, box.y + 22);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.29, box.y + 14, { steps: 5 });
