@@ -582,7 +582,38 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
   expect(
     Math.abs(firstDeal.center - page.viewportSize()!.width / 2),
   ).toBeLessThan(3);
-  await page.waitForTimeout(2100);
+  const advance = page.locator("[data-advance]");
+  const footerNext = page.getByRole("button", {
+    name: "Booster suivant",
+    exact: true,
+  });
+  await expect(footerNext).toBeDisabled();
+  await expect(advance).toBeDisabled();
+  await advance.evaluate((button) => (button as HTMLButtonElement).click());
+  const elapsed = await page
+    .locator("[data-phase=show]")
+    .evaluate(async (round) => {
+      const animations = Array.from(
+        round.querySelectorAll("[data-pull]"),
+      ).flatMap((card) => card.getAnimations());
+      await Promise.all(animations.map((animation) => animation.finished));
+      const start = performance.now();
+      const button = round.querySelector<HTMLButtonElement>("[data-advance]")!;
+      if (!button.disabled) return 0;
+      return new Promise<number>((resolve) => {
+        const observer = new MutationObserver(() => {
+          if (button.disabled) return;
+          observer.disconnect();
+          resolve(performance.now() - start);
+        });
+        observer.observe(button, {
+          attributes: true,
+          attributeFilter: ["disabled"],
+        });
+      });
+    });
+  expect(elapsed).toBeGreaterThanOrEqual(950);
+  await expect(footerNext).toBeEnabled();
   expect(
     (await page.locator("[data-pull]").first().boundingBox())!.width,
   ).toBeLessThan(firstDeal.width);

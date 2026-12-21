@@ -1,6 +1,7 @@
 "use client";
 import { openingEffect } from "./opening-effect";
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -50,19 +51,20 @@ function paperMotion(i: number) {
 
 function Row({
   cards,
-  live = false,
+  onReady,
   focus,
 }: {
   cards: Card[];
-  live?: boolean;
+  onReady?: () => void;
   focus?: Card;
 }) {
   const t = useTranslations("pokemonDemo");
+  const live = Boolean(onReady);
   const row = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   useLayoutEffect(() => {
     const root = row.current;
-    if (!live || reduced || !root) return;
+    if (!onReady || !root) return;
     // Measure the actual grid so the same deal works with both one and two rows.
     const bounds = root.getBoundingClientRect();
     const centerX = bounds.left + bounds.width / 2;
@@ -72,28 +74,48 @@ function Row({
       window.innerHeight * 0.48,
       416,
     );
-    const animations = Array.from(root.children).map((el, i) => {
-      const rect = el.getBoundingClientRect();
-      const x = centerX - rect.left - rect.width / 2;
-      const y = centerY - rect.top - rect.height / 2;
-      const start =
-        "translate(" + x + "px," + y + "px) scale(" + size / rect.width + ")";
-      return el.animate(
-        [
-          { transform: start, opacity: i === 0 ? 1 : 0, offset: 0 },
-          { transform: start, opacity: 1, offset: 0.12 },
-          { transform: "none", opacity: 1, offset: 1 },
-        ],
-        {
-          delay: 360 + i * 55,
-          duration: 620,
-          fill: "backwards",
-          easing: "cubic-bezier(.22,.75,.22,1)",
-        },
-      );
+    const animations = reduced
+      ? []
+      : Array.from(root.children).map((el, i) => {
+          const rect = el.getBoundingClientRect();
+          const x = centerX - rect.left - rect.width / 2;
+          const y = centerY - rect.top - rect.height / 2;
+          const start =
+            "translate(" +
+            x +
+            "px," +
+            y +
+            "px) scale(" +
+            size / rect.width +
+            ")";
+          return el.animate(
+            [
+              { transform: start, opacity: i === 0 ? 1 : 0, offset: 0 },
+              { transform: start, opacity: 1, offset: 0.12 },
+              { transform: "none", opacity: 1, offset: 1 },
+            ],
+            {
+              delay: 360 + i * 55,
+              duration: 620,
+              fill: "backwards",
+              easing: "cubic-bezier(.22,.75,.22,1)",
+            },
+          );
+        });
+    let disposed = false;
+    let timer: number | undefined;
+    // Wait for the actual deal, independently of any looping card effects.
+    void Promise.allSettled(
+      animations.map((animation) => animation.finished),
+    ).then(() => {
+      if (!disposed) timer = window.setTimeout(onReady, 1000);
     });
-    return () => animations.forEach((animation) => animation.cancel());
-  }, [live, reduced]);
+    return () => {
+      disposed = true;
+      window.clearTimeout(timer);
+      animations.forEach((animation) => animation.cancel());
+    };
+  }, [onReady, reduced]);
   return (
     <div className={s.row} ref={row}>
       {cards.map((card, i) => (
@@ -142,6 +164,9 @@ export function Batch({
   const [phase, setPhase] = useState<"stack" | "tear" | "show" | "exit">(
     "stack",
   );
+  const [readyIndex, setReadyIndex] = useState(-1);
+  const markReady = useCallback(() => setReadyIndex(index), [index]);
+  const canAdvance = phase === "show" && readyIndex === index;
   const [motion, setMotion] = useState<ReturnType<typeof paperMotion>[]>([]);
   const group = cards.slice(index * packSize, index * packSize + packSize);
   // Only the focus card triggers the theme wave.
@@ -155,7 +180,7 @@ export function Batch({
       setMotion(Array.from({ length: total }, (_, i) => paperMotion(i)));
       setPhase("tear");
     }
-    if (phase === "show") setPhase("exit");
+    if (canAdvance) setPhase("exit");
   }
   useEffect(() => {
     if (phase === "tear" && reduced) {
@@ -228,7 +253,7 @@ export function Batch({
               type="button"
               data-advance
               className="col-start-1 row-start-1 size-full cursor-pointer"
-              disabled={phase !== "show"}
+              disabled={!canAdvance}
               aria-hidden="true"
               tabIndex={-1}
               onClick={advance}
@@ -241,7 +266,7 @@ export function Batch({
                 batch
               />
             )}
-            <Row key={index} cards={group} live focus={best} />
+            <Row key={index} cards={group} onReady={markReady} focus={best} />
           </>
         )}
         {!revealed &&
@@ -280,7 +305,7 @@ export function Batch({
         {revealed && (
           <Button
             className="min-h-11 max-w-[calc(100%-7rem)] whitespace-normal"
-            disabled={phase !== "show"}
+            disabled={!canAdvance}
             onClick={advance}
           >
             {nextLabel}
