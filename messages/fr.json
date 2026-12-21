@@ -53,6 +53,7 @@
     "demo": "Essayer le formulaire de liste"
   },
   "pokemonDemo": {
+    "claimed": "Déjà récupéré aujourd’hui",
     "doneOpening": "Terminer",
     "odds": {
       "title": "Probabilités d’obtention",
@@ -272,8 +273,8 @@
     "staticArt": "Sprites fixes",
     "darkMode": "Mode sombre",
     "signOut": "Se déconnecter",
-    "freeCoins": "Gratuit",
-    "addedCoins": "500 PokéCoins ajoutés",
+    "freeCoins": "Bonus quotidien",
+    "addedCoins": "1 PokéCoin ajouté",
     "addPacks": "Ajouter 20 boosters",
     "godGift": "Ouvrir un God Pack",
     "shinyGift": "Ouvrir un booster shiny garanti",

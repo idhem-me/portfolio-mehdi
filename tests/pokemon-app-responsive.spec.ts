@@ -790,7 +790,18 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await expect(page.locator("[data-add-packs]")).toBeDisabled();
   await expect(page.locator("[data-shiny-gift]")).toBeDisabled();
   await refill.click();
-  await expect(coins).toHaveText("500 PokéCoins");
+  await expect(coins).toHaveText("1 PokéCoin");
+  await expect(refill).toBeDisabled();
+  await page.evaluate(() => {
+    const key = "pokemon-collection-v1";
+    const album = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...album, coins: 1500 }));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Johto", exact: true }).click();
+  await shop.click();
+  await expect(refill).toBeDisabled();
+  await expect(coins).toHaveText("1500 PokéCoins");
   await expect(stock).toHaveText("40");
   await page.screenshot({ path: testInfo.outputPath("store.png") });
   await expect(page.locator("[data-shiny-gift]")).toContainText("Johto");
@@ -817,10 +828,7 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await shop.click();
   await expect(page.locator("[data-god-gift]")).toContainText("Kanto");
-  await expect(coins).toHaveText("250 PokéCoins");
-  await expect(page.locator("[data-god-gift]")).toBeDisabled();
-  await refill.click();
-  await refill.click();
+  await expect(refill).toBeDisabled();
   await expect(coins).toHaveText("1250 PokéCoins");
   await page.locator("[data-god-gift]").click();
   await expect(coins).toHaveText("250 PokéCoins");

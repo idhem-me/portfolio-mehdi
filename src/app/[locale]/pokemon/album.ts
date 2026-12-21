@@ -141,6 +141,7 @@ export type Album = {
   spent: number;
   bonus?: number;
   coins?: number;
+  claimedDay?: number;
   counts: Record<string, number>;
 };
 export const keyFor = (id: number, shiny: boolean) => String(shiny ? -id : id);
@@ -258,7 +259,10 @@ export function drawPacks(
 // Existing albums receive the same starting balance as new ones.
 export const balance = (album: Album) => album.coins ?? 500;
 export const prices = { bonus: 500, gift: 250, god: 1000 } as const;
-export const refillCoins = 500;
+export const refillCoins = 1;
+export const utcDay = (now: number) => Math.floor(now / 86_400_000);
+export const canClaim = (album: Album, now: number) =>
+  (album.claimedDay ?? -1) < utcDay(now);
 export type StoreAction = keyof typeof prices | "refill";
 
 export function purchase(
@@ -266,12 +270,15 @@ export function purchase(
   generation: number,
   album: Album,
   kind: StoreAction,
+  now = Date.now(),
 ) {
+  if (kind === "refill" && !canClaim(album, now)) return null;
   const coins =
     balance(album) + (kind === "refill" ? refillCoins : -prices[kind]);
   if (!Number.isSafeInteger(coins) || coins < 0) return null;
   const paid = { ...album, coins };
-  if (kind === "refill") return { album: paid, cards: [] };
+  if (kind === "refill")
+    return { album: { ...paid, claimedDay: utcDay(now) }, cards: [] };
   if (kind === "bonus")
     return { album: { ...paid, bonus: (album.bonus ?? 0) + 20 }, cards: [] };
   return draw(entries, generation, paid, kind === "god" ? "god" : true);

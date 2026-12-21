@@ -53,6 +53,7 @@
     "demo": "Try the list form"
   },
   "pokemonDemo": {
+    "claimed": "Claimed today",
     "doneOpening": "Finish",
     "odds": {
       "title": "Card odds",
@@ -272,8 +273,8 @@
     "staticArt": "Static sprites",
     "darkMode": "Dark mode",
     "signOut": "Sign out",
-    "freeCoins": "Free",
-    "addedCoins": "500 PokéCoins added",
+    "freeCoins": "Daily reward",
+    "addedCoins": "1 PokéCoin added",
     "addPacks": "Add 20 packs",
     "godGift": "Open a God Pack",
     "shinyGift": "Open a guaranteed shiny pack",

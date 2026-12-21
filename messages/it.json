@@ -53,6 +53,7 @@
     "demo": "Prova il modulo della lista"
   },
   "pokemonDemo": {
+    "claimed": "Già riscattato oggi",
     "doneOpening": "Termina",
     "odds": {
       "title": "Probabilità di ottenere le carte",
@@ -272,8 +273,8 @@
     "staticArt": "Sprite statici",
     "darkMode": "Modalità scura",
     "signOut": "Esci",
-    "freeCoins": "Gratis",
-    "addedCoins": "500 PokéCoins aggiunti",
+    "freeCoins": "Bonus giornaliero",
+    "addedCoins": "1 PokéCoin aggiunto",
     "addPacks": "Aggiungi 20 buste",
     "godGift": "Apri un God Pack",
     "shinyGift": "Apri una busta con uno shiny garantito",

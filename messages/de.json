@@ -53,6 +53,7 @@
     "demo": "Listenformular ausprobieren"
   },
   "pokemonDemo": {
+    "claimed": "Heute schon abgeholt",
     "doneOpening": "Fertig",
     "odds": {
       "title": "Ziehchancen",
@@ -272,8 +273,8 @@
     "staticArt": "Statische Sprites",
     "darkMode": "Dunkelmodus",
     "signOut": "Abmelden",
-    "freeCoins": "Kostenlos",
-    "addedCoins": "500 PokéCoins hinzugefügt",
+    "freeCoins": "Tagesbonus",
+    "addedCoins": "1 PokéCoin erhalten",
     "addPacks": "20 Booster hinzufügen",
     "godGift": "God Pack öffnen",
     "shinyGift": "Booster mit garantiertem Shiny öffnen",

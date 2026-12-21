@@ -53,6 +53,7 @@
     "demo": "Probar el formulario de lista"
   },
   "pokemonDemo": {
+    "claimed": "Ya recibido hoy",
     "doneOpening": "Finalizar",
     "odds": {
       "title": "Probabilidades de obtención",
@@ -272,8 +273,8 @@
     "staticArt": "Sprites estáticos",
     "darkMode": "Modo oscuro",
     "signOut": "Cerrar sesión",
-    "freeCoins": "Gratis",
-    "addedCoins": "Se han añadido 500 PokéCoins",
+    "freeCoins": "Bonificación diaria",
+    "addedCoins": "1 PokéCoin añadido",
     "addPacks": "Añadir 20 sobres",
     "godGift": "Abrir un God Pack",
     "shinyGift": "Abrir un sobre con un shiny garantizado",

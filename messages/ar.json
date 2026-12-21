@@ -53,6 +53,7 @@
     "demo": "جرّب نموذج القائمة"
   },
   "pokemonDemo": {
+    "claimed": "تم الاستلام اليوم",
     "doneOpening": "إنهاء",
     "odds": {
       "title": "احتمالات الحصول على البطاقات",
@@ -272,8 +273,8 @@
     "staticArt": "صور ثابتة",
     "darkMode": "الوضع الداكن",
     "signOut": "تسجيل الخروج",
-    "freeCoins": "مجانًا",
-    "addedCoins": "تمت إضافة 500 PokéCoins",
+    "freeCoins": "مكافأة يومية",
+    "addedCoins": "تمت إضافة 1 PokéCoin",
     "addPacks": "إضافة ٢٠ حزمة",
     "godGift": "افتح حزمة God Pack",
     "shinyGift": "افتح حزمة تضمن بوكيمون لامعًا",

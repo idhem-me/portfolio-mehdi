@@ -53,6 +53,7 @@
     "demo": "试用清单表单"
   },
   "pokemonDemo": {
+    "claimed": "今日已领取",
     "doneOpening": "完成",
     "odds": {
       "title": "抽卡概率",
@@ -272,8 +273,8 @@
     "staticArt": "静态精灵图",
     "darkMode": "深色模式",
     "signOut": "退出登录",
-    "freeCoins": "免费",
-    "addedCoins": "已添加 500 PokéCoins",
+    "freeCoins": "每日奖励",
+    "addedCoins": "已获得 1 PokéCoin",
     "addPacks": "添加 20 包",
     "godGift": "开启 God Pack",
     "shinyGift": "开启必含异色宝可梦的卡包",

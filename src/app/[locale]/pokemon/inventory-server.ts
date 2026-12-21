@@ -16,6 +16,7 @@ export const albumSchema = z
   .object({
     since: positive,
     spent: z.number().int().nonnegative(),
+    claimedDay: z.number().int().nonnegative().optional(),
     coins: z.number().int().nonnegative().optional(),
     bonus: z.number().int().nonnegative().optional(),
     counts: z.record(z.string().refine(validAlbumKey), positive),

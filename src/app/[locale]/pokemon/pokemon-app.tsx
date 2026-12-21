@@ -70,6 +70,7 @@ import {
   balance,
   prices,
   refillCoins,
+  canClaim,
   type StoreAction,
   drawPacks,
   stock,
@@ -135,6 +136,8 @@ function readAlbum(): Album | null {
       Number.isSafeInteger(value.since) &&
       Number.isSafeInteger(value.spent) &&
       value.spent >= 0 &&
+      (value.claimedDay === undefined ||
+        (Number.isSafeInteger(value.claimedDay) && value.claimedDay >= 0)) &&
       (value.coins === undefined ||
         (Number.isSafeInteger(value.coins) && value.coins >= 0)) &&
       (value.bonus === undefined ||
@@ -1017,16 +1020,20 @@ export default function PokemonApp({
               data-balance
             >
               <Coins aria-hidden size={18} />
-              {coins} PokéCoins
+              {coins} {coins === 1 ? "PokéCoin" : "PokéCoins"}
             </output>
           </div>
           <div className={s.offers}>
-            <Button data-refill disabled={buying} onClick={() => buy("refill")}>
+            <Button
+              data-refill
+              disabled={buying || !canClaim(album, now)}
+              onClick={() => buy("refill")}
+            >
               <Coins aria-hidden />
               <span>
-                +{refillCoins} PokéCoins
+                +{refillCoins} PokéCoin
                 <small className="mt-1 block font-normal">
-                  {t("freeCoins")}
+                  {t(canClaim(album, now) ? "freeCoins" : "claimed")}
                 </small>
               </span>
             </Button>
