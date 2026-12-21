@@ -731,3 +731,14 @@
     height: auto;
   }
 }
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .app[data-full] [data-stage] > div:has([data-wrapper]) {
+    translate: 0
+      min(23dvh, calc(50dvh - var(--side) / 2 - env(safe-area-inset-bottom)));
+  }
+  /* Leave room for the opened wrappers to stack above the footer. */
+  .packet {
+    top: min(20dvh, calc(50% - var(--side) * 0.61));
+  }
+}
