@@ -32,10 +32,7 @@ export function appleConfigured() {
   return supabaseConfigured() && process.env.APPLE_AUTH_ENABLED === "true";
 }
 /** One SSR client per request. Its cookies never reach portfolio pages. */
-export function authClient(
-  request: NextRequest,
-  path: "/api/tetris" | "/api/pokemon/account" = "/api/tetris",
-) {
+export function authClient(request: NextRequest) {
   const writes = new Map<
     string,
     { name: string; value: string; options: CookieOptions }
@@ -46,8 +43,8 @@ export function authClient(
     (process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY)!,
     {
       cookieOptions: {
-        name: path === "/api/tetris" ? "lava-auth" : "pokemon-auth",
-        path,
+        name: "lava-auth",
+        path: "/api/tetris",
         httpOnly: true,
         sameSite: "lax",
         secure: request.nextUrl.protocol === "https:",
@@ -70,7 +67,7 @@ export function authClient(
       for (const { name, value, options } of writes.values())
         response.cookies.set(name, value, {
           ...options,
-          path,
+          path: "/api/tetris",
           httpOnly: true,
           sameSite: "lax",
           secure: request.nextUrl.protocol === "https:",
