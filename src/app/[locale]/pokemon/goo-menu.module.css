@@ -26,7 +26,7 @@
   right: 0;
   bottom: 0;
   width: 17rem;
-  height: 15rem;
+  height: 18rem;
 }
 .main,
 .drop {
@@ -81,7 +81,7 @@
   background: var(--card);
   color: var(--card-foreground);
   box-shadow: var(--shadow-md);
-  max-width: calc(100vw - 12rem);
+  max-width: calc(100vw - 9rem);
   width: max-content;
   line-height: 1.2;
 }

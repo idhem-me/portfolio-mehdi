@@ -416,9 +416,12 @@ test("Goo menu opens and closes without a transaction", async ({ page }) => {
   const buy = menu.getByRole("button", { name: "Acheter une carte" });
   await expect(buy).toBeVisible();
   await expect(
-    menu.getByRole("button", { name: "Vendre une carte" }),
+    menu.getByRole("button", { name: "Vendre aux enchères" }),
   ).toBeVisible();
   await page.waitForTimeout(800);
+  await expect(
+    menu.getByRole("button", { name: "Vendre mes doublons" }),
+  ).toBeVisible();
   await menu.screenshot({
     path: test.info().outputPath("goo.png"),
     scale: "css",

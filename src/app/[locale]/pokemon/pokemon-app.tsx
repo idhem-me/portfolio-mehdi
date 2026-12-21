@@ -487,6 +487,7 @@ export default function PokemonApp({
   }
   const t = useTranslations("pokemonDemo");
   const [gift, setGift] = useState(false);
+  const [saleOpen, setSaleOpen] = useState(false);
   const [added, setAdded] = useState<number | "addedCoins" | null>(null);
   const [buying, setBuying] = useState(false);
   const [run, setRun] = useState(0);
@@ -936,12 +937,23 @@ export default function PokemonApp({
         <section hidden={tab !== 1} id="collection">
           <Collection.Provider value={cards}>
             <Library entries={discovered} cards={cards} active={tab === 1}>
-              {tab === 1 && <DuplicateSale cards={duplicates} sell={sell} />}
+              {tab === 1 && (
+                <DuplicateSale
+                  cards={duplicates}
+                  open={saleOpen}
+                  setOpen={setSaleOpen}
+                  sell={sell}
+                />
+              )}
             </Library>
           </Collection.Provider>
           {tab === 1 && (
             <GooMenu
               onAction={(mode) => {
+                if (mode === "duplicates") {
+                  setSaleOpen(true);
+                  return;
+                }
                 if (!session?.trades) {
                   setLoginOpen(true);
                   return;

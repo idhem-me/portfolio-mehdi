@@ -53,6 +53,7 @@
     "demo": "Try the list form"
   },
   "pokemonDemo": {
+    "auctionCard": "Sell at auction",
     "addedOne": "1 pack added",
     "saleError": "Sale not confirmed. Reload your collection.",
     "soldExtras": "Sold · +{amount} PokéCoins",

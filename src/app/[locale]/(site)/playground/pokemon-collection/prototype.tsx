@@ -979,7 +979,7 @@ export default function Prototype({
         </div>
         <section
           id="pokemon-goo"
-          className="relative min-h-64 rounded-2xl border p-4"
+          className="relative min-h-80 rounded-2xl border p-4"
         >
           <h2 className="text-lg font-semibold">{t("market.title")}</h2>
           <GooMenu demo />

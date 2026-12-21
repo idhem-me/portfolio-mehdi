@@ -53,6 +53,7 @@
     "demo": "جرّب نموذج القائمة"
   },
   "pokemonDemo": {
+    "auctionCard": "بيع بالمزاد",
     "addedOne": "تمت إضافة حزمة واحدة",
     "saleError": "لم يتم تأكيد البيع. أعد تحميل مجموعتك.",
     "soldExtras": "تم البيع · +{amount} PokéCoins",

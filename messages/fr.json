@@ -53,6 +53,7 @@
     "demo": "Essayer le formulaire de liste"
   },
   "pokemonDemo": {
+    "auctionCard": "Vendre aux enchères",
     "addedOne": "1 booster ajouté",
     "saleError": "Vente non confirmée. Recharge ta collection.",
     "soldExtras": "Vente réussie · +{amount} PokéCoins",

@@ -1236,7 +1236,11 @@ test("collection menu covers filters and market stays available to guests", asyn
   await expect(
     fab.getByRole("button", { name: "Acheter une carte" }),
   ).toBeVisible();
-  await fab.getByRole("button", { name: "Vendre une carte" }).click();
+  await fab.getByRole("button", { name: "Vendre mes doublons" }).click();
+  await expect(page.getByText(/Tes doublons apparaîtront/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await fab.getByRole("button", { name: "Marché" }).click();
+  await fab.getByRole("button", { name: "Vendre aux enchères" }).click();
   await expect(
     page.getByRole("button", { name: "Continuer en invité" }),
   ).toBeVisible();
@@ -1452,7 +1456,9 @@ test("instant duplicate sale, cancellation and pack bundles", async ({
   await page.goto("/pokemon");
   const nav = page.locator("main nav button");
   await nav.nth(1).click();
-  await page.locator("[data-sell-extras]").click();
+  const fab = page.locator("#collection [data-goo-menu]");
+  await fab.getByRole("button", { name: "Marché" }).click();
+  await fab.getByRole("button", { name: "Vendre mes doublons" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.locator("[data-duplicate]")).toHaveCount(3);
   await dialog.locator('[data-duplicate="1"]').click();

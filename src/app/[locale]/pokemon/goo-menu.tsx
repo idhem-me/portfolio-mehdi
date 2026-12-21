@@ -7,13 +7,13 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import { Plus, ShoppingBag, Tag } from "lucide-react";
+import { Plus, ShoppingBag, Tag, Coins } from "lucide-react";
 import { useTranslations } from "next-intl";
 import s from "./goo-menu.module.css";
 
-type Action = "browse" | "sell";
-const actions = ["browse", "sell"] as const;
-const icons = { browse: ShoppingBag, sell: Tag };
+const actions = ["browse", "sell", "duplicates"] as const;
+type Action = (typeof actions)[number];
+const icons = { browse: ShoppingBag, sell: Tag, duplicates: Coins };
 // Design Bookmark Goo Menu, with the arc turned towards the inside of the viewport.
 const spring = (stiffness: number, damping: number) => ({
   type: "spring" as const,
@@ -29,9 +29,8 @@ function useDrop(index: number, open: boolean, reduced: boolean) {
   const x = useMotionValue(0),
     y = useMotionValue(0),
     size = useMotionValue(0.5);
-  const angle = ((index === 0 ? -153 : -92) * Math.PI) / 180;
-  const left = Math.cos(angle) * 112,
-    top = Math.sin(angle) * 112;
+  const left = [-44, -14, 0][index],
+    top = -66 * (index + 1);
   const opacity = useTransform(() =>
     Math.min(1, Math.max(0, (Math.hypot(x.get(), y.get()) - 18) / 40)),
   );
@@ -47,7 +46,7 @@ function useDrop(index: number, open: boolean, reduced: boolean) {
       ? { duration: 0 }
       : {
           ...(open ? out : collapse),
-          delay: (open ? index : (1 - index) * 0.66) * stagger,
+          delay: (open ? index : (actions.length - 1 - index) * 0.66) * stagger,
         };
     const animations = [
       animate(x, open ? left : 0, transition),
@@ -128,13 +127,22 @@ export function GooMenu({
   const root = useRef<HTMLDivElement>(null),
     toggle = useRef<HTMLButtonElement>(null);
   const reduced = !!useReducedMotion();
-  const drops = [useDrop(0, open, reduced), useDrop(1, open, reduced)];
+  const drops = [
+    useDrop(0, open, reduced),
+    useDrop(1, open, reduced),
+    useDrop(2, open, reduced),
+  ];
   const timers = useRef<number[]>([]);
   const busy = useRef(false);
   const scale = useMotionValue(1);
   const width = useMotionValue(64);
   const text = useRef<HTMLSpanElement>(null);
-  const labels = { browse: t("buy"), sell: t("sell") };
+  const game = useTranslations("pokemonDemo");
+  const labels = {
+    browse: t("buy"),
+    sell: game("auctionCard"),
+    duplicates: game("sellExtras"),
+  };
   useEffect(
     () => () => {
       timers.current.forEach((id) => window.clearTimeout(id));

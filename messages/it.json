@@ -53,6 +53,7 @@
     "demo": "Prova il modulo della lista"
   },
   "pokemonDemo": {
+    "auctionCard": "Metti all’asta",
     "addedOne": "1 bustina aggiunta",
     "saleError": "Vendita non confermata. Ricarica la collezione.",
     "soldExtras": "Vendita completata · +{amount} PokéCoins",
