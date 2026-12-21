@@ -78,6 +78,7 @@ async function CollectionPage({
   const entries = specialEntries(base, generationLimit, (key) => t(key));
   return (
     <PokemonApp
+      localOffers={isLocalGamePreview}
       trading={tradesEnabled()}
       animations={[...localAnimations(false), ...localAnimations(true)]}
       entries={entries}

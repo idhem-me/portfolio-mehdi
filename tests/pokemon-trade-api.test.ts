@@ -11,7 +11,7 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   process.env.SUPABASE_SECRET_KEY = "test-key";
   process.env.POKEMON_TRADES_ENABLED = "true";
   const album = { since: Date.now(), spent: 0, coins: 1000, counts: {} };
-  let expectedSpent = 1;
+
   const calls: string[] = [];
   t.mock.method(
     globalThis,
@@ -35,8 +35,8 @@ test("account commands are owner-bound, server-generated and revision-checked", 
       if (init.method === "PATCH") {
         const body = JSON.parse(String(init.body));
         assert.equal(body.revision, 2);
-        assert.equal(body.album.spent, expectedSpent);
-        assert.equal(body.album.coins, expectedSpent ? 1000 : 0);
+        assert.equal(body.album.spent, 1);
+        assert.equal(body.album.coins, 1000);
         assert.equal(Object.keys(body.album.counts).length, 6);
         return Response.json([{ revision: 2 }]);
       }
@@ -102,25 +102,11 @@ test("account commands are owner-bound, server-generated and revision-checked", 
   assert.equal(result?.cards.length, 6);
   assert.equal((await trade(owner, join))?.ok, true);
   assert.equal(calls.length, 4);
-  expectedSpent = 0;
-  const god = await play(owner, { ...pack, kind: "god" });
-  assert.ok(god);
-  const active = specialEntries(
-    catalogue.map((row) => ({ ...row, name: row.slug })),
-    2,
-    (k) => k,
-  );
-  const ranks = god.cards.map(
-    (c) =>
-      describeCard(active.find((e) => e.id === c.id && e.generation === 2)!)
-        .rank,
-  );
-  assert.deepEqual(ranks, [4, 4, 4, 4, 5, 5]);
-  assert.ok(god.cards.some((c) => c.shiny));
-
+  for (const kind of ["god", "gift"])
+    assert.equal(await play(owner, { ...pack, kind }), null);
   process.env.POKEMON_TRADES_ENABLED = "false";
   assert.equal(await trade(owner, join), null);
-  assert.equal(calls.length, 6);
+  assert.equal(calls.length, 4);
 });
 
 import { setup, installMarket } from "./helpers/pokemon-db.mjs";

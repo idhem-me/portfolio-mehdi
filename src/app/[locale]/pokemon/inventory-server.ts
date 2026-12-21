@@ -1,5 +1,6 @@
 import { generationLimit } from "./rotation";
 import "server-only";
+import { isLocalGamePreview } from "@/lib/game-publication";
 import { specialEntries } from "@/features/pokemon/appearances";
 
 import { z } from "zod";
@@ -47,6 +48,7 @@ export async function play(owner: string, body: unknown) {
   if (!parsed.success || parsed.data.owner !== owner) return null;
   if (parsed.data.kind !== "pack" && parsed.data.quantity !== 1) return null;
   const { revision, kind, generation, quantity } = parsed.data;
+  if (!isLocalGamePreview && (kind === "gift" || kind === "god")) return null;
   const table = securityDb().from("pokemon_albums");
   const { data } = await table
     .select("album")

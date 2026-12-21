@@ -448,6 +448,7 @@ function Library({
 
 const illustrationKey = "pokemon-illustration";
 export default function PokemonApp({
+  localOffers,
   trading,
   entries,
   animations,
@@ -455,6 +456,7 @@ export default function PokemonApp({
   entries: PokemonEntry[];
   animations: number[];
   trading: boolean;
+  localOffers: boolean;
 }) {
   const byId = useMemo(
     () => new Map(entries.map((entry) => [entry.id, entry])),
@@ -694,6 +696,7 @@ export default function PokemonApp({
   }
   const coins = balance(album);
   async function buy(kind: StoreAction) {
+    if (!localOffers && (kind === "gift" || kind === "god")) return;
     if (opened.current || buying) return;
     setBuying(true);
     setAdded(null);
@@ -1041,36 +1044,42 @@ export default function PokemonApp({
                 </small>
               </span>
             </Button>
-            <Button
-              data-shiny-gift
-              variant="secondary"
-              disabled={buying || coins < prices.gift}
-              onClick={() => buy("gift")}
-            >
-              <Sparkles aria-hidden />
-              <span>
-                {t("shinyGift")}
-                <small className="mt-1 block">{prices.gift} PokéCoins</small>
-                <small className="mt-1 block font-normal">
-                  {t("regions." + series[region].name)} · {t("packSize")}
-                </small>
-              </span>
-            </Button>
-            <Button
-              data-god-gift
-              variant="secondary"
-              disabled={buying || coins < prices.god}
-              onClick={() => buy("god")}
-            >
-              <Crown aria-hidden />
-              <span>
-                {t("godGift")}
-                <small className="mt-1 block">{prices.god} PokéCoins</small>
-                <small className="mt-1 block font-normal">
-                  {t("regions." + series[region].name)} · {t("packSize")}
-                </small>
-              </span>
-            </Button>
+            {localOffers && (
+              <>
+                <Button
+                  data-shiny-gift
+                  variant="secondary"
+                  disabled={buying || coins < prices.gift}
+                  onClick={() => buy("gift")}
+                >
+                  <Sparkles aria-hidden />
+                  <span>
+                    {t("shinyGift")}
+                    <small className="mt-1 block">
+                      {prices.gift} PokéCoins
+                    </small>
+                    <small className="mt-1 block font-normal">
+                      {t("regions." + series[region].name)} · {t("packSize")}
+                    </small>
+                  </span>
+                </Button>
+                <Button
+                  data-god-gift
+                  variant="secondary"
+                  disabled={buying || coins < prices.god}
+                  onClick={() => buy("god")}
+                >
+                  <Crown aria-hidden />
+                  <span>
+                    {t("godGift")}
+                    <small className="mt-1 block">{prices.god} PokéCoins</small>
+                    <small className="mt-1 block font-normal">
+                      {t("regions." + series[region].name)} · {t("packSize")}
+                    </small>
+                  </span>
+                </Button>
+              </>
+            )}
           </div>
           <p role="status" className="mt-4 text-sm text-muted-foreground">
             {added && t(added)}
