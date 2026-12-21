@@ -14,6 +14,8 @@ import {
   List,
   Images,
   SlidersHorizontal,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -208,6 +210,9 @@ function Library({
       /* Session only */
     }
   }
+  const [descending, setDescending] = useState(false);
+  const SortIcon = descending ? ArrowDown : ArrowUp;
+  const sortLabel = t(descending ? "dexAsc" : "dexDesc");
   const [query, search] = useState("");
   const [filters, set] = useState(emptyFilters);
   const [selected, select] = useState(none);
@@ -257,6 +262,13 @@ function Library({
     return { owned, visible };
   }
   const { owned, visible } = results(selected);
+  // Keep different versions of the same Pokédex number together.
+  visible.sort(
+    (a, b) =>
+      (descending ? -1 : 1) *
+      ((a.entry.dexId ?? a.entry.id) - (b.entry.dexId ?? b.entry.id)),
+  );
+  const orderedSeries = descending ? [...series].reverse() : series;
   const generations = series.map((item, i) =>
     i === 0
       ? t("firstGen")
@@ -341,76 +353,89 @@ function Library({
             );
           })}
         </div>
-        <PokemonMenu
-          panelId="album-filters"
-          compact
-          heading={
-            <>
-              {applied ? (
-                <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">
-                  {applied}
-                </span>
-              ) : (
-                <SlidersHorizontal aria-hidden size={18} />
-              )}
-              <span className="truncate">{t("collectionFilters")}</span>
-            </>
-          }
-          label={() =>
-            t("collectionFilters") + (applied ? " · " + applied : "")
-          }
-        >
-          {() => [
-            <Input
-              key="search"
-              className="mb-2 min-h-11"
-              type="search"
-              value={query}
-              aria-label={p("search")}
-              placeholder={p("search")}
-              onChange={(e) => search(e.target.value)}
-            />,
-            <div key="fields" className={s.filters}>
-              {fields.map(({ key, label, options }) => (
-                <Fragment key={key}>
-                  <div className="col-span-full min-w-0 space-y-1">
-                    <div className="text-xs font-medium text-muted-foreground">
-                      {label}
+        <div className="ms-auto flex items-center gap-2">
+          <Button
+            type="button"
+            className="size-11 shrink-0 p-0"
+            variant="ghost"
+            aria-label={sortLabel}
+            title={sortLabel}
+            data-dex-sort
+            onClick={() => setDescending((value) => !value)}
+          >
+            <SortIcon aria-hidden />
+          </Button>
+          <PokemonMenu
+            panelId="album-filters"
+            compact
+            heading={
+              <>
+                {applied ? (
+                  <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">
+                    {applied}
+                  </span>
+                ) : (
+                  <SlidersHorizontal aria-hidden size={18} />
+                )}
+                <span className="truncate">{t("collectionFilters")}</span>
+              </>
+            }
+            label={() =>
+              t("collectionFilters") + (applied ? " · " + applied : "")
+            }
+          >
+            {() => [
+              <Input
+                key="search"
+                className="mb-2 min-h-11"
+                type="search"
+                value={query}
+                aria-label={p("search")}
+                placeholder={p("search")}
+                onChange={(e) => search(e.target.value)}
+              />,
+              <div key="fields" className={s.filters}>
+                {fields.map(({ key, label, options }) => (
+                  <Fragment key={key}>
+                    <div className="col-span-full min-w-0 space-y-1">
+                      <div className="text-xs font-medium text-muted-foreground">
+                        {label}
+                      </div>
+                      <Choice
+                        label={label}
+                        value={key === "form" ? form : filters[key]}
+                        options={options}
+                        onChange={(next) =>
+                          set((current) => ({ ...current, [key]: next }))
+                        }
+                      />
                     </div>
-                    <Choice
-                      label={label}
-                      value={key === "form" ? form : filters[key]}
-                      options={options}
-                      onChange={(next) =>
-                        set((current) => ({ ...current, [key]: next }))
-                      }
-                    />
-                  </div>
-                  {key === "generation" && (
-                    <CardFilters
-                      value={selected}
-                      onApply={select}
-                      count={(draft) => results(draft).visible.length}
-                    />
-                  )}
-                </Fragment>
-              ))}
-            </div>,
-            <Button
-              key="reset"
-              className="mt-1 min-h-11 w-full"
-              disabled={!applied}
-              variant="ghost"
-              onClick={() => {
-                search("");
-                set(emptyFilters);
-                select(none);
-              }}
-            >
-              {p("resetFilters")}
-            </Button>,
-          ]}
-        </PokemonMenu>
+                    {key === "generation" && (
+                      <CardFilters
+                        value={selected}
+                        onApply={select}
+                        count={(draft) => results(draft).visible.length}
+                      />
+                    )}
+                  </Fragment>
+                ))}
+              </div>,
+              <Button
+                key="reset"
+                className="mt-1 min-h-11 w-full"
+                disabled={!applied}
+                variant="ghost"
+                onClick={() => {
+                  search("");
+                  set(emptyFilters);
+                  select(none);
+                }}
+              >
+                {p("resetFilters")}
+              </Button>,
+            ]}
+          </PokemonMenu>
+        </div>
       </div>
       {children}
       {visible.length ? (
@@ -420,7 +445,8 @@ function Library({
             type="multiple"
             defaultValue={series.map((item) => item.id)}
           >
-            {series.map((item, i) => {
+            {orderedSeries.map((item) => {
+              const i = Number(item.id) - 1;
               const group = visible.filter((c) => c.entry.generation === i + 1);
               if (!group.length) return null;
               const region = entries.filter(

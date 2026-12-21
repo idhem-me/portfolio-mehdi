@@ -53,6 +53,8 @@
     "demo": "Prova il modulo della lista"
   },
   "pokemonDemo": {
+    "dexDesc": "Ordina per numero Pokédex decrescente",
+    "dexAsc": "Ordina per numero Pokédex crescente",
     "auctionCard": "Metti all’asta",
     "addedOne": "1 bustina aggiunta",
     "saleError": "Vendita non confermata. Ricarica la collezione.",

@@ -53,6 +53,8 @@
     "demo": "Listenformular ausprobieren"
   },
   "pokemonDemo": {
+    "dexDesc": "Nach Pokédex-Nummer absteigend sortieren",
+    "dexAsc": "Nach Pokédex-Nummer aufsteigend sortieren",
     "auctionCard": "Versteigern",
     "addedOne": "1 Booster hinzugefügt",
     "saleError": "Verkauf nicht bestätigt. Lade die Sammlung neu.",

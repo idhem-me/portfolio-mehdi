@@ -53,6 +53,8 @@
     "demo": "试用清单表单"
   },
   "pokemonDemo": {
+    "dexDesc": "按图鉴编号降序排列",
+    "dexAsc": "按图鉴编号升序排列",
     "auctionCard": "拍卖卡牌",
     "addedOne": "已添加 1 包",
     "saleError": "交易未确认。请重新加载收藏。",

@@ -1514,3 +1514,35 @@ test("instant duplicate sale, cancellation and pack bundles", async ({
     ),
   ).toEqual({ 1: 1, "-1": 1, 2: 1, 3: 2 });
 });
+
+test("Pokédex direction follows all collection views", async ({
+  page,
+}, info) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.addInitScript(() =>
+    localStorage.setItem("analytics_consent", "denied"),
+  );
+  await page.goto("/pokemon");
+  await page.locator("main nav button").nth(1).click();
+  const collection = page.locator("#collection");
+  const arrow = collection.locator("[data-dex-sort]");
+  const first = collection.locator("[data-missing]").first();
+  await expect(first).toHaveAttribute("data-missing", "1");
+  await expect(arrow).toHaveAccessibleName(/décroissant/);
+  await arrow.click();
+  await expect(first).toHaveAttribute("data-missing", "386");
+  await expect(
+    collection.locator('[data-slot="accordion-trigger"]').first(),
+  ).toContainText("Hoenn");
+  await page.screenshot({
+    path: info.outputPath("descending.png"),
+    scale: "css",
+  });
+  for (const name of ["Liste", "Cartes"]) {
+    await collection.getByRole("button", { name, exact: true }).click();
+    await expect(first).toHaveAttribute("data-missing", "386");
+    await arrow.click();
+    await expect(first).toHaveAttribute("data-missing", "1");
+    await arrow.click();
+  }
+});
