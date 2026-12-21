@@ -69,6 +69,8 @@ import {
   purchase,
   balance,
   prices,
+  bundles,
+  packCounts,
   refillCoins,
   canClaim,
   type StoreAction,
@@ -480,7 +482,7 @@ export default function PokemonApp({
   }
   const t = useTranslations("pokemonDemo");
   const [gift, setGift] = useState(false);
-  const [added, setAdded] = useState<"addedPacks" | "addedCoins" | null>(null);
+  const [added, setAdded] = useState<number | "addedCoins" | null>(null);
   const [buying, setBuying] = useState(false);
   const [run, setRun] = useState(0);
   const [quantity, setQuantity] = useState<0 | 1 | 10>(0);
@@ -712,8 +714,8 @@ export default function PokemonApp({
         commit(result.album);
         if (result.cards.length) setPull(result.cards);
       }
-      if (kind === "bonus" || kind === "refill") {
-        setAdded(kind === "bonus" ? "addedPacks" : "addedCoins");
+      if (kind !== "gift" && kind !== "god") {
+        setAdded(kind === "refill" ? "addedCoins" : packCounts[kind]);
         return;
       }
       opened.current = true;
@@ -1037,20 +1039,23 @@ export default function PokemonApp({
                 </small>
               </span>
             </Button>
-            <Button
-              data-add-packs
-              variant="secondary"
-              disabled={buying || coins < prices.bonus}
-              onClick={() => buy("bonus")}
-            >
-              <PackagePlus aria-hidden />
-              <span>
-                {t("addPacks")}
-                <small className="mt-1 block font-normal">
-                  {prices.bonus} PokéCoins
-                </small>
-              </span>
-            </Button>
+            {bundles.map((kind) => (
+              <Button
+                key={kind}
+                data-add-packs={packCounts[kind]}
+                variant="secondary"
+                disabled={buying || coins < prices[kind]}
+                onClick={() => buy(kind)}
+              >
+                <PackagePlus aria-hidden />
+                <span>
+                  {t("addPacks", { count: packCounts[kind] })}
+                  <small className="mt-1 block font-normal">
+                    {prices[kind]} PokéCoins
+                  </small>
+                </span>
+              </Button>
+            ))}
             {localOffers && (
               <>
                 <Button
@@ -1089,7 +1094,9 @@ export default function PokemonApp({
             )}
           </div>
           <p role="status" className="mt-4 text-sm text-muted-foreground">
-            {added && t(added)}
+            {typeof added === "number"
+              ? t("addedPacks", { count: added })
+              : added && t(added)}
           </p>
         </section>
         <Navigation

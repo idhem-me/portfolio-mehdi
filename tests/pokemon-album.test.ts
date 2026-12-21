@@ -181,7 +181,23 @@ test("store uses one balance and refuses unaffordable purchases", () => {
   const original = { since: 1, spent: 3, counts: { "252": 1 } };
   assert.equal(balance(original), 500);
   const paid = purchase(base, 1, original, "bonus")!.album;
-  assert.deepEqual(paid, { ...original, coins: 0, bonus: 20 });
+  assert.deepEqual(paid, { ...original, coins: 0, bonus: 5 });
+  for (const [kind, count] of [
+    ["bonus", 5],
+    ["bonus10", 10],
+    ["bonus100", 100],
+  ] as const) {
+    const richer = { ...original, bonus: 3, coins: count * 100 };
+    assert.deepEqual(purchase(base, 1, richer, kind)?.album, {
+      ...richer,
+      bonus: 3 + count,
+      coins: 0,
+    });
+    assert.equal(
+      purchase(base, 1, { ...richer, coins: richer.coins - 1 }, kind),
+      null,
+    );
+  }
   for (const kind of ["god", "gift", "bonus"] as const)
     assert.equal(purchase(base, 1, paid, kind), null);
   const refilled = purchase(base, 1, paid, "refill", 86399998)!.album;

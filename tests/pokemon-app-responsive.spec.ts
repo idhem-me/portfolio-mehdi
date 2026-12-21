@@ -252,7 +252,7 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
   await expect(page.locator("#trade img")).toHaveCount(0);
   await nav.nth(3).click();
   await expect(page.locator("#store")).toBeVisible();
-  await expect(page.locator("#store button")).toHaveCount(4);
+  await expect(page.locator("#store button")).toHaveCount(6);
   await page.reload();
   await expect(stock).toHaveText("19", { timeout: 30000 });
   await nav.nth(1).click();
@@ -785,9 +785,9 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   const coins = page.locator("[data-balance]");
   const refill = page.locator("[data-refill]");
   await expect(coins).toHaveText("500 PokéCoins");
-  await page.locator("[data-add-packs]").click();
+  await page.locator('[data-add-packs="5"]').click();
   await expect(coins).toHaveText("0 PokéCoins");
-  await expect(page.locator("[data-add-packs]")).toBeDisabled();
+  await expect(page.locator('[data-add-packs="5"]')).toBeDisabled();
   await expect(page.locator("[data-shiny-gift]")).toBeDisabled();
   await refill.click();
   await expect(coins).toHaveText("1 PokéCoin");
@@ -802,7 +802,7 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await shop.click();
   await expect(refill).toBeDisabled();
   await expect(coins).toHaveText("1500 PokéCoins");
-  await expect(stock).toHaveText("40");
+  await expect(stock).toHaveText("25");
   await page.screenshot({ path: testInfo.outputPath("store.png") });
   await expect(page.locator("[data-shiny-gift]")).toContainText("Johto");
   await page.locator("[data-shiny-gift]").click();
@@ -817,9 +817,9 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   expect(ids).toHaveLength(6);
   expect(ids.some((id) => id < 0)).toBeTruthy();
   expect(ids.every((id) => regionOf(id) === 2)).toBeTruthy();
-  await expect(stock).toHaveText("40");
+  await expect(stock).toHaveText("25");
   await page.reload();
-  await expect(stock).toHaveText("40");
+  await expect(stock).toHaveText("25");
   await expect(page.locator("html")).toHaveClass(wasDark ? /light/ : /dark/);
   await trigger.click();
   await toggle.press("Space");
@@ -834,7 +834,7 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await expect(coins).toHaveText("250 PokéCoins");
   await expect(page.locator("[data-god-reveal]")).toHaveCount(0);
   await expect(page.locator("[data-pile]")).toBeVisible({ timeout: 15000 });
-  await expect(stock).toHaveText("40");
+  await expect(stock).toHaveText("25");
   const after = await page.evaluate(
     () => JSON.parse(localStorage.getItem("pokemon-collection-v1")!).counts,
   );

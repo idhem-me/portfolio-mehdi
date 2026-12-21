@@ -7,7 +7,7 @@ import { z } from "zod";
 import { securityDb } from "@/lib/security/database";
 import catalogue from "@/features/pokemon/catalogue.json";
 import { validAlbumKey } from "@/features/pokemon/forms";
-import { purchase, drawPacks, stock } from "./album";
+import { bundles, purchase, drawPacks, stock } from "./album";
 
 export const tradesEnabled = () =>
   process.env.POKEMON_TRADES_ENABLED === "true";
@@ -26,7 +26,7 @@ const command = z
   .object({
     owner: z.uuid(),
     revision: z.number().int().positive(),
-    kind: z.enum(["pack", "gift", "god", "bonus", "refill"]),
+    kind: z.enum(["pack", "gift", "god", ...bundles, "refill"]),
     generation: z.number().int().min(1).max(generationLimit),
     quantity: z.union([z.literal(1), z.literal(10)]),
   })

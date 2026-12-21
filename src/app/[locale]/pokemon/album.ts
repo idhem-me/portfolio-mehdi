@@ -258,7 +258,15 @@ export function drawPacks(
 
 // Existing albums receive the same starting balance as new ones.
 export const balance = (album: Album) => album.coins ?? 500;
-export const prices = { bonus: 500, gift: 250, god: 1000 } as const;
+export const bundles = ["bonus", "bonus10", "bonus100"] as const;
+export const packCounts = { bonus: 5, bonus10: 10, bonus100: 100 } as const;
+export const prices = {
+  bonus: 500,
+  bonus10: 1000,
+  bonus100: 10000,
+  gift: 250,
+  god: 1000,
+} as const;
 export const refillCoins = 1;
 export const utcDay = (now: number) => Math.floor(now / 86_400_000);
 export const canClaim = (album: Album, now: number) =>
@@ -279,7 +287,10 @@ export function purchase(
   const paid = { ...album, coins };
   if (kind === "refill")
     return { album: { ...paid, claimedDay: utcDay(now) }, cards: [] };
-  if (kind === "bonus")
-    return { album: { ...paid, bonus: (album.bonus ?? 0) + 20 }, cards: [] };
+  if (kind !== "gift" && kind !== "god") {
+    const bonus = (album.bonus ?? 0) + packCounts[kind];
+    if (!Number.isSafeInteger(bonus)) return null;
+    return { album: { ...paid, bonus }, cards: [] };
+  }
   return draw(entries, generation, paid, kind === "god" ? "god" : true);
 }
