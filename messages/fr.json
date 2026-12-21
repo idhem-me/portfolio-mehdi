@@ -53,6 +53,14 @@
     "demo": "Essayer le formulaire de liste"
   },
   "pokemonDemo": {
+    "saleError": "Vente non confirmée. Recharge ta collection.",
+    "soldExtras": "Vente réussie · +{amount} PokéCoins",
+    "finalExtras": "Vente immédiate et définitive. Tu gardes un exemplaire de chaque version.",
+    "confirmExtras": "Confirmer la vente",
+    "reviewExtras": "Vérifier la vente",
+    "clearExtras": "Tout désélectionner",
+    "selectExtras": "Tout sélectionner",
+    "sellExtras": "Vendre mes doublons",
     "claimed": "Déjà récupéré aujourd’hui",
     "doneOpening": "Terminer",
     "odds": {

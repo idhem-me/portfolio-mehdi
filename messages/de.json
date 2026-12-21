@@ -53,6 +53,14 @@
     "demo": "Listenformular ausprobieren"
   },
   "pokemonDemo": {
+    "saleError": "Verkauf nicht bestätigt. Lade die Sammlung neu.",
+    "soldExtras": "Verkauft · +{amount} PokéCoins",
+    "finalExtras": "Der Verkauf ist sofort und endgültig. Du behältst ein Exemplar jeder Variante.",
+    "confirmExtras": "Verkauf bestätigen",
+    "reviewExtras": "Verkauf prüfen",
+    "clearExtras": "Auswahl aufheben",
+    "selectExtras": "Alle auswählen",
+    "sellExtras": "Duplikate verkaufen",
     "claimed": "Heute schon abgeholt",
     "doneOpening": "Fertig",
     "odds": {

@@ -7,7 +7,7 @@ import { z } from "zod";
 import { securityDb } from "@/lib/security/database";
 import catalogue from "@/features/pokemon/catalogue.json";
 import { validAlbumKey } from "@/features/pokemon/forms";
-import { bundles, purchase, drawPacks, stock } from "./album";
+import { sellDuplicates, bundles, purchase, drawPacks, stock } from "./album";
 
 export const tradesEnabled = () =>
   process.env.POKEMON_TRADES_ENABLED === "true";
@@ -30,7 +30,17 @@ const command = z
     generation: z.number().int().min(1).max(generationLimit),
     quantity: z.union([z.literal(1), z.literal(10)]),
   })
-  .strict();
+  .strict()
+  .or(
+    z
+      .object({
+        owner: z.uuid(),
+        revision: positive,
+        kind: z.literal("duplicates"),
+        selection: z.record(z.string().refine(validAlbumKey), positive),
+      })
+      .strict(),
+  );
 
 const entries = specialEntries(
   catalogue.map(({ id, generation, types, sprite, shiny, slug }) => ({
@@ -47,8 +57,10 @@ const entries = specialEntries(
 export async function play(owner: string, body: unknown) {
   const parsed = command.safeParse(body);
   if (!parsed.success || parsed.data.owner !== owner) return null;
-  if (parsed.data.kind !== "pack" && parsed.data.quantity !== 1) return null;
-  const { revision, kind, generation, quantity } = parsed.data;
+  const action = parsed.data;
+  const { revision, kind } = action;
+  if (kind !== "duplicates" && kind !== "pack" && action.quantity !== 1)
+    return null;
   if (!isLocalGamePreview && (kind === "gift" || kind === "god")) return null;
   const table = securityDb().from("pokemon_albums");
   const { data } = await table
@@ -59,11 +71,19 @@ export async function play(owner: string, body: unknown) {
     .maybeSingle();
   if (!data) return null;
   const album = albumSchema.parse(data.album);
-  if (kind === "pack" && stock(album, Date.now()) < quantity) return null;
-  const result =
-    kind === "pack"
-      ? drawPacks(entries, generation, album, quantity)
-      : purchase(entries, generation, album, kind);
+  function execute() {
+    if (action.kind === "duplicates") {
+      const next = sellDuplicates(entries, album, action.selection);
+      return next && { album: next, cards: [] };
+    }
+    const { generation, quantity, kind } = action;
+    if (kind === "pack")
+      return stock(album, Date.now()) < quantity
+        ? null
+        : drawPacks(entries, generation, album, quantity);
+    return purchase(entries, generation, album, kind);
+  }
+  const result = execute();
   if (!result) return null;
   const next = albumSchema.parse(result.album);
   const { data: saved } = await table

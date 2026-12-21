@@ -107,7 +107,7 @@ function useWarmHand(cards: Card[]) {
   }, [cards, animations, reduced]);
 }
 
-function Illustration({
+export function Illustration({
   entry,
   shiny,
   small = false,

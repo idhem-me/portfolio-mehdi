@@ -294,3 +294,43 @@ export function purchase(
   }
   return draw(entries, generation, paid, kind === "god" ? "god" : true);
 }
+
+const resale = [10, 25, 50, 75, 250, 500] as const;
+export function resalePrice({
+  entry,
+  shiny,
+  rank,
+}: Pick<Card, "entry" | "shiny" | "rank">) {
+  return shiny ? 1000 : entry.dexId ? 750 : resale[rank];
+}
+
+// Signed album keys separate normal and shiny copies of each form.
+export function sellDuplicates(
+  entries: PokemonEntry[],
+  album: Album,
+  selection: Record<string, number>,
+) {
+  const available = new Map(entries.map((entry) => [entry.id, entry]));
+  const counts = { ...album.counts };
+  let coins = balance(album);
+  if (!Object.keys(selection).length) return null;
+  for (const [key, quantity] of Object.entries(selection)) {
+    const id = Number(key);
+    const entry = available.get(Math.abs(id));
+    const owned = counts[key];
+    if (
+      !entry ||
+      !inRotation(id) ||
+      String(id) !== key ||
+      !Number.isSafeInteger(quantity) ||
+      quantity <= 0 ||
+      !Number.isSafeInteger(owned) ||
+      owned <= quantity
+    )
+      return null;
+    coins += quantity * resalePrice({ ...describe(entry), shiny: id < 0 });
+    counts[key] = owned - quantity;
+  }
+  if (!Number.isSafeInteger(coins)) return null;
+  return { ...album, counts, coins };
+}

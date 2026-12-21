@@ -14,6 +14,7 @@ import {
   drawPacks,
   specialRank,
   purchase,
+  sellDuplicates,
   balance,
 } from "../src/app/[locale]/pokemon/album";
 
@@ -310,4 +311,41 @@ test("Hoenn secrets and future Paradox rarity", () => {
     assert.equal(describeCard(base.find((e) => e.id === id)!).rank, 4);
     assert.equal(inRotation(id), false);
   }
+});
+
+test("instant resale pays per copy and preserves every signed variant atomically", () => {
+  const entries = specialEntries(base, 3, (k) => k);
+  const secret = entries.find((e) => e.dexId)!;
+  const ids = [1, 2, 20, 3, 150, 151, secret.id, -1, -secret.id];
+  const prices = [10, 25, 50, 75, 250, 500, 750, 1000, 1000];
+  const counts = Object.fromEntries(ids.map((id) => [id, 3]));
+  const original = { counts, since: 1, spent: 3, coins: 7, claimedDay: 1 };
+  ids.forEach((id, i) =>
+    assert.equal(
+      sellDuplicates(entries, original, { [id]: 1 })?.coins,
+      7 + prices[i],
+    ),
+  );
+  const result = sellDuplicates(entries, original, { "1": 2, "-1": 1 });
+  assert.deepEqual(result, {
+    ...original,
+    counts: { ...counts, "1": 1, "-1": 2 },
+    coins: 1027,
+  });
+  for (const selection of [
+    {},
+    { "1": 3 },
+    { "1": 0 },
+    { "1": -2 },
+    { "1": 1.5 },
+    { "1": 1, "-1": 4 },
+    { "4": 1 },
+    { "387": 1 },
+    { "01": 1 },
+  ])
+    assert.equal(
+      sellDuplicates(entries, original, selection as Record<string, number>),
+      null,
+    );
+  assert.equal(original.counts["1"], 3);
 });

@@ -53,6 +53,14 @@
     "demo": "Try the list form"
   },
   "pokemonDemo": {
+    "saleError": "Sale not confirmed. Reload your collection.",
+    "soldExtras": "Sold · +{amount} PokéCoins",
+    "finalExtras": "Sales are instant and final. You keep one copy of each version.",
+    "confirmExtras": "Confirm sale",
+    "reviewExtras": "Review sale",
+    "clearExtras": "Clear all",
+    "selectExtras": "Select all",
+    "sellExtras": "Sell duplicates",
     "claimed": "Claimed today",
     "doneOpening": "Finish",
     "odds": {

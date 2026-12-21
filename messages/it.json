@@ -53,6 +53,14 @@
     "demo": "Prova il modulo della lista"
   },
   "pokemonDemo": {
+    "saleError": "Vendita non confermata. Ricarica la collezione.",
+    "soldExtras": "Vendita completata · +{amount} PokéCoins",
+    "finalExtras": "La vendita è immediata e definitiva. Conservi una copia di ogni versione.",
+    "confirmExtras": "Conferma vendita",
+    "reviewExtras": "Rivedi vendita",
+    "clearExtras": "Deseleziona tutto",
+    "selectExtras": "Seleziona tutto",
+    "sellExtras": "Vendi doppioni",
     "claimed": "Già riscattato oggi",
     "doneOpening": "Termina",
     "odds": {

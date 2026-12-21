@@ -53,6 +53,14 @@
     "demo": "试用清单表单"
   },
   "pokemonDemo": {
+    "saleError": "交易未确认。请重新加载收藏。",
+    "soldExtras": "已售出 · +{amount} PokéCoins",
+    "finalExtras": "出售将立即生效且无法撤销。每个版本保留一张。",
+    "confirmExtras": "确认出售",
+    "reviewExtras": "确认交易详情",
+    "clearExtras": "取消全选",
+    "selectExtras": "全选",
+    "sellExtras": "出售重复卡牌",
     "claimed": "今日已领取",
     "doneOpening": "完成",
     "odds": {

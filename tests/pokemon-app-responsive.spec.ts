@@ -1400,3 +1400,54 @@ test("HoloCard only lights up the inspected card", async ({ page }, info) => {
     await expect(dialog).toHaveCount(0);
   }
 });
+
+test("instant duplicate sale, cancellation and pack bundles", async ({
+  page,
+}, info) => {
+  test.skip(!process.env.POKEMON_DEMO);
+  await page.addInitScript(() => {
+    localStorage.setItem("analytics_consent", "denied");
+    if (!localStorage.getItem("pokemon-collection-v1"))
+      localStorage.setItem(
+        "pokemon-collection-v1",
+        JSON.stringify({
+          since: Date.now(),
+          spent: 0,
+          coins: 10000,
+          counts: { 1: 3, "-1": 2, 2: 1, 3: 2 },
+        }),
+      );
+  });
+  await page.goto("/pokemon");
+  const nav = page.locator("main nav button");
+  await nav.nth(1).click();
+  await page.locator("[data-sell-extras]").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator("[data-duplicate]")).toHaveCount(3);
+  await dialog.locator('[data-duplicate="1"]').click();
+  await dialog.locator('[data-duplicate="-1"]').click();
+  await expect(dialog.locator("output")).toHaveText("+1020 PokéCoins");
+  await page.screenshot({
+    path: info.outputPath("duplicates.png"),
+    scale: "css",
+  });
+  await dialog.getByText("Vérifier la vente").click();
+  await dialog.getByText("Annuler").click();
+  await expect(dialog.locator("[aria-pressed=true]")).toHaveCount(2);
+  await dialog.getByText("Vérifier la vente").click();
+  await dialog.getByText("Confirmer la vente").click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText(/Vente réussie/)).toBeVisible();
+  await page.reload();
+  await nav.nth(3).click();
+  await expect(page.locator("[data-balance]")).toHaveText("11020 PokéCoins");
+  await page.locator('[data-add-packs="100"]').click();
+  await page.locator('[data-add-packs="10"]').click();
+  await expect(page.locator("[data-balance]")).toHaveText("20 PokéCoins");
+  await expect(page.locator("[data-stock]")).toHaveText("130");
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("pokemon-collection-v1")!).counts,
+    ),
+  ).toEqual({ 1: 1, "-1": 1, 2: 1, 3: 2 });
+});

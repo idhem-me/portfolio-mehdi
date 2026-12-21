@@ -53,6 +53,14 @@
     "demo": "جرّب نموذج القائمة"
   },
   "pokemonDemo": {
+    "saleError": "لم يتم تأكيد البيع. أعد تحميل مجموعتك.",
+    "soldExtras": "تم البيع · +{amount} PokéCoins",
+    "finalExtras": "البيع فوري ونهائي. ستحتفظ بنسخة واحدة من كل إصدار.",
+    "confirmExtras": "تأكيد البيع",
+    "reviewExtras": "مراجعة البيع",
+    "clearExtras": "إلغاء تحديد الكل",
+    "selectExtras": "تحديد الكل",
+    "sellExtras": "بيع البطاقات المكررة",
     "claimed": "تم الاستلام اليوم",
     "doneOpening": "إنهاء",
     "odds": {

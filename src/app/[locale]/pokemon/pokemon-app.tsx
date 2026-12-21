@@ -59,6 +59,7 @@ import {
 } from "./card-filters";
 import { Choice } from "./choice";
 import { Launch } from "./launch";
+import { DuplicateSale } from "./duplicate-sale";
 import { Market } from "./market";
 import { Trades, useInbox } from "./trades";
 import { OddsPage } from "./odds-page";
@@ -66,6 +67,7 @@ import { Settings } from "./settings";
 import { Batch } from "./batch";
 import {
   describe,
+  sellDuplicates,
   purchase,
   balance,
   prices,
@@ -175,11 +177,13 @@ const emptyFilters = {
   form: "",
 };
 function Library({
+  children,
   cards,
   active,
   entries,
 }: {
   cards: Card[];
+  children?: React.ReactNode;
   active: boolean;
   entries: PokemonEntry[];
 }) {
@@ -408,6 +412,7 @@ function Library({
           ]}
         </PokemonMenu>
       </div>
+      {children}
       {visible.length ? (
         active &&
         (view === "images" ? (
@@ -699,6 +704,30 @@ export default function PokemonApp({
       playing.current = false;
     }
   }
+  async function sell(selection: Record<string, number>) {
+    if (playing.current || buying) return false;
+    playing.current = true;
+    try {
+      const account = cloud.current;
+      if (account?.managed) {
+        const result = await account.request<{
+          revision: number;
+          album: Album;
+        }>("play", { kind: "duplicates", selection });
+        if (!account.adopt(result.revision)) return false;
+        setAlbum(result.album);
+      } else {
+        const next = sellDuplicates(entries, latestAlbum(), selection);
+        if (!next) return false;
+        commit(next);
+      }
+      return true;
+    } catch {
+      return false;
+    } finally {
+      playing.current = false;
+    }
+  }
   const coins = balance(album);
   async function buy(kind: StoreAction) {
     if (!localOffers && (kind === "gift" || kind === "god")) return;
@@ -906,7 +935,9 @@ export default function PokemonApp({
         </section>
         <section hidden={tab !== 1} id="collection">
           <Collection.Provider value={cards}>
-            <Library entries={discovered} cards={cards} active={tab === 1} />
+            <Library entries={discovered} cards={cards} active={tab === 1}>
+              {tab === 1 && <DuplicateSale cards={duplicates} sell={sell} />}
+            </Library>
           </Collection.Provider>
           {tab === 1 && (
             <GooMenu

@@ -135,3 +135,45 @@ test("database ranks match the full card catalogue including forms", async (t) =
     cards.map((c) => ({ id: c.id, rank: describeCard(c).rank })),
   );
 });
+
+test("managed resale recomputes proceeds and checks revision, owner and stock", async (t) => {
+  process.env.SUPABASE_URL = "https://test.invalid";
+  process.env.SUPABASE_SECRET_KEY = "test-key";
+  const album = { since: 1, spent: 0, coins: 15, counts: { "1": 3, "-1": 2 } };
+  let writes = 0;
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async (input: string, init: RequestInit) => {
+      const url = new URL(input);
+      assert.equal(url.host, "test.invalid");
+      assert.equal(url.searchParams.get("owner_id"), "eq." + owner);
+      assert.equal(url.searchParams.get("managed"), "eq.true");
+      if (url.searchParams.get("revision") !== "eq.2") return Response.json([]);
+      if (init.method === "PATCH") {
+        writes++;
+        assert.deepEqual(JSON.parse(String(init.body)), {
+          revision: 3,
+          album: { ...album, coins: 1035, counts: { "1": 1, "-1": 1 } },
+        });
+        return Response.json([{ revision: 3 }]);
+      }
+      return Response.json([{ album }]);
+    },
+  );
+  const sale = {
+    kind: "duplicates",
+    owner,
+    revision: 2,
+    selection: { "1": 2, "-1": 1 },
+  };
+  for (const payload of [
+    { ...sale, owner: other },
+    { ...sale, coins: 5000 },
+    { ...sale, revision: 1 },
+    { ...sale, selection: { "1": 3 } },
+  ])
+    assert.equal(await play(owner, payload), null);
+  assert.equal((await play(owner, sale))?.album.coins, 1035);
+  assert.equal(writes, 1);
+});
