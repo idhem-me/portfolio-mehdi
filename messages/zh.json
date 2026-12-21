@@ -282,7 +282,7 @@
     "darkMode": "深色模式",
     "signOut": "退出登录",
     "freeCoins": "每日奖励",
-    "addedCoins": "已获得 1 PokéCoin",
+    "addedCoins": "已获得 {count} PokéCoins",
     "addPacks": "{count} 包",
     "godGift": "开启 God Pack",
     "shinyGift": "开启必含异色宝可梦的卡包",

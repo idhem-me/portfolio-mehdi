@@ -282,7 +282,7 @@
     "darkMode": "Modo oscuro",
     "signOut": "Cerrar sesión",
     "freeCoins": "Bonificación diaria",
-    "addedCoins": "1 PokéCoin añadido",
+    "addedCoins": "{count} PokéCoins añadidos",
     "addPacks": "{count} sobres",
     "godGift": "Abrir un God Pack",
     "shinyGift": "Abrir un sobre con un shiny garantizado",

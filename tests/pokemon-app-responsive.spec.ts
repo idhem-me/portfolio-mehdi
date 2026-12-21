@@ -814,7 +814,8 @@ test("account menu, theme and shop gifts", async ({ page }, testInfo) => {
   await expect(page.locator('[data-add-packs="5"]')).toBeDisabled();
   await expect(page.locator("[data-shiny-gift]")).toBeDisabled();
   await refill.click();
-  await expect(coins).toHaveText("1 PokéCoin");
+  await expect(coins).toHaveText("250 PokéCoins");
+  await expect(page.getByText("250 PokéCoins ajoutés")).toBeVisible();
   await expect(refill).toBeDisabled();
   await page.evaluate(() => {
     const key = "pokemon-collection-v1";

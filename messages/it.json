@@ -282,7 +282,7 @@
     "darkMode": "Modalità scura",
     "signOut": "Esci",
     "freeCoins": "Bonus giornaliero",
-    "addedCoins": "1 PokéCoin aggiunto",
+    "addedCoins": "{count} PokéCoins aggiunti",
     "addPacks": "{count} bustine",
     "godGift": "Apri un God Pack",
     "shinyGift": "Apri una busta con uno shiny garantito",

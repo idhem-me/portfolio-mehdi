@@ -280,7 +280,7 @@ export const prices = {
   gift: 250,
   god: 1000,
 } as const;
-export const refillCoins = 1;
+export const refillCoins = 250;
 export const utcDay = (now: number) => Math.floor(now / 86_400_000);
 export const canClaim = (album: Album, now: number) =>
   (album.claimedDay ?? -1) < utcDay(now);

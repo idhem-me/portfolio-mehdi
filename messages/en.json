@@ -282,7 +282,7 @@
     "darkMode": "Dark mode",
     "signOut": "Sign out",
     "freeCoins": "Daily reward",
-    "addedCoins": "1 PokéCoin added",
+    "addedCoins": "{count} PokéCoins added",
     "addPacks": "{count} packs",
     "godGift": "Open a God Pack",
     "shinyGift": "Open a guaranteed shiny pack",

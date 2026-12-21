@@ -202,9 +202,12 @@ test("store uses one balance and refuses unaffordable purchases", () => {
   for (const kind of ["god", "gift", "bonus"] as const)
     assert.equal(purchase(base, 1, paid, kind), null);
   const refilled = purchase(base, 1, paid, "refill", 86399998)!.album;
-  assert.equal(balance(refilled), 1);
+  assert.equal(balance(refilled), 250);
   assert.equal(purchase(base, 1, refilled, "refill", 86399999), null);
-  assert.equal(purchase(base, 1, refilled, "refill", 86400000)?.album.coins, 2);
+  assert.equal(
+    purchase(base, 1, refilled, "refill", 86400000)?.album.coins,
+    500,
+  );
   const shiny = purchase(base, 1, original, "gift")!;
   assert.equal(balance(shiny.album), 250);
   assert.equal(shiny.album.spent, 3);

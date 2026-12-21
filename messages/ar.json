@@ -282,7 +282,7 @@
     "darkMode": "الوضع الداكن",
     "signOut": "تسجيل الخروج",
     "freeCoins": "مكافأة يومية",
-    "addedCoins": "تمت إضافة 1 PokéCoin",
+    "addedCoins": "تمت إضافة {count} PokéCoins",
     "addPacks": "{count} حزم",
     "godGift": "افتح حزمة God Pack",
     "shinyGift": "افتح حزمة تضمن بوكيمون لامعًا",

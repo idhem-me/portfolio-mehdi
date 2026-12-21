@@ -1064,7 +1064,7 @@ export default function PokemonApp({
             >
               <Coins aria-hidden />
               <span>
-                +{refillCoins} PokéCoin
+                +{refillCoins} PokéCoins
                 <small className="mt-1 block font-normal">
                   {t(canClaim(album, now) ? "freeCoins" : "claimed")}
                 </small>
@@ -1127,7 +1127,7 @@ export default function PokemonApp({
           <p role="status" className="mt-4 text-sm text-muted-foreground">
             {typeof added === "number"
               ? t("addedPacks", { count: added })
-              : added && t(added)}
+              : added && t(added, { count: refillCoins })}
           </p>
         </section>
         <Navigation
