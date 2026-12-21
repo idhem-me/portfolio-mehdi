@@ -85,7 +85,7 @@ export function Carousel({
   index,
   setIndex,
 }: {
-  choose: (item: Series, quantity: 1 | 10) => void;
+  choose: (item: Series, quantity: 1 | 10, bounds?: DOMRect) => void;
   remaining: number;
   index: number;
   setIndex: (index: number) => void;
@@ -187,7 +187,8 @@ export function Carousel({
                 }
                 onClick={(e) => {
                   if (e.detail && moved.current) return;
-                  if (i === index) choose(item, 1);
+                  if (i === index)
+                    choose(item, 1, e.currentTarget.getBoundingClientRect());
                   else go(i);
                 }}
                 animate={{

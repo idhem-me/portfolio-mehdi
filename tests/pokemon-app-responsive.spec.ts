@@ -132,6 +132,9 @@ test("local album, pack and shop", async ({ page, isMobile }, testInfo) => {
     await picker.evaluate((el) => el.clientHeight / innerHeight),
   ).toBeGreaterThan(0.82);
   await page.screenshot({ path: testInfo.outputPath("picker.png") });
+  await expect(
+    page.getByRole("heading", { name: "Choisis ton booster" }),
+  ).toBeVisible();
   const center = picker.locator('button[aria-current="true"]');
   const packBox = (await center.boundingBox())!;
   const x = packBox.x + packBox.width / 2,

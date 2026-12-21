@@ -220,7 +220,8 @@
 }
 .app[data-full] .opening:has([data-picker]) {
   height: 100dvh;
-  padding: 0 0 max(1.25rem, env(safe-area-inset-bottom));
+  padding: max(1.5rem, env(safe-area-inset-top)) 0
+    max(1.25rem, env(safe-area-inset-bottom));
   align-items: stretch;
   grid-template-rows: minmax(0, 1fr);
 }

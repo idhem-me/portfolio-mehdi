@@ -836,7 +836,7 @@ export default function PokemonApp({
                     remaining={remaining}
                     index={region}
                     setIndex={setRegion}
-                    choose={(item, count) => {
+                    choose={(item, count, bounds) => {
                       if (opened.current || playing.current) return;
                       const time = Date.now();
                       const latest = latestAlbum();
@@ -867,7 +867,7 @@ export default function PokemonApp({
                       }
                       setRegion(generation - 1);
                       setQuantity(count);
-                      select(item);
+                      select(item, bounds);
                       window.scrollTo(0, 0);
                     }}
                   />

@@ -612,7 +612,7 @@ export function Booster({
 }: {
   cards: Card[];
   game?: {
-    choose: (select: (item: Series) => void) => ReactNode;
+    choose: (select: (item: Series, bounds?: DOMRect) => void) => ReactNode;
     open: () => boolean | Promise<boolean>;
     keyboardOpen: (tear: () => void) => ReactNode;
     actions: ReactNode;
@@ -625,6 +625,7 @@ export function Booster({
   const [collection, setCollection] = useState<Series | null>(
     game?.gift ?? null,
   );
+  const [origin, setOrigin] = useState<DOMRect>();
   const [picked, setPicked] = useState<DOMRect | null>(null);
   const [index, setIndex] = useState(0);
   const reduced = useReducedMotion();
@@ -677,7 +678,11 @@ export function Booster({
     setPhase("sealed");
     setIndex(0);
   }
-  if (!collection && game) return game.choose(setCollection);
+  if (!collection && game)
+    return game.choose((item, bounds) => {
+      setOrigin(bounds);
+      setCollection(item);
+    });
   if (!collection)
     return (
       <div className="space-y-5 text-center">
@@ -703,7 +708,9 @@ export function Booster({
     );
   if (game?.quantity === 10) return game.batch(collection, game.open);
   if (!picked && !game?.gift)
-    return <PackPicker collection={collection} pick={setPicked} />;
+    return (
+      <PackPicker origin={origin} collection={collection} pick={setPicked} />
+    );
 
   const kind = current ? rarity[current.rank] : "";
   const effect = current && ready ? openingEffect(cards, current) : undefined;
