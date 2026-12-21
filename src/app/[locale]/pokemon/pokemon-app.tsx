@@ -1080,7 +1080,9 @@ export default function PokemonApp({
               >
                 <PackagePlus aria-hidden />
                 <span>
-                  {t("addPacks", { count: packCounts[kind] })}
+                  {kind === "single"
+                    ? t("onePack")
+                    : t("addPacks", { count: packCounts[kind] })}
                   <small className="mt-1 block font-normal">
                     {prices[kind]} PokéCoins
                   </small>
@@ -1126,7 +1128,9 @@ export default function PokemonApp({
           </div>
           <p role="status" className="mt-4 text-sm text-muted-foreground">
             {typeof added === "number"
-              ? t("addedPacks", { count: added })
+              ? added === 1
+                ? t("addedOne")
+                : t("addedPacks", { count: added })
               : added && t(added, { count: refillCoins })}
           </p>
         </section>

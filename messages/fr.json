@@ -53,6 +53,7 @@
     "demo": "Essayer le formulaire de liste"
   },
   "pokemonDemo": {
+    "addedOne": "1 booster ajouté",
     "saleError": "Vente non confirmée. Recharge ta collection.",
     "soldExtras": "Vente réussie · +{amount} PokéCoins",
     "finalExtras": "Vente immédiate et définitive. Tu gardes un exemplaire de chaque version.",

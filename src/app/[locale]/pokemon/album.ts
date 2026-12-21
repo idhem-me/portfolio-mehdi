@@ -271,9 +271,15 @@ export function drawPacks(
 
 // Existing albums receive the same starting balance as new ones.
 export const balance = (album: Album) => album.coins ?? 500;
-export const bundles = ["bonus", "bonus10", "bonus100"] as const;
-export const packCounts = { bonus: 5, bonus10: 10, bonus100: 100 } as const;
+export const bundles = ["single", "bonus", "bonus10", "bonus100"] as const;
+export const packCounts = {
+  single: 1,
+  bonus: 5,
+  bonus10: 10,
+  bonus100: 100,
+} as const;
 export const prices = {
+  single: 150,
   bonus: 500,
   bonus10: 1000,
   bonus100: 10000,

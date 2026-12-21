@@ -53,6 +53,7 @@
     "demo": "试用清单表单"
   },
   "pokemonDemo": {
+    "addedOne": "已添加 1 包",
     "saleError": "交易未确认。请重新加载收藏。",
     "soldExtras": "已售出 · +{amount} PokéCoins",
     "finalExtras": "出售将立即生效且无法撤销。每个版本保留一张。",

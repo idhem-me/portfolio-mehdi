@@ -53,6 +53,7 @@
     "demo": "Prova il modulo della lista"
   },
   "pokemonDemo": {
+    "addedOne": "1 bustina aggiunta",
     "saleError": "Vendita non confermata. Ricarica la collezione.",
     "soldExtras": "Vendita completata · +{amount} PokéCoins",
     "finalExtras": "La vendita è immediata e definitiva. Conservi una copia di ogni versione.",

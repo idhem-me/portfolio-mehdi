@@ -53,6 +53,7 @@
     "demo": "Try the list form"
   },
   "pokemonDemo": {
+    "addedOne": "1 pack added",
     "saleError": "Sale not confirmed. Reload your collection.",
     "soldExtras": "Sold · +{amount} PokéCoins",
     "finalExtras": "Sales are instant and final. You keep one copy of each version.",
