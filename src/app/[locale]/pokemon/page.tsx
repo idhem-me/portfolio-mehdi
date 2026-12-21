@@ -26,6 +26,11 @@ export const metadata = {
       type: "image/png",
       sizes: "160x160",
     },
+    apple: {
+      url: "/pokemon/pokeball/apple-touch-icon.png",
+      type: "image/png",
+      sizes: "180x180",
+    },
   },
   robots: { index: false, follow: false },
 };
