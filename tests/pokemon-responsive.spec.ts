@@ -158,3 +158,25 @@ test("selects and moves a local Pokémon with PokéAPI blocked", async ({
   await expect(reset).toBeDisabled();
   await expect(results.getByRole("row")).toHaveCount(25);
 });
+
+test("the public Pokédex serves all locales without the private game", async ({
+  request,
+}) => {
+  for (const locale of ["fr", "en", "ar", "zh", "it", "de", "es"]) {
+    const prefix = locale === "fr" ? "" : "/" + locale;
+    for (const suffix of ["", "/6"]) {
+      const response = await request.get(prefix + "/jeux/pokemon" + suffix);
+      expect(response.status()).toBe(200);
+    }
+    const catalogue = await request.get("/api/pokemon?locale=" + locale);
+    expect((await catalogue.json()).total).toBe(1025);
+  }
+  for (const path of [
+    "/pokemon",
+    "/en/pokemon",
+    "/api/pokemon/account/album",
+    "/playground/pokemon-collection",
+  ]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
+});
