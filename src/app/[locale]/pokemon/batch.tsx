@@ -103,16 +103,14 @@ function Row({
           );
         });
     let disposed = false;
-    let timer: number | undefined;
     // Wait for the actual deal, independently of any looping card effects.
     void Promise.allSettled(
       animations.map((animation) => animation.finished),
     ).then(() => {
-      if (!disposed) timer = window.setTimeout(onReady, 1000);
+      if (!disposed) onReady();
     });
     return () => {
       disposed = true;
-      window.clearTimeout(timer);
       animations.forEach((animation) => animation.cancel());
     };
   }, [onReady, reduced]);

@@ -633,7 +633,7 @@ test("ten packs, stack, summary and replay", async ({ page }, testInfo) => {
         });
       });
     });
-  expect(elapsed).toBeGreaterThanOrEqual(950);
+  expect(elapsed).toBeLessThan(400);
   await expect(footerNext).toBeEnabled();
   expect(
     (await page.locator("[data-pull]").first().boundingBox())!.width,
